@@ -1,5 +1,24 @@
 import React, { useState, useEffect } from 'react';
-import { X, CheckCircle2, Users, Award, GraduationCap, Briefcase, Sparkles, Send } from 'lucide-react';
+import {
+  X,
+  CheckCircle2,
+  Users,
+  Award,
+  GraduationCap,
+  Briefcase,
+  Sparkles,
+  Send,
+  ArrowRight,
+  Compass,
+  Share2,
+  Video,
+  School,
+  Newspaper,
+  Globe,
+  MessageSquarePlus,
+  Loader2,
+  Check,
+} from 'lucide-react';
 import { submitJoinApplication, type ProjectItem } from '../services/api';
 
 interface JoinModalProps {
@@ -10,6 +29,8 @@ interface JoinModalProps {
   onSuccessRegistered?: () => void;
 }
 
+type JoinStep = 'preparing' | 'source' | 'form';
+
 export const JoinModal: React.FC<JoinModalProps> = ({
   isOpen,
   onClose,
@@ -17,6 +38,11 @@ export const JoinModal: React.FC<JoinModalProps> = ({
   projects: _projects = [],
   onSuccessRegistered,
 }) => {
+  const [step, setStep] = useState<JoinStep>('preparing');
+  const [heardFrom, setHeardFrom] = useState('');
+  const [otherSourceText, setOtherSourceText] = useState('');
+  const [sourceError, setSourceError] = useState('');
+
   const [roleType, setRoleType] = useState(defaultRole || 'Volunteer');
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -37,7 +63,33 @@ export const JoinModal: React.FC<JoinModalProps> = ({
     }
   }, [defaultRole, isOpen]);
 
+  // Show "How do you know us?" shortly after Join Us modal opens
+  useEffect(() => {
+    if (!isOpen) return;
+    setSuccessData(null);
+    setErrorMsg('');
+    setSourceError('');
+    setStep('preparing');
+
+    const timer = window.setTimeout(() => {
+      setStep('source');
+    }, 700);
+
+    return () => window.clearTimeout(timer);
+  }, [isOpen]);
+
   if (!isOpen) return null;
+
+  const knowUsOptions = [
+    { id: 'Instagram / Social Media', label: 'Instagram / Social Media', icon: <Share2 size={17} /> },
+    { id: 'YouTube Channel', label: 'YouTube Channel', icon: <Video size={17} /> },
+    { id: 'Friends / Family', label: 'Friends / Family / Alumni', icon: <Users size={17} /> },
+    { id: 'School / College', label: 'School / College Campus', icon: <School size={17} /> },
+    { id: 'RCE Event / White Marathon', label: 'RCE Event / White Marathon', icon: <Award size={17} /> },
+    { id: 'Newspaper / Local Media', label: 'Newspaper / Local Media', icon: <Newspaper size={17} /> },
+    { id: 'Google Search / Website', label: 'Google Search / Website', icon: <Globe size={17} /> },
+    { id: 'Other', label: 'Other', icon: <MessageSquarePlus size={17} /> },
+  ];
 
   const roleOptions = [
     {
@@ -66,6 +118,25 @@ export const JoinModal: React.FC<JoinModalProps> = ({
     },
   ];
 
+  const resolvedHeardFrom =
+    heardFrom === 'Other'
+      ? otherSourceText.trim() || 'Other'
+      : heardFrom;
+
+  const handleProceedFromSource = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!heardFrom) {
+      setSourceError('Please select one option to continue to the registration form.');
+      return;
+    }
+    if (heardFrom === 'Other' && !otherSourceText.trim()) {
+      setSourceError('Please tell us briefly how you heard about RCE.');
+      return;
+    }
+    setSourceError('');
+    setStep('form');
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
@@ -92,6 +163,7 @@ export const JoinModal: React.FC<JoinModalProps> = ({
         skills: 'General Volunteering & Community Drives',
         availability: 'Flexible / Weekends',
         preferredDomain: 'General Community Service',
+        heardFrom: resolvedHeardFrom || 'Not specified',
         message: '',
       });
 
@@ -111,6 +183,10 @@ export const JoinModal: React.FC<JoinModalProps> = ({
   const resetAndClose = () => {
     setSuccessData(null);
     setErrorMsg('');
+    setSourceError('');
+    setHeardFrom('');
+    setOtherSourceText('');
+    setStep('preparing');
     onClose();
   };
 
@@ -171,8 +247,104 @@ export const JoinModal: React.FC<JoinModalProps> = ({
                 </button>
               </div>
             </div>
+          ) : step === 'preparing' ? (
+            <div className="join-preparing-box">
+              <div className="join-preparing-spinner">
+                <Loader2 size={28} className="animate-spin text-blue-600" />
+              </div>
+              <h3 className="join-preparing-title">Welcome to Right Club for Education!</h3>
+              <p className="join-preparing-subtitle">
+                Preparing your volunteer &amp; membership onboarding...
+              </p>
+            </div>
+          ) : step === 'source' ? (
+            <form onSubmit={handleProceedFromSource} className="join-source-step">
+              <div className="join-source-header">
+                <div className="join-source-icon-badge">
+                  <Compass size={22} className="text-blue-700" />
+                </div>
+                <div>
+                  <span className="join-step-pill">Quick Question (Step 1 of 2)</span>
+                  <h3 className="join-source-title">How do you know about us?</h3>
+                  <p className="join-source-desc">
+                    Please let us know where you found RCE before filling out your application form.
+                  </p>
+                </div>
+              </div>
+
+              <div className="source-options-grid">
+                {knowUsOptions.map((opt) => {
+                  const isSelected = heardFrom === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      className={`source-option-card ${isSelected ? 'active' : ''}`}
+                      onClick={() => {
+                        setHeardFrom(opt.id);
+                        setSourceError('');
+                      }}
+                    >
+                      <span className="source-opt-icon">{opt.icon}</span>
+                      <span className="source-opt-label">{opt.label}</span>
+                      {isSelected && (
+                        <span className="source-opt-check">
+                          <Check size={14} />
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {heardFrom === 'Other' && (
+                <div className="mt-3">
+                  <label className="input-sublabel">Please specify how you know about RCE *</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Community poster, WhatsApp forward, Alumni referral..."
+                    value={otherSourceText}
+                    onChange={(e) => {
+                      setOtherSourceText(e.target.value);
+                      setSourceError('');
+                    }}
+                    className="form-input"
+                    autoFocus
+                  />
+                </div>
+              )}
+
+              {sourceError && <div className="form-error-banner mt-3">{sourceError}</div>}
+
+              <div className="modal-submit-row mt-4">
+                <button
+                  type="submit"
+                  className="btn-primary w-full btn-large"
+                >
+                  <span>Continue to Application Form</span>
+                  <ArrowRight size={18} />
+                </button>
+              </div>
+            </form>
           ) : (
             <form onSubmit={handleSubmit} className="join-form">
+              {/* Selected Source Summary Pill */}
+              <div className="source-badge-bar">
+                <div className="flex items-center gap-2 text-xs text-slate-700">
+                  <Compass size={14} className="text-blue-600 flex-shrink-0" />
+                  <span>
+                    How you know us: <strong>{resolvedHeardFrom}</strong>
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setStep('source')}
+                  className="source-change-btn"
+                >
+                  Change
+                </button>
+              </div>
+
               {/* Role Selector Cards */}
               <div className="form-group">
                 <label className="form-label">1. Choose How You Wish to Contribute</label>
@@ -195,7 +367,7 @@ export const JoinModal: React.FC<JoinModalProps> = ({
 
               {/* Personal Details */}
               <div className="form-group">
-                <label className="form-label">2. Personal & Contact Details</label>
+                <label className="form-label">2. Personal &amp; Contact Details</label>
                 <div className="form-row-2">
                   <div>
                     <label className="input-sublabel">Full Name *</label>
@@ -248,7 +420,7 @@ export const JoinModal: React.FC<JoinModalProps> = ({
 
               {/* Profile & Background (Universal for All Citizens) */}
               <div className="form-group">
-                <label className="form-label">3. Profile & Background</label>
+                <label className="form-label">3. Profile &amp; Background</label>
                 <div className="form-row-2">
                   <div>
                     <label className="input-sublabel">Occupation / Profile</label>

@@ -243,7 +243,66 @@ let currentStats = {
   satisfactionRate: 98,
 };
 
+const WHITE_MARATHON_PROJECT = {
+  id: "proj-white-marathon-2026",
+  title: "WHITE MARATHON 2026",
+  category: "Marathon",
+  tagline: "Run for a Better Tomorrow! • Run for Health • Run for Change • Run for Humanity!",
+  description: [
+    "Organized by Right Club for Education (RCE) — Run for a Better Tomorrow!",
+    "",
+    "📅 Date: October 25, 2026",
+    "📍 Venue: Tr. N.R.K.R. Arts Club, Sivakasi",
+    "🏃 Distance: 8 Kms  |  🎟️ Entry Fee: Just ₹5/-",
+    "",
+    "🏆 Exciting Cash Prizes:",
+    "🥇 1st Prize – ₹2,000  |  🥈 2nd Prize – ₹1,000  |  🥉 3rd Prize – ₹500",
+    "",
+    "👥 Age Categories: 5–10 | 11–17 | 18–25 | 26–35 | 36–50 | Above 50",
+    "👕 Participants will receive a T-shirt, Certificate & Gifts!",
+    "",
+    "💚 Run for Health • Run for Change • Run for Humanity!",
+    "📞 Register Now: 90033 27019 | 80567 23946",
+    "#WhiteMarathon2026 #RCE #Sivakasi #RunForChange #Marathon #RunForHumanity #FitnessForAll"
+  ].join("\n"),
+  goal: 200000,
+  raised: 85000,
+  volunteersEnrolled: 150,
+  beneficiaries: "All Age Groups (5 to 50+) • 8 Kms",
+  badge: "Oct 25, 2026 • Entry ₹5/-",
+  featured: true,
+  formUrl: "https://forms.gle/kkk95FK9MJSzjWki7",
+  image: "https://images.unsplash.com/photo-1530549387789-4c1017266635?auto=format&fit=crop&w=800&q=80",
+  highlights: [
+    "Date: October 25, 2026 • Tr. N.R.K.R. Arts Club, Sivakasi",
+    "8 Kms Run • Entry Fee: Just ₹5/-",
+    "Cash Prizes: 1st ₹2,000 | 2nd ₹1,000 | 3rd ₹500",
+    "Ages: 5–10 | 11–17 | 18–25 | 26–35 | 36–50 | Above 50",
+    "Participants receive T-shirt, Certificate & Gifts",
+    "Contact: 90033 27019 | 80567 23946"
+  ]
+};
+
+function isMarathonProject(p) {
+  if (!p) return false;
+  return (
+    p.id === "proj-white-marathon-2026" ||
+    /marathon/i.test(p.title || "") ||
+    /marathon/i.test(p.category || "")
+  );
+}
+
+function ensureMarathonFirst(list) {
+  const safeList = Array.isArray(list) ? list.filter(Boolean) : [];
+  const hasMarathon = safeList.some(isMarathonProject);
+  const withMarathon = hasMarathon ? safeList : [WHITE_MARATHON_PROJECT, ...safeList];
+  const marathonItems = withMarathon.filter(isMarathonProject);
+  const otherItems = withMarathon.filter((p) => !isMarathonProject(p));
+  return [...marathonItems, ...otherItems];
+}
+
 let projectsList = [
+  WHITE_MARATHON_PROJECT,
   {
     id: "proj-1",
     title: "Vidhya Connect: Youth & Child Education",
@@ -650,6 +709,61 @@ let galleryList = [
   },
 ];
 
+let activitiesList = [
+  {
+    id: "act-1",
+    title: "Green Earth: Morning Sapling Watering & Nurture",
+    timeSlot: "06:00 AM - 07:15 AM",
+    period: "Morning",
+    schedule: "Daily (Every Morning)",
+    category: "Environment",
+    location: "Sivakasi Eco-Groves & School Campuses",
+    coordinator: "RCE Eco-Care Volunteers",
+    description: "Morning drip-irrigation check, organic mulching, and nurturing newly planted native saplings across community parks and rural school yards.",
+    image: "https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=800&q=80",
+    status: "Active Daily",
+  },
+  {
+    id: "act-2",
+    title: "Annapoorna Morning Breakfast & Care Drive",
+    timeSlot: "07:30 AM - 09:00 AM",
+    period: "Morning",
+    schedule: "Daily (Mon – Sun)",
+    category: "Food Drive",
+    location: "Government Hospital Attendant Shelters",
+    coordinator: "Annapoorna Service Wing",
+    description: "Preparing and distributing fresh, hygienic warm breakfast packets to patient attendants, elderly citizens, and daily-wage families.",
+    image: "https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&w=800&q=80",
+    status: "Active Daily",
+  },
+  {
+    id: "act-3",
+    title: "₹5 Paadasaalai Daily Evening Coaching Hub",
+    timeSlot: "05:30 PM - 07:30 PM",
+    period: "Evening",
+    schedule: "Daily (Mon – Sat)",
+    category: "Education",
+    location: "RCE Community Study Centers",
+    coordinator: "RCE Academic Mentors",
+    description: "Daily evening after-school tutoring in Mathematics, Science, Spoken English, homework support, and moral mentorship for government school students.",
+    image: "https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=800&q=80",
+    status: "Active Daily",
+  },
+  {
+    id: "act-4",
+    title: "Weekend Youth Fitness, Marathon Prep & Study Circle",
+    timeSlot: "06:30 AM - 10:00 AM",
+    period: "Weekend",
+    schedule: "Every Saturday & Sunday",
+    category: "Youth & Sports",
+    location: "Tr. N.R.K.R. Arts Club & Grounds, Sivakasi",
+    coordinator: "RCE Youth & Marathon Wing",
+    description: "Community fitness warm-ups, White Marathon practice runs, volunteer orientation, and weekly planning for upcoming social service drives.",
+    image: "https://images.unsplash.com/photo-1530549387789-4c1017266635?auto=format&fit=crop&w=800&q=80",
+    status: "Weekend Routine",
+  },
+];
+
 function extractYoutubeId(url = "") {
   if (!url) return "";
   const match = url.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|shorts\/|watch\?.+&v=))([\w-]{11})/);
@@ -721,6 +835,7 @@ async function saveDataToDB() {
       eventsList,
       storiesList,
       leadershipPillarsList,
+      activitiesList,
       galleryList,
       videosList,
       volunteerApplications,
@@ -775,10 +890,12 @@ async function syncWithDatabase() {
     if (existing) {
       if (existing.siteContent) siteContent = existing.siteContent;
       if (existing.currentStats) currentStats = existing.currentStats;
-      if (existing.projectsList?.length) projectsList = existing.projectsList;
+      if (existing.projectsList?.length) projectsList = ensureMarathonFirst(existing.projectsList);
+      else projectsList = ensureMarathonFirst(projectsList);
       if (existing.eventsList?.length) eventsList = existing.eventsList;
       if (existing.storiesList?.length) storiesList = existing.storiesList;
       if (existing.leadershipPillarsList?.length) leadershipPillarsList = existing.leadershipPillarsList;
+      if (existing.activitiesList?.length) activitiesList = existing.activitiesList;
       if (existing.galleryList?.length) galleryList = existing.galleryList;
       if (existing.videosList?.length) videosList = existing.videosList;
       if (existing.volunteerApplications?.length) volunteerApplications = existing.volunteerApplications;
@@ -826,6 +943,7 @@ function saveDataToFile(syncToDB = true) {
       eventsList,
       storiesList,
       leadershipPillarsList,
+      activitiesList,
       galleryList,
       videosList,
       volunteerApplications,
@@ -849,10 +967,12 @@ function loadDataFromFile() {
       const state = JSON.parse(raw);
       if (state.siteContent) siteContent = state.siteContent;
       if (state.currentStats) currentStats = state.currentStats;
-      if (state.projectsList) projectsList = state.projectsList;
+      if (state.projectsList) projectsList = ensureMarathonFirst(state.projectsList);
+      else projectsList = ensureMarathonFirst(projectsList);
       if (state.eventsList) eventsList = state.eventsList;
       if (state.storiesList) storiesList = state.storiesList;
       if (state.leadershipPillarsList) leadershipPillarsList = state.leadershipPillarsList;
+      if (state.activitiesList) activitiesList = state.activitiesList;
       if (state.galleryList) galleryList = state.galleryList;
       if (state.videosList && state.videosList.length > 0) videosList = state.videosList;
       if (state.volunteerApplications) volunteerApplications = state.volunteerApplications;
@@ -1229,6 +1349,84 @@ const deletePillar = (req, res) => {
 };
 
 // ==========================================
+// DAILY ACTIVITY / ROUTINE CONTROLLERS
+// ==========================================
+
+const getActivities = (req, res) => {
+  res.json({
+    success: true,
+    count: activitiesList.length,
+    data: activitiesList
+  });
+};
+
+const createActivity = (req, res) => {
+  const { title, timeSlot, period, schedule, category, location, coordinator, description, image, status } = req.body;
+  if (!title || !timeSlot) {
+    return res.status(400).json({
+      success: false,
+      message: "Activity title and time slot are required."
+    });
+  }
+
+  const newActivity = {
+    id: "act-" + Date.now(),
+    title: String(title).trim(),
+    timeSlot: String(timeSlot).trim(),
+    period: period || "Morning",
+    schedule: schedule ? String(schedule).trim() : "Daily",
+    category: category || "Education",
+    location: location ? String(location).trim() : "RCE Community Hub",
+    coordinator: coordinator ? String(coordinator).trim() : "RCE Volunteer Team",
+    description: description ? String(description).trim() : "Daily RCE community service routine.",
+    image: image || "",
+    status: status || "Active Daily"
+  };
+
+  activitiesList.unshift(newActivity);
+  saveDataToFile();
+
+  res.status(201).json({
+    success: true,
+    message: "Daily routine activity added successfully!",
+    data: newActivity
+  });
+};
+
+const updateActivity = (req, res) => {
+  const { id } = req.params;
+  const index = activitiesList.findIndex((a) => a.id === id);
+  if (index === -1) {
+    return res.status(404).json({ success: false, message: "Activity not found" });
+  }
+
+  activitiesList[index] = {
+    ...activitiesList[index],
+    ...req.body,
+    id: activitiesList[index].id
+  };
+
+  saveDataToFile();
+
+  res.json({
+    success: true,
+    message: "Activity routine updated successfully!",
+    data: activitiesList[index]
+  });
+};
+
+const deleteActivity = (req, res) => {
+  const { id } = req.params;
+  activitiesList = activitiesList.filter((a) => a.id !== id);
+  saveDataToFile();
+
+  res.json({
+    success: true,
+    message: "Activity removed from daily routine."
+  });
+};
+
+// ==========================================
 // STATS CONTROLLERS
 // ==========================================
 
@@ -1275,15 +1473,16 @@ const updateStats = (req, res) => {
 
 const getProjects = (req, res) => {
   const { category } = req.query;
-  let filtered = projectsList;
+  const ordered = ensureMarathonFirst(projectsList);
+  let filtered = ordered;
   if (category && category !== "All") {
-    filtered = projectsList.filter(p => p.category.toLowerCase() === category.toLowerCase());
+    filtered = ordered.filter(p => p.category.toLowerCase() === category.toLowerCase());
   }
   res.json({ success: true, count: filtered.length, data: filtered });
 };
 
 const createProject = (req, res) => {
-  const { title, category, tagline, description, goal, raised, image, highlights, beneficiaries, badge } = req.body;
+  const { title, category, tagline, description, goal, raised, image, highlights, beneficiaries, badge, formUrl } = req.body;
   if (!title) {
     return res.status(400).json({ success: false, message: "Project title is required." });
   }
@@ -1300,11 +1499,13 @@ const createProject = (req, res) => {
     beneficiaries: beneficiaries || "1,000+ Beneficiaries",
     badge: badge || "Active Initiative",
     featured: false,
+    formUrl: formUrl ? String(formUrl).trim() : "",
     image: image || "https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=800&q=80",
     highlights: Array.isArray(highlights) ? highlights : (highlights ? highlights.split(",").map(s => s.trim()) : ["Volunteer driven", "Community impact"])
   };
 
   projectsList.unshift(newProject);
+  projectsList = ensureMarathonFirst(projectsList);
   saveDataToFile();
 
   res.status(201).json({
@@ -1322,7 +1523,7 @@ const updateProject = (req, res) => {
   }
 
   const existing = projectsList[index];
-  const { title, category, tagline, description, goal, raised, image, highlights, beneficiaries, badge } = req.body;
+  const { title, category, tagline, description, goal, raised, image, highlights, beneficiaries, badge, formUrl } = req.body;
 
   projectsList[index] = {
     ...existing,
@@ -1335,17 +1536,20 @@ const updateProject = (req, res) => {
     image: image !== undefined ? image : existing.image,
     beneficiaries: beneficiaries !== undefined ? beneficiaries : existing.beneficiaries,
     badge: badge !== undefined ? badge : existing.badge,
+    formUrl: formUrl !== undefined ? String(formUrl).trim() : existing.formUrl,
     highlights: highlights !== undefined
       ? (Array.isArray(highlights) ? highlights : highlights.split(",").map(s => s.trim()))
       : existing.highlights
   };
 
+  projectsList = ensureMarathonFirst(projectsList);
   saveDataToFile();
 
+  const updatedItem = projectsList.find(p => p.id === id) || projectsList[0];
   res.json({
     success: true,
     message: "Project updated successfully!",
-    data: projectsList[index]
+    data: updatedItem
   });
 };
 
@@ -1563,6 +1767,7 @@ const joinClub = (req, res) => {
     skills,
     availability,
     preferredDomain,
+    heardFrom,
     message,
     status
   } = req.body;
@@ -1592,6 +1797,7 @@ const joinClub = (req, res) => {
     skills: skills || "Community Outreach",
     availability: availability || "Weekends",
     preferredDomain: preferredDomain || "General Volunteer",
+    heardFrom: heardFrom ? String(heardFrom).trim() : "Not specified",
     message: message || "",
     status: status || "Approved",
     joinedAt: new Date().toISOString()
@@ -1715,10 +1921,11 @@ const getAdminData = (req, res) => {
       donationRecords,
       contactMessages,
       newsletterSubscribers: Array.from(newsletterSubscribers),
-      projects: projectsList,
+      projects: ensureMarathonFirst(projectsList),
       events: eventsList,
       stories: storiesList,
       leadershipPillars: leadershipPillarsList,
+      activities: activitiesList,
       gallery: galleryList,
       videos: videosList,
       siteContent: siteContent
@@ -1893,6 +2100,10 @@ module.exports = {
   createPillar,
   updatePillar,
   deletePillar,
+  getActivities,
+  createActivity,
+  updateActivity,
+  deleteActivity,
   joinClub,
   makeDonation,
   submitContact,

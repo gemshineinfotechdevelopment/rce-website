@@ -25,6 +25,10 @@ const {
   createPillar,
   updatePillar,
   deletePillar,
+  getActivities,
+  createActivity,
+  updateActivity,
+  deleteActivity,
   joinClub,
   makeDonation,
   submitContact,
@@ -122,6 +126,13 @@ router.post("/pillars", createPillar);
 router.put("/pillars/:id", updatePillar);
 router.patch("/pillars/:id", updatePillar);
 router.delete("/pillars/:id", deletePillar);
+
+// Daily Activity / Routine Management (CRUD)
+router.get("/activities", getActivities);
+router.post("/activities", createActivity);
+router.put("/activities/:id", updateActivity);
+router.patch("/activities/:id", updateActivity);
+router.delete("/activities/:id", deleteActivity);
 
 // Gallery Photos Management (CRUD)
 router.post("/gallery", createGalleryItem);

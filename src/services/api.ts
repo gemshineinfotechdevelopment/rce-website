@@ -27,9 +27,68 @@ export interface ProjectItem {
   beneficiaries: string;
   badge: string;
   featured: boolean;
+  formUrl?: string;
   image: string;
   highlights: string[];
 }
+
+export const DEFAULT_MARATHON_PROJECT: ProjectItem = {
+  id: 'proj-white-marathon-2026',
+  title: 'WHITE MARATHON 2026',
+  category: 'Marathon',
+  tagline: 'Run for a Better Tomorrow! • Run for Health • Run for Change • Run for Humanity!',
+  description: [
+    'Organized by Right Club for Education (RCE) — Run for a Better Tomorrow!',
+    '',
+    '📅 Date: October 25, 2026',
+    '📍 Venue: Tr. N.R.K.R. Arts Club, Sivakasi',
+    '🏃 Distance: 8 Kms  |  🎟️ Entry Fee: Just ₹5/-',
+    '',
+    '🏆 Exciting Cash Prizes:',
+    '🥇 1st Prize – ₹2,000  |  🥈 2nd Prize – ₹1,000  |  🥉 3rd Prize – ₹500',
+    '',
+    '👥 Age Categories: 5–10 | 11–17 | 18–25 | 26–35 | 36–50 | Above 50',
+    '👕 Participants will receive a T-shirt, Certificate & Gifts!',
+    '',
+    '💚 Run for Health • Run for Change • Run for Humanity!',
+    '📞 Register Now: 90033 27019 | 80567 23946',
+    '#WhiteMarathon2026 #RCE #Sivakasi #RunForChange #Marathon #RunForHumanity #FitnessForAll',
+  ].join('\n'),
+  goal: 200000,
+  raised: 85000,
+  volunteersEnrolled: 150,
+  beneficiaries: 'All Age Groups (5 to 50+) • 8 Kms',
+  badge: 'Oct 25, 2026 • Entry ₹5/-',
+  featured: true,
+  formUrl: 'https://forms.gle/kkk95FK9MJSzjWki7',
+  image: 'https://images.unsplash.com/photo-1530549387789-4c1017266635?auto=format&fit=crop&w=800&q=80',
+  highlights: [
+    'Date: October 25, 2026 • Tr. N.R.K.R. Arts Club, Sivakasi',
+    '8 Kms Run • Entry Fee: Just ₹5/-',
+    'Cash Prizes: 1st ₹2,000 | 2nd ₹1,000 | 3rd ₹500',
+    'Ages: 5–10 | 11–17 | 18–25 | 26–35 | 36–50 | Above 50',
+    'Participants receive T-shirt, Certificate & Gifts',
+    'Contact: 90033 27019 | 80567 23946',
+  ],
+};
+
+export const isMarathonProject = (p: Partial<ProjectItem> | null | undefined): boolean => {
+  if (!p) return false;
+  return (
+    p.id === 'proj-white-marathon-2026' ||
+    /marathon/i.test(p.title || '') ||
+    /marathon/i.test(p.category || '')
+  );
+};
+
+export const sortProjectsMarathonFirst = (list: ProjectItem[] = []): ProjectItem[] => {
+  if (!Array.isArray(list)) return [DEFAULT_MARATHON_PROJECT];
+  const hasMarathon = list.some(isMarathonProject);
+  const withMarathon = hasMarathon ? list : [DEFAULT_MARATHON_PROJECT, ...list];
+  const marathons = withMarathon.filter(isMarathonProject);
+  const others = withMarathon.filter((p) => !isMarathonProject(p));
+  return [...marathons, ...others];
+};
 
 export interface ClubEvent {
   id: string;
@@ -771,6 +830,7 @@ export interface JoinPayload {
   skills: string;
   availability: string;
   preferredDomain?: string;
+  heardFrom?: string;
   message?: string;
   status?: string;
 }
@@ -826,6 +886,81 @@ export interface ContactMessageRecord extends ContactPayload {
   date?: string;
 }
 
+export type ActivityPeriod = 'Morning' | 'Afternoon' | 'Evening' | 'Weekend';
+
+export interface ActivityItem {
+  id: string;
+  title: string;
+  timeSlot: string;
+  period: ActivityPeriod | string;
+  schedule: string;
+  category: string;
+  location: string;
+  coordinator: string;
+  description: string;
+  image?: string;
+  status: string;
+}
+
+export const DEFAULT_ACTIVITIES: ActivityItem[] = [
+  {
+    id: 'act-1',
+    title: 'Green Earth: Morning Sapling Watering & Nurture',
+    timeSlot: '06:00 AM - 07:15 AM',
+    period: 'Morning',
+    schedule: 'Daily (Every Morning)',
+    category: 'Environment',
+    location: 'Sivakasi Eco-Groves & School Campuses',
+    coordinator: 'RCE Eco-Care Volunteers',
+    description:
+      'Morning drip-irrigation check, organic mulching, and nurturing newly planted native saplings across community parks and rural school yards.',
+    image: 'https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=800&q=80',
+    status: 'Active Daily',
+  },
+  {
+    id: 'act-2',
+    title: 'Annapoorna Morning Breakfast & Care Drive',
+    timeSlot: '07:30 AM - 09:00 AM',
+    period: 'Morning',
+    schedule: 'Daily (Mon – Sun)',
+    category: 'Food Drive',
+    location: 'Government Hospital Attendant Shelters',
+    coordinator: 'Annapoorna Service Wing',
+    description:
+      'Preparing and distributing fresh, hygienic warm breakfast packets to patient attendants, elderly citizens, and daily-wage families.',
+    image: 'https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&w=800&q=80',
+    status: 'Active Daily',
+  },
+  {
+    id: 'act-3',
+    title: '₹5 Paadasaalai Daily Evening Coaching Hub',
+    timeSlot: '05:30 PM - 07:30 PM',
+    period: 'Evening',
+    schedule: 'Daily (Mon – Sat)',
+    category: 'Education',
+    location: 'RCE Community Study Centers',
+    coordinator: 'RCE Academic Mentors',
+    description:
+      'Daily evening after-school tutoring in Mathematics, Science, Spoken English, homework support, and moral mentorship for government school students.',
+    image: 'https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=800&q=80',
+    status: 'Active Daily',
+  },
+  {
+    id: 'act-4',
+    title: 'Weekend Youth Fitness, Marathon Prep & Study Circle',
+    timeSlot: '06:30 AM - 10:00 AM',
+    period: 'Weekend',
+    schedule: 'Every Saturday & Sunday',
+    category: 'Youth & Sports',
+    location: 'Tr. N.R.K.R. Arts Club & Grounds, Sivakasi',
+    coordinator: 'RCE Youth & Marathon Wing',
+    description:
+      'Community fitness warm-ups, White Marathon practice runs, volunteer orientation, and weekly planning for upcoming social service drives.',
+    image: 'https://images.unsplash.com/photo-1530549387789-4c1017266635?auto=format&fit=crop&w=800&q=80',
+    status: 'Weekend Routine',
+  },
+];
+
 export interface AdminData {
   stats: ClubStats;
   adminUsername?: string;
@@ -837,6 +972,7 @@ export interface AdminData {
   events: ClubEvent[];
   stories?: StoryItem[];
   leadershipPillars?: LeadershipPillar[];
+  activities?: ActivityItem[];
   gallery?: GalleryItem[];
   videos?: VideoItem[];
   siteContent?: SiteContent;
@@ -1019,10 +1155,14 @@ export const fetchClubProjects = async (category = 'All'): Promise<ProjectItem[]
     const res = await fetch(url);
     if (!res.ok) throw new Error('Failed to fetch projects');
     const json = await res.json();
-    return json.data;
+    const list: ProjectItem[] = Array.isArray(json.data) ? json.data : [];
+    if (category === 'All') {
+      return sortProjectsMarathonFirst(list);
+    }
+    return list;
   } catch (error) {
     console.warn('Backend unavailable, using mock projects:', error);
-    return [];
+    return [DEFAULT_MARATHON_PROJECT];
   }
 };
 
@@ -1128,6 +1268,53 @@ export const deleteClubPillarApi = async (id: string) => {
   });
   const data = await res.json();
   if (!res.ok) throw new Error(data.message || 'Failed to delete leadership pillar');
+  return data;
+};
+
+// ==========================================
+// DAILY ACTIVITY / ROUTINE API CALLS
+// ==========================================
+
+export const fetchClubActivities = async (): Promise<ActivityItem[]> => {
+  try {
+    const res = await fetch(`${API_BASE}/api/activities`);
+    if (!res.ok) throw new Error('Failed to fetch daily activities');
+    const json = await res.json();
+    return Array.isArray(json.data) && json.data.length > 0 ? json.data : DEFAULT_ACTIVITIES;
+  } catch (error) {
+    console.warn('Backend unavailable, using default daily activities:', error);
+    return DEFAULT_ACTIVITIES;
+  }
+};
+
+export const createClubActivityApi = async (payload: Partial<ActivityItem>) => {
+  const res = await fetch(`${API_BASE}/api/activities`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message || 'Failed to add activity routine');
+  return data;
+};
+
+export const updateClubActivityApi = async (id: string, payload: Partial<ActivityItem>) => {
+  const res = await fetch(`${API_BASE}/api/activities/${id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message || 'Failed to update activity routine');
+  return data;
+};
+
+export const deleteClubActivityApi = async (id: string) => {
+  const res = await fetch(`${API_BASE}/api/activities/${id}`, {
+    method: 'DELETE',
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message || 'Failed to delete activity routine');
   return data;
 };
 

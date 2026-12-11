@@ -32,6 +32,10 @@ const ClubDataSchema = new mongoose.Schema(
       type: Array,
       default: [],
     },
+    activitiesList: {
+      type: Array,
+      default: [],
+    },
     galleryList: {
       type: Array,
       default: [],
@@ -83,6 +87,7 @@ const VolunteerSchema = new mongoose.Schema(
     city: String,
     address: String,
     preferredDomain: String,
+    heardFrom: String,
     skills: String,
     experienceLevel: String,
     status: { type: String, default: "Pending Review" },

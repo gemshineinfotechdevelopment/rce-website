@@ -7,6 +7,7 @@ import { InitiativesSpotlight } from './components/InitiativesSpotlight';
 import { ProjectsPage } from './components/ProjectsPage';
 import { EventsPage } from './components/EventsPage';
 import { PillarsPage } from './components/PillarsPage';
+import { ActivityPage } from './components/ActivityPage';
 import { StoriesSection } from './components/StoriesSection';
 import { VideoShowcase } from './components/VideoShowcase';
 import { GallerySection } from './components/GallerySection';
@@ -21,11 +22,13 @@ import {
   fetchClubEvents,
   fetchClubStories,
   fetchClubPillars,
+  fetchClubActivities,
   fetchGallery,
   fetchClubVideos,
   fetchSiteContent,
   DEFAULT_SITE_CONTENT,
   DEFAULT_LEADERSHIP_PILLARS,
+  DEFAULT_ACTIVITIES,
 } from './services/api';
 import type {
   ClubStats,
@@ -33,13 +36,14 @@ import type {
   ClubEvent,
   StoryItem,
   LeadershipPillar,
+  ActivityItem,
   GalleryItem,
   VideoItem,
   SiteContent,
 } from './services/api';
 import './App.css';
 
-type AppView = 'home' | 'projects' | 'events' | 'pillars' | 'admin';
+type AppView = 'home' | 'projects' | 'events' | 'pillars' | 'activity' | 'admin';
 
 function App() {
   const [stats, setStats] = useState<ClubStats>({
@@ -57,6 +61,7 @@ function App() {
   const [events, setEvents] = useState<ClubEvent[]>([]);
   const [stories, setStories] = useState<StoryItem[]>([]);
   const [leadershipPillars, setLeadershipPillars] = useState<LeadershipPillar[]>(DEFAULT_LEADERSHIP_PILLARS);
+  const [activities, setActivities] = useState<ActivityItem[]>(DEFAULT_ACTIVITIES);
   const [gallery, setGallery] = useState<GalleryItem[]>([]);
   const [videos, setVideos] = useState<VideoItem[]>([]);
   const [siteContent, setSiteContent] = useState<SiteContent>(DEFAULT_SITE_CONTENT);
@@ -70,6 +75,7 @@ function App() {
     if (path.startsWith('/projects') || hash === '#projects') return 'projects';
     if (path.startsWith('/events') || hash === '#events') return 'events';
     if (path.startsWith('/pillars') || hash === '#pillars') return 'pillars';
+    if (path.startsWith('/activity') || hash === '#activity') return 'activity';
     return 'home';
   });
 
@@ -92,6 +98,8 @@ function App() {
         setCurrentView('events');
       } else if (path.startsWith('/pillars') || hash === '#pillars') {
         setCurrentView('pillars');
+      } else if (path.startsWith('/activity') || hash === '#activity') {
+        setCurrentView('activity');
       } else {
         setCurrentView('home');
       }
@@ -113,12 +121,13 @@ function App() {
   const loadAllData = async () => {
     setIsSyncingStats(true);
     try {
-      const [statsData, projectsData, eventsData, storiesData, pillarsData, galleryData, videosData, contentData] = await Promise.all([
+      const [statsData, projectsData, eventsData, storiesData, pillarsData, activitiesData, galleryData, videosData, contentData] = await Promise.all([
         fetchClubStats(),
         fetchClubProjects(),
         fetchClubEvents(),
         fetchClubStories(),
         fetchClubPillars(),
+        fetchClubActivities(),
         fetchGallery(),
         fetchClubVideos(),
         fetchSiteContent(),
@@ -129,6 +138,7 @@ function App() {
       if (eventsData?.length) setEvents(eventsData);
       if (storiesData?.length) setStories(storiesData);
       if (pillarsData?.length) setLeadershipPillars(pillarsData);
+      if (activitiesData?.length) setActivities(activitiesData);
       if (galleryData?.length) setGallery(galleryData);
       if (videosData?.length) setVideos(videosData);
       if (contentData) setSiteContent(contentData);
@@ -163,7 +173,7 @@ function App() {
     setIsDonateOpen(true);
   };
 
-  const handleNavigate = (view: 'home' | 'projects' | 'events' | 'pillars', sectionId?: string) => {
+  const handleNavigate = (view: 'home' | 'projects' | 'events' | 'pillars' | 'activity', sectionId?: string) => {
     if (view === 'projects') {
       window.location.hash = '#projects';
       setCurrentView('projects');
@@ -175,6 +185,10 @@ function App() {
     } else if (view === 'pillars') {
       window.location.hash = '#pillars';
       setCurrentView('pillars');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (view === 'activity') {
+      window.location.hash = '#activity';
+      setCurrentView('activity');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else {
       setCurrentView('home');
@@ -314,6 +328,50 @@ function App() {
         <main>
           <PillarsPage
             pillars={leadershipPillars}
+            onOpenJoin={(role?: string) => handleOpenJoin(role)}
+            onBackToHome={() => handleNavigate('home')}
+          />
+        </main>
+        <Footer
+          brand={siteContent.brand}
+          projects={projects}
+        />
+        <JoinModal
+          isOpen={isJoinOpen}
+          onClose={() => setIsJoinOpen(false)}
+          defaultRole={defaultJoinRole}
+          projects={projects}
+          onSuccessRegistered={handleRefreshStats}
+        />
+        <DonateModal
+          isOpen={isDonateOpen}
+          onClose={() => setIsDonateOpen(false)}
+          defaultCause={defaultDonateCause}
+          projects={projects}
+          brand={siteContent.brand}
+          contact={siteContent.contact}
+          onSuccessDonated={handleRefreshStats}
+        />
+      </div>
+    );
+  }
+
+  // ==============================================================
+  // 3C. DEDICATED DAILY ACTIVITY & ROUTINE PAGE VIEW
+  // ==============================================================
+  if (currentView === 'activity') {
+    return (
+      <div className="rce-app-root">
+        <Navbar
+          brand={siteContent.brand}
+          currentView={currentView}
+          onNavigate={handleNavigate}
+          onOpenJoin={handleOpenJoin}
+          onOpenDonate={handleOpenDonate}
+        />
+        <main>
+          <ActivityPage
+            activities={activities}
             onOpenJoin={(role?: string) => handleOpenJoin(role)}
             onBackToHome={() => handleNavigate('home')}
           />

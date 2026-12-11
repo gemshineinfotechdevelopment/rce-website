@@ -1,7 +1,7 @@
 import React from 'react';
 import { Heart, GraduationCap, ArrowRight, Sparkles, CheckCircle2 } from 'lucide-react';
 import type { ProjectItem, ClubEvent } from '../services/api';
-import { getSafeImageUrl } from '../services/api';
+import { getSafeImageUrl, sortProjectsMarathonFirst } from '../services/api';
 
 interface InitiativesSpotlightProps {
   projects: ProjectItem[];
@@ -16,13 +16,14 @@ export const InitiativesSpotlight: React.FC<InitiativesSpotlightProps> = ({
   onNavigateToProjects,
   onNavigateToEvents,
 }) => {
+  const orderedProjects = sortProjectsMarathonFirst(projects);
   const featuredProject =
-    projects.find(
+    orderedProjects.find(
       (p) =>
         p.image &&
         !p.image.includes('wlg5whcb71akjg9dakft') &&
         !p.image.toLowerCase().includes('qr')
-    ) || projects[0];
+    ) || orderedProjects[0];
 
   const cleanProjectImage =
     featuredProject?.image &&
