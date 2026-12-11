@@ -2287,6 +2287,7 @@
   width: 100%;
   height: 290px;
   max-height: 40vh;
+  flex-shrink: 0;
   background: #0f172a;
   overflow: hidden;
   border-top-left-radius: 24px;
@@ -2370,11 +2371,12 @@
 /* Modal Body */
 .event-modal-body {
   padding: 30px 32px 34px;
+  flex-shrink: 0;
 }
 
 @media (max-width: 640px) {
   .event-modal-body {
-    padding: 20px 18px 24px;
+    padding: 16px 14px 22px;
   }
 }
 
@@ -2444,6 +2446,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
+  min-width: 0;
   padding: 12px 14px;
   background: #ffffff;
   border: 1.5px solid rgba(37, 99, 235, 0.16);
@@ -2539,6 +2542,7 @@
   display: flex;
   align-items: center;
   gap: 14px;
+  min-width: 0;
   padding: 14px 18px;
   border-radius: 16px;
   background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
@@ -2578,6 +2582,8 @@
 .dignitary-details {
   display: flex;
   flex-direction: column;
+  min-width: 0;
+  flex: 1;
 }
 
 .dignitary-role-badge {
@@ -2656,6 +2662,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
   margin-bottom: 14px;
 }
 
@@ -4818,9 +4826,10 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: 18px;
-  padding-top: 34px;
+  justify-content: center;
+  text-align: center;
+  gap: 14px;
+  padding-top: 28px;
   border-top: 1px solid #1e293b;
   font-size: 0.88rem;
   width: 100%;
@@ -4829,6 +4838,7 @@
 @media (min-width: 640px) {
   .footer-bottom-bar {
     flex-direction: row;
+    justify-content: center;
   }
 }
 
@@ -6399,6 +6409,71 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-wrap: wrap;
+}
+
+.admin-date-range-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #ffffff;
+  border: 1.5px solid #dfcebc;
+  border-radius: var(--radius-md);
+  padding: 5px 10px;
+  height: 38px;
+  box-sizing: border-box;
+}
+
+.admin-date-input {
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #24140c;
+  font-family: inherit;
+  cursor: pointer;
+  min-width: 112px;
+}
+
+.admin-date-sep {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #856b5d;
+  flex-shrink: 0;
+}
+
+.admin-date-clear-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: #fdf5eb;
+  color: #b45309;
+  border: 1px solid #dfcebc;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.15s ease;
+}
+
+.admin-date-clear-btn:hover {
+  background: #b45309;
+  color: #ffffff;
+  border-color: #b45309;
+}
+
+.btn-admin-pdf {
+  border-color: #dc2626 !important;
+  color: #b91c1c !important;
+  background: #fff5f5 !important;
+}
+
+.btn-admin-pdf:hover {
+  background: #dc2626 !important;
+  color: #ffffff !important;
+  border-color: #dc2626 !important;
 }
 
 .admin-title-desktop {
@@ -8811,6 +8886,174 @@
     margin: 0;
   }
 
+  /* Event Dossier Modal Mobile Alignment */
+  .modal-overlay.event-details-modal-overlay,
+  .modal-overlay:has(.event-detail-modal),
+  .modal-overlay:has(.event-details-modal) {
+    padding: 10px !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  .event-detail-modal,
+  .event-details-modal,
+  .modal-container.event-details-modal {
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: 92vh !important;
+    max-height: 92dvh !important;
+    border-radius: 20px !important;
+    margin: 0 !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+  }
+
+  .event-modal-close-floating,
+  .event-modal-close-pill {
+    top: 12px;
+    right: 12px;
+    width: 34px;
+    height: 34px;
+  }
+
+  .event-modal-media {
+    height: 205px;
+    max-height: 32vh;
+    border-top-left-radius: 18px;
+    border-top-right-radius: 18px;
+  }
+
+  .event-modal-img-overlay {
+    padding: 12px 14px;
+  }
+
+  .event-modal-badge-group {
+    gap: 6px;
+  }
+
+  .event-modal-cat-pill,
+  .event-modal-status-pill {
+    font-size: 0.68rem;
+    padding: 4px 10px;
+  }
+
+  .event-modal-meta-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .modal-meta-card {
+    padding: 10px;
+    gap: 8px;
+    border-radius: 12px;
+    align-items: flex-start;
+  }
+
+  .meta-icon-bubble {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+  }
+
+  .meta-card-label {
+    font-size: 0.58rem;
+    white-space: normal;
+  }
+
+  .meta-card-value {
+    font-size: 0.78rem;
+    white-space: normal;
+    word-break: break-word;
+    overflow: visible;
+    text-overflow: clip;
+    line-height: 1.3;
+  }
+
+  .event-modal-title-divider {
+    margin-bottom: 16px;
+  }
+
+  .event-modal-dignitaries-grid {
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .luxury-dignitary-card {
+    padding: 12px;
+    gap: 10px;
+    border-radius: 14px;
+  }
+
+  .dignitary-avatar-wrap {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+  }
+
+  .dignitary-full-name {
+    font-size: 0.9rem;
+    word-break: break-word;
+  }
+
+  .event-form-open-card,
+  .event-form-completed-alert {
+    padding: 12px 14px;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .event-form-open-card a {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .event-modal-desc-container,
+  .event-modal-highlights-container {
+    padding: 16px 14px;
+    border-radius: 14px;
+    margin-bottom: 16px;
+  }
+
+  .modal-editorial-body p {
+    font-size: 0.9rem;
+    line-height: 1.65;
+  }
+
+  .highlight-pill-row {
+    padding: 10px 12px;
+    gap: 10px;
+  }
+
+  .highlight-text {
+    font-size: 0.85rem;
+  }
+
+  .event-modal-floating-footer {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 10px;
+    padding-top: 16px;
+    margin-top: 8px;
+  }
+
+  .footer-right-actions {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .btn-modal-dismiss,
+  .btn-modal-share,
+  .btn-modal-connect {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+    padding: 11px 16px;
+    font-size: 0.88rem;
+  }
+
   .modal-header {
     padding: 16px 18px;
   }
@@ -9038,9 +9281,24 @@
     width: 100%;
   }
 
+  .admin-date-range-pill {
+    width: 100%;
+    height: auto;
+    min-height: 38px;
+    padding: 6px 10px;
+    justify-content: space-between;
+  }
+
+  .admin-date-input {
+    flex: 1;
+    min-width: 0;
+    font-size: 0.78rem;
+  }
+
   .admin-toolbar-btn-group {
     width: 100%;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: flex-end;
     gap: 8px;
