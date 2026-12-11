@@ -44,25 +44,25 @@ export const JoinModal: React.FC<JoinModalProps> = ({
       id: 'Volunteer',
       title: 'Volunteer',
       desc: 'Join weekend ground drives, distribution, tree plantation & community work',
-      icon: <Users size={20} color="#b45309" />,
+      icon: <Users size={20} color="#1d4ed8" />,
     },
     {
       id: 'Member',
       title: 'Active Member',
       desc: 'Core team organizing, project coordination & community leadership',
-      icon: <Award size={20} color="#78350f" />,
+      icon: <Award size={20} color="#1e3a8a" />,
     },
     {
       id: 'Youth & Student',
       title: 'Youth & Student',
       desc: 'Campus initiatives, school mentorship drives and student volunteering',
-      icon: <GraduationCap size={20} color="#d97706" />,
+      icon: <GraduationCap size={20} color="#2563eb" />,
     },
     {
       id: 'Mentor / Professional',
       title: 'Mentor / Professional',
       desc: 'Career guidance, medical/legal advice, training, or CSR collaboration',
-      icon: <Briefcase size={20} color="#92400e" />,
+      icon: <Briefcase size={20} color="#0284c7" />,
     },
   ];
 
@@ -121,7 +121,7 @@ export const JoinModal: React.FC<JoinModalProps> = ({
         <div className="modal-header">
           <div>
             <span className="section-tag gold">
-              <Sparkles size={12} color="#d97706" />
+              <Sparkles size={12} color="#2563eb" />
               Join RCE Movement
             </span>
             <h2 className="modal-title">Become Part of the Family</h2>
@@ -141,7 +141,7 @@ export const JoinModal: React.FC<JoinModalProps> = ({
           {successData ? (
             <div className="join-success-card">
               <div className="success-icon-wrap">
-                <CheckCircle2 size={54} color="#b45309" />
+                <CheckCircle2 size={54} color="#1d4ed8" />
               </div>
               <h3 className="success-heading">Welcome to the Family, {successData.name}!</h3>
               <p className="success-text">

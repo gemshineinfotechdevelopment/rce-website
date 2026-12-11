@@ -42,7 +42,7 @@ export const VideoShowcase: React.FC<VideoShowcaseProps> = ({ videos }) => {
         <div className="video-section-header">
           <div className="section-tag-gold-pill">
             <span className="live-dot-pulse"></span>
-            <Tv size={14} className="text-amber-500" />
+            <Tv size={14} className="text-sky-400" />
             <span>CINEMA & GROUND IMPACT MEDIA</span>
           </div>
 
@@ -115,7 +115,7 @@ export const VideoShowcase: React.FC<VideoShowcaseProps> = ({ videos }) => {
           <div className="cinema-side-reel">
             <div className="side-reel-header">
               <div className="flex items-center gap-2">
-                <Layers size={16} className="text-amber-400" />
+                <Layers size={16} className="text-sky-400" />
                 <h4>Impact Reel Playlist</h4>
               </div>
               <span className="side-reel-count">{videos.length} Videos</span>

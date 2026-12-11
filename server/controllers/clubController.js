@@ -471,33 +471,131 @@ let eventsList = [
   }
 ];
 
+function normalizeStoryCategory(story) {
+  if (story && (story.category === "member" || story.category === "guest")) {
+    return story.category;
+  }
+  const combined = `${story?.role || ""} ${story?.impactTag || ""}`.toLowerCase();
+  if (
+    combined.includes("volunteer") ||
+    combined.includes("member") ||
+    combined.includes("coordinator") ||
+    combined.includes("mentor")
+  ) {
+    return "member";
+  }
+  return "guest";
+}
+
 let storiesList = [
   {
     id: "story-1",
+    category: "guest",
     name: "Kavitha M.",
     role: "Mother of 8th Grade Student",
     location: "Rural Tiruvallur",
     quote: "Through Vidhya Connect's weekend mentoring, my daughter is scoring above 90% in Mathematics today. The books and tablet made all the difference.",
     avatar: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=200&q=80",
-    impactTag: "Education Beneficiary"
+    impactTag: "Parent & Guest"
   },
   {
     id: "story-2",
+    category: "member",
     name: "Senthil Nathan",
-    role: "Senior Volunteer (3 Years)",
+    role: "Senior RCE Member & Volunteer (3 Years)",
     location: "Chennai Hub",
-    quote: "Being a part of RCE transformed how I see my weekends. When you plant trees and feed families, you gain a sense of purpose no corporate job can give.",
+    quote: "Being a part of RCE transformed how I see my weekends. When you teach students and mentor classrooms, you gain a sense of purpose no corporate job can give.",
     avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80",
-    impactTag: "Youth Volunteer"
+    impactTag: "RCE Member"
   },
   {
     id: "story-3",
+    category: "guest",
     name: "Dr. Rajeshwar Rao",
-    role: "Visiting Ophthalmologist",
-    location: "Healthcare Camps",
-    quote: "In the last 6 months alone, RCE camps screened over 2,000 seniors and identified 320 cataract cases who were given zero-cost treatment.",
+    role: "Chief Guest & Visiting Ophthalmologist",
+    location: "Sivakasi & Chennai Conclaves",
+    quote: "RCE's commitment to rural students and public schools is extraordinary. Their educational camps and health screenings reach families who truly need guidance.",
     avatar: "https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=200&q=80",
-    impactTag: "Medical Partner"
+    impactTag: "Distinguished Guest"
+  },
+  {
+    id: "story-4",
+    category: "member",
+    name: "Priya Dharshini",
+    role: "Education Wing Coordinator",
+    location: "Sivakasi Chapter",
+    quote: "Leading weekend coaching hubs under Right Club for Education helped me watch first-generation learners gain confidence in science, English, and public speaking.",
+    avatar: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=200&q=80",
+    impactTag: "Education Mentor"
+  }
+];
+
+let leadershipPillarsList = [
+  {
+    id: "pillar-leader-1",
+    name: "Aravindhan K.",
+    position: "Founder & President",
+    wing: "Core Executive",
+    photo: "https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=600&q=80",
+    shortWork: "Spearheads RCE's statewide educational mission, school partnerships, and flagship Kalvi Mela & Paadasaalai initiatives.",
+    location: "Sivakasi & Chennai",
+    since: "2021",
+    featured: true
+  },
+  {
+    id: "pillar-leader-2",
+    name: "Priya Dharshini",
+    position: "General Secretary",
+    wing: "Core Executive",
+    photo: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=600&q=80",
+    shortWork: "Coordinates chapter operations, volunteer mobilization, and inter-school academic competitions across rural clusters.",
+    location: "Sivakasi Chapter",
+    since: "2021",
+    featured: true
+  },
+  {
+    id: "pillar-leader-3",
+    name: "Senthil Nathan",
+    position: "Treasurer & Audit Lead",
+    wing: "Core Executive",
+    photo: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80",
+    shortWork: "Manages public trust funds, zero-leakage stationery procurement, scholarship disbursals, and annual financial transparency.",
+    location: "Chennai Hub",
+    since: "2022",
+    featured: true
+  },
+  {
+    id: "pillar-leader-4",
+    name: "Meenakshi Sundaram",
+    position: "Education Wing Director",
+    wing: "Education Wing",
+    photo: "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=600&q=80",
+    shortWork: "Designs ₹5 Paadasaalai evening coaching curriculum, spoken English modules, and exam preparation kits for government school students.",
+    location: "Virudhunagar District",
+    since: "2022",
+    featured: false
+  },
+  {
+    id: "pillar-leader-5",
+    name: "Karthikeyan R.",
+    position: "Event & Conclave Coordinator",
+    wing: "Program Leadership",
+    photo: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=600&q=80",
+    shortWork: "Executes district-wide White Marathon rallies, science expos, and career guidance workshops reaching thousands of learners.",
+    location: "Sivakasi Hub",
+    since: "2023",
+    featured: false
+  },
+  {
+    id: "pillar-leader-6",
+    name: "Divya Bharathi",
+    position: "Student & Youth Wing Lead",
+    wing: "Student Leadership",
+    photo: "https://images.unsplash.com/photo-1594744803329-e58b31de8bf5?auto=format&fit=crop&w=600&q=80",
+    shortWork: "Mentors college student volunteers, organizes weekend classroom teaching drives, and coordinates library setup projects.",
+    location: "Madurai & Sivakasi",
+    since: "2023",
+    featured: false
   }
 ];
 
@@ -622,6 +720,7 @@ async function saveDataToDB() {
       projectsList,
       eventsList,
       storiesList,
+      leadershipPillarsList,
       galleryList,
       videosList,
       volunteerApplications,
@@ -679,6 +778,7 @@ async function syncWithDatabase() {
       if (existing.projectsList?.length) projectsList = existing.projectsList;
       if (existing.eventsList?.length) eventsList = existing.eventsList;
       if (existing.storiesList?.length) storiesList = existing.storiesList;
+      if (existing.leadershipPillarsList?.length) leadershipPillarsList = existing.leadershipPillarsList;
       if (existing.galleryList?.length) galleryList = existing.galleryList;
       if (existing.videosList?.length) videosList = existing.videosList;
       if (existing.volunteerApplications?.length) volunteerApplications = existing.volunteerApplications;
@@ -725,6 +825,7 @@ function saveDataToFile(syncToDB = true) {
       projectsList,
       eventsList,
       storiesList,
+      leadershipPillarsList,
       galleryList,
       videosList,
       volunteerApplications,
@@ -751,6 +852,7 @@ function loadDataFromFile() {
       if (state.projectsList) projectsList = state.projectsList;
       if (state.eventsList) eventsList = state.eventsList;
       if (state.storiesList) storiesList = state.storiesList;
+      if (state.leadershipPillarsList) leadershipPillarsList = state.leadershipPillarsList;
       if (state.galleryList) galleryList = state.galleryList;
       if (state.videosList && state.videosList.length > 0) videosList = state.videosList;
       if (state.volunteerApplications) volunteerApplications = state.volunteerApplications;
@@ -974,23 +1076,32 @@ const deleteVideo = (req, res) => {
 // ==========================================
 
 const getStories = (req, res) => {
-  res.json({ success: true, count: storiesList.length, data: storiesList });
+  const normalized = storiesList.map((s) => ({
+    ...s,
+    category: normalizeStoryCategory(s),
+  }));
+  res.json({ success: true, count: normalized.length, data: normalized });
 };
 
 const createStory = (req, res) => {
-  const { name, role, location, quote, avatar, impactTag } = req.body;
+  const { name, role, location, quote, avatar, impactTag, category } = req.body;
   if (!name || !quote) {
     return res.status(400).json({ success: false, message: "Name and quote are required" });
   }
 
+  const storyCategory = category === "guest" || category === "member"
+    ? category
+    : normalizeStoryCategory({ role, impactTag });
+
   const newStory = {
     id: "story-" + Date.now(),
+    category: storyCategory,
     name: name.trim(),
-    role: role || "Supporter & Beneficiary",
+    role: role || (storyCategory === "member" ? "RCE Member & Volunteer" : "Chief Guest / Partner"),
     location: location || "Chennai",
     quote: quote.trim(),
     avatar: avatar || "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=200&q=80",
-    impactTag: impactTag || "Community Voice"
+    impactTag: impactTag || (storyCategory === "member" ? "RCE Member" : "Distinguished Guest")
   };
 
   storiesList.unshift(newStory);
@@ -1010,9 +1121,14 @@ const updateStory = (req, res) => {
     return res.status(404).json({ success: false, message: "Story not found" });
   }
 
+  const nextCategory = req.body.category === "guest" || req.body.category === "member"
+    ? req.body.category
+    : normalizeStoryCategory({ ...storiesList[index], ...req.body });
+
   storiesList[index] = {
     ...storiesList[index],
     ...req.body,
+    category: nextCategory,
     id: storiesList[index].id
   };
 
@@ -1033,6 +1149,82 @@ const deleteStory = (req, res) => {
   res.json({
     success: true,
     message: "Story removed."
+  });
+};
+
+// ==========================================
+// LEADERSHIP PILLARS CONTROLLERS
+// ==========================================
+
+const getPillars = (req, res) => {
+  res.json({
+    success: true,
+    count: leadershipPillarsList.length,
+    data: leadershipPillarsList
+  });
+};
+
+const createPillar = (req, res) => {
+  const { name, position, wing, photo, shortWork, location, since, featured } = req.body;
+  if (!name || !position || !shortWork) {
+    return res.status(400).json({
+      success: false,
+      message: "Member name, leadership position, and short work summary are required"
+    });
+  }
+
+  const newPillar = {
+    id: "pillar-leader-" + Date.now(),
+    name: name.trim(),
+    position: position.trim(),
+    wing: (wing || "Core Executive").trim(),
+    photo: photo || "https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=600&q=80",
+    shortWork: shortWork.trim(),
+    location: (location || "Sivakasi / Chennai").trim(),
+    since: (since || "2026").trim(),
+    featured: Boolean(featured)
+  };
+
+  leadershipPillarsList.unshift(newPillar);
+  saveDataToFile();
+
+  res.status(201).json({
+    success: true,
+    message: "Leadership pillar added successfully!",
+    data: newPillar
+  });
+};
+
+const updatePillar = (req, res) => {
+  const { id } = req.params;
+  const index = leadershipPillarsList.findIndex((p) => p.id === id);
+  if (index === -1) {
+    return res.status(404).json({ success: false, message: "Leadership pillar not found" });
+  }
+
+  leadershipPillarsList[index] = {
+    ...leadershipPillarsList[index],
+    ...req.body,
+    id: leadershipPillarsList[index].id
+  };
+
+  saveDataToFile();
+
+  res.json({
+    success: true,
+    message: "Leadership pillar updated successfully!",
+    data: leadershipPillarsList[index]
+  });
+};
+
+const deletePillar = (req, res) => {
+  const { id } = req.params;
+  leadershipPillarsList = leadershipPillarsList.filter((p) => p.id !== id);
+  saveDataToFile();
+
+  res.json({
+    success: true,
+    message: "Leadership pillar removed."
   });
 };
 
@@ -1526,6 +1718,7 @@ const getAdminData = (req, res) => {
       projects: projectsList,
       events: eventsList,
       stories: storiesList,
+      leadershipPillars: leadershipPillarsList,
       gallery: galleryList,
       videos: videosList,
       siteContent: siteContent
@@ -1696,6 +1889,10 @@ module.exports = {
   createStory,
   updateStory,
   deleteStory,
+  getPillars,
+  createPillar,
+  updatePillar,
+  deletePillar,
   joinClub,
   makeDonation,
   submitContact,

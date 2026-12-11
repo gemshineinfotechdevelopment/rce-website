@@ -1,61 +1,61 @@
 /* ==========================================================================
-   RCE Social Service Club - Royal Brown & Golden Shade Design System
+   RCE - Right Club for Education - Educational White & Royal Blue Design System
    ========================================================================== */
 
 :root {
-  /* Brand Palette - Direct Sampled from RCE Official Emblem Logo */
-  --primary: #ea580c;           /* Vibrant Emblem Orange/Amber */
-  --primary-hover: #c2410c;     /* Deep Flame Sunset Orange */
-  --primary-bright: #ff7700;    /* Radiant Solar Core */
-  --primary-light: #fff7ed;     /* Warm Creamy Peach Tint */
-  --primary-glow: rgba(234, 88, 12, 0.28);
+  /* Brand Palette - Academic Royal Blue, Cerulean & Crisp White */
+  --primary: #2563eb;           /* Vibrant Academic Royal Blue */
+  --primary-hover: #1d4ed8;     /* Deep Collegiate Blue */
+  --primary-bright: #3b82f6;    /* Radiant Cobalt Core */
+  --primary-light: #eff6ff;     /* Crisp Ice Blue Tint */
+  --primary-glow: rgba(37, 99, 235, 0.26);
 
-  --secondary: #241208;         /* Imperial Espresso / Deep Walnut from RCE Wreath & Banner */
-  --secondary-hover: #150a04;   /* Deep Dark Roast */
-  --secondary-light: #fbf5ee;   /* Soft Cream Latte Tint */
-  --secondary-glow: rgba(36, 18, 8, 0.22);
+  --secondary: #0f294a;         /* Deep Academic Navy */
+  --secondary-hover: #091b34;   /* Midnight Collegiate Navy */
+  --secondary-light: #f0f7ff;   /* Soft Ice Mist */
+  --secondary-glow: rgba(15, 41, 74, 0.22);
 
-  --gold-pure: #f59e0b;         /* Royal Emblem Gold */
-  --gold-warm: #d97706;         /* Warm Sun Gold */
-  --gold-bright: #fbbf24;       /* Star Top Shimmering Gold */
-  --gold-light: #fef3c7;        /* Golden Aura Tint */
-  --gold-pale: #fffbeb;         /* Very Light Cream Gold */
+  --gold-pure: #2563eb;         /* Mapped Primary Royal Blue */
+  --gold-warm: #1d4ed8;         /* Deep Royal Blue */
+  --gold-bright: #38bdf8;       /* Sky Highlight Blue */
+  --gold-light: #dbeafe;        /* Soft Sky Blue Tint */
+  --gold-pale: #eff6ff;         /* Very Light Ice Blue */
 
-  --copper: #c25e17;            /* Metallic Leaf Highlight */
-  --copper-light: #fed7aa;      /* Warm Copper Sand */
+  --copper: #0284c7;            /* Cerulean Sky Accent */
+  --copper-light: #bfdbfe;      /* Soft Sky Sand */
 
-  --brown-dark: #1c0d05;        /* Midnight Espresso */
-  --brown-rich: #3d1c08;        /* Dark Chocolate Laurel Leaves */
-  --brown-warm: #5c2a0d;        /* Roasted Mocha */
-  --brown-subtle: #855841;      /* Warm Taupe */
+  --brown-dark: #0f172a;        /* Deep Academic Slate-Navy */
+  --brown-rich: #1e3a8a;        /* Rich University Blue */
+  --brown-warm: #1e40af;        /* Classic Royal Navy */
+  --brown-subtle: #475569;      /* Crisp Cool Slate */
 
   /* Neutrals */
-  --bg-page: #faf8f5;           /* Soft Luxury Warm Ivory */
+  --bg-page: #ffffff;           /* Pure Crisp Academic White */
   --bg-card: #ffffff;
-  --bg-card-muted: #f8f2eb;
-  --bg-dark: #1a0c04;           /* Deep Imperial Espresso Noir */
-  --bg-dark-card: #271307;
+  --bg-card-muted: #f0f7ff;
+  --bg-dark: #091428;           /* Deep Academic Midnight Navy */
+  --bg-dark-card: #112240;
 
-  --text-main: #1f120a;         /* Deep Rich Espresso */
-  --text-body: #483427;         /* Warm Dark Mocha */
-  --text-muted: #786152;        /* Soft Warm Coffee Taupe */
+  --text-main: #0f172a;         /* Deep Academic Slate-Navy */
+  --text-body: #334155;         /* Clean Readable Slate */
+  --text-muted: #64748b;        /* Cool Muted Slate */
   --text-inverse: #ffffff;
 
-  --border-light: #edd2bc;       /* Warm Golden Sand Border */
-  --border-subtle: #f6ecdf;      /* Gentle Cream Line */
-  --border-default: #dfc1a4;     /* Soft Latte Border */
+  --border-light: #bfdbfe;       /* Soft Sky Blue Border */
+  --border-subtle: #e2e8f0;      /* Gentle Crisp Ice Line */
+  --border-default: #cbd5e1;     /* Clean Neutral Slate Border */
 
   /* Typography */
   --font-brand: 'Cinzel', Georgia, 'Times New Roman', serif;
   --font-heading: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
-  /* Elevation Shadows with Warm Amber/Espresso Ambience */
-  --shadow-sm: 0 1px 3px 0 rgba(36, 18, 8, 0.05);
-  --shadow-md: 0 4px 6px -1px rgba(36, 18, 8, 0.07), 0 2px 4px -2px rgba(36, 18, 8, 0.05);
-  --shadow-lg: 0 10px 25px -3px rgba(36, 18, 8, 0.08), 0 4px 6px -4px rgba(234, 88, 12, 0.08);
-  --shadow-xl: 0 20px 35px -10px rgba(44, 20, 9, 0.16), 0 8px 12px -6px rgba(234, 88, 12, 0.12);
-  --shadow-gold: 0 0 25px rgba(234, 88, 12, 0.32);
+  /* Elevation Shadows with Cool Academic Navy & Royal Blue Ambience */
+  --shadow-sm: 0 1px 3px 0 rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.07), 0 2px 4px -2px rgba(37, 99, 235, 0.05);
+  --shadow-lg: 0 10px 25px -3px rgba(15, 23, 42, 0.08), 0 4px 6px -4px rgba(37, 99, 235, 0.09);
+  --shadow-xl: 0 20px 35px -10px rgba(15, 41, 74, 0.16), 0 8px 12px -6px rgba(37, 99, 235, 0.12);
+  --shadow-gold: 0 0 25px rgba(37, 99, 235, 0.28);
 
   /* Radii */
   --radius-sm: 8px;
@@ -87,13 +87,13 @@ html {
 
 body {
   font-family: var(--font-body);
-  background-color: #faf7f2;
-  /* Advanced Layered Ambient Mesh & Micro-dot Architectural Texture */
+  background-color: #ffffff;
+  /* Clean Academic White Canvas with Soft Sky-Blue Ambient Mesh & Micro-dot Texture */
   background-image: 
-    radial-gradient(at 100% 0%, rgba(245, 158, 11, 0.08) 0px, transparent 50%),
-    radial-gradient(at 0% 50%, rgba(180, 83, 9, 0.05) 0px, transparent 50%),
-    radial-gradient(at 100% 100%, rgba(217, 119, 6, 0.06) 0px, transparent 50%),
-    radial-gradient(rgba(180, 83, 9, 0.055) 1px, transparent 1px);
+    radial-gradient(at 100% 0%, rgba(37, 99, 235, 0.055) 0px, transparent 50%),
+    radial-gradient(at 0% 50%, rgba(14, 165, 233, 0.045) 0px, transparent 50%),
+    radial-gradient(at 100% 100%, rgba(30, 64, 175, 0.04) 0px, transparent 50%),
+    radial-gradient(rgba(37, 99, 235, 0.045) 1px, transparent 1px);
   background-size: 100% 100%, 100% 100%, 100% 100%, 28px 28px;
   background-attachment: fixed;
   color: var(--text-body);
@@ -151,7 +151,7 @@ body {
   width: 620px;
   height: 620px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(251, 191, 36, 0.09) 0%, rgba(245, 158, 11, 0.02) 45%, transparent 70%);
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.08) 0%, rgba(37, 99, 235, 0.02) 45%, transparent 70%);
   pointer-events: none;
   z-index: 0;
   animation: ambientFloatSlow 20s ease-in-out infinite alternate;
@@ -165,7 +165,7 @@ body {
   width: 580px;
   height: 580px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(180, 83, 9, 0.07) 0%, rgba(92, 44, 22, 0.02) 50%, transparent 70%);
+  background: radial-gradient(circle, rgba(14, 165, 233, 0.07) 0%, rgba(30, 64, 175, 0.02) 50%, transparent 70%);
   pointer-events: none;
   z-index: 0;
   animation: ambientFloatReverse 24s ease-in-out infinite alternate;
@@ -229,22 +229,22 @@ img {
   letter-spacing: 0.08em;
   padding: 6px 14px;
   border-radius: var(--radius-full);
-  background: #fdf5eb;
-  color: #92400e;
-  border: 1px solid #eed8c3;
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
   margin-bottom: 12px;
 }
 
 .section-tag.gold, .section-tag.amber {
-  background: #fef9c3;
-  color: #854d0e;
-  border-color: #fde047;
+  background: #eff6ff;
+  color: #1d4ed8;
+  border-color: #bfdbfe;
 }
 
 .section-tag.brown, .section-tag.green {
-  background: #f7efe7;
-  color: #3e2215;
-  border-color: #dfcebc;
+  background: #f0f9ff;
+  color: #0f294a;
+  border-color: #bae6fd;
 }
 
 .section-title {
@@ -269,7 +269,7 @@ img {
   margin-right: auto;
 }
 
-/* Animated Heritage Amber & Deep Espresso Gradient Text */
+/* Animated Academic Navy & Royal Blue Gradient Text */
 @keyframes textShimmer {
   0% { background-position: 0% 50%; }
   50% { background-position: 100% 50%; }
@@ -277,7 +277,7 @@ img {
 }
 
 .text-gradient {
-  background: linear-gradient(135deg, #241208 0%, #5c2a0d 25%, #b45309 50%, #c25e17 75%, #241208 100%);
+  background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 28%, #2563eb 56%, #0284c7 80%, #0f172a 100%);
   background-size: 250% auto;
   -webkit-background-clip: text;
   background-clip: text;
@@ -286,7 +286,7 @@ img {
 }
 
 .text-gradient-gold, .text-gradient-orange {
-  background: linear-gradient(135deg, #a24610 0%, #c25e17 35%, #d97706 70%, #a24610 100%);
+  background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 40%, #0ea5e9 75%, #1d4ed8 100%);
   background-size: 250% auto;
   -webkit-background-clip: text;
   background-clip: text;
@@ -294,22 +294,22 @@ img {
   animation: textShimmer 8s ease infinite;
 }
 
-/* Button UI Components - Refined Luxury Bronze & Warm Espresso */
+/* Button UI Components - Crisp Royal Blue & Collegiate Navy */
 .btn-primary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: linear-gradient(135deg, #b45309 0%, #c25e17 60%, #ea580c 100%);
+  background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 60%, #3b82f6 100%);
   color: #ffffff;
   font-weight: 700;
   font-size: 0.94rem;
   padding: 10px 22px;
   border-radius: var(--radius-full);
-  box-shadow: 0 2px 8px rgba(180, 83, 9, 0.2);
+  box-shadow: 0 2px 10px rgba(37, 99, 235, 0.24);
   transition: all var(--transition-normal);
   text-decoration: none;
-  border: 1px solid rgba(254, 215, 170, 0.35);
+  border: 1px solid rgba(191, 219, 254, 0.4);
   position: relative;
   overflow: hidden;
 }
@@ -339,8 +339,8 @@ img {
 
 .btn-primary:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 18px rgba(180, 83, 9, 0.28);
-  background: linear-gradient(135deg, #9a3412 0%, #b45309 60%, #c25e17 100%);
+  box-shadow: 0 6px 18px rgba(37, 99, 235, 0.34);
+  background: linear-gradient(135deg, #1e40af 0%, #1d4ed8 60%, #2563eb 100%);
   color: #ffffff;
 }
 
@@ -349,25 +349,25 @@ img {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: #241208;
+  background: #0f294a;
   color: #ffffff;
   font-weight: 700;
   font-size: 0.94rem;
   padding: 10px 22px;
   border-radius: var(--radius-full);
-  box-shadow: 0 2px 10px rgba(36, 18, 8, 0.16);
+  box-shadow: 0 2px 10px rgba(15, 41, 74, 0.18);
   transition: all var(--transition-normal);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(147, 197, 253, 0.2);
   position: relative;
   overflow: hidden;
 }
 
 .btn-secondary:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 18px rgba(36, 18, 8, 0.28);
-  background: #150a04;
-  color: #fbbf24;
-  border-color: rgba(251, 191, 36, 0.35);
+  box-shadow: 0 6px 18px rgba(15, 41, 74, 0.28);
+  background: #091b34;
+  color: #38bdf8;
+  border-color: rgba(56, 189, 248, 0.45);
 }
 
 .btn-outline {
@@ -376,22 +376,22 @@ img {
   justify-content: center;
   gap: 8px;
   background: #ffffff;
-  color: #3d2618;
+  color: #1e293b;
   border: 1.5px solid var(--border-default);
   font-weight: 700;
   font-size: 0.94rem;
   padding: 9.5px 20px;
   border-radius: var(--radius-full);
-  box-shadow: 0 1px 4px rgba(36, 18, 8, 0.04);
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
   transition: all var(--transition-normal);
 }
 
 .btn-outline:hover {
-  border-color: #b45309;
-  color: #b45309;
-  background: #fdfaf7;
+  border-color: #2563eb;
+  color: #1d4ed8;
+  background: #eff6ff;
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(180, 83, 9, 0.1);
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.12);
 }
 
 /* Subtle Animated Ambient Glow Blobs */
@@ -405,11 +405,11 @@ img {
 }
 
 .bg-glow-gold, .bg-glow-orange {
-  background: radial-gradient(circle, rgba(217, 119, 6, 0.14) 0%, rgba(254, 215, 170, 0) 70%);
+  background: radial-gradient(circle, rgba(37, 99, 235, 0.15) 0%, rgba(191, 219, 254, 0) 70%);
 }
 
 .bg-glow-brown, .bg-glow-green {
-  background: radial-gradient(circle, rgba(92, 44, 22, 0.12) 0%, rgba(247, 239, 231, 0) 70%);
+  background: radial-gradient(circle, rgba(14, 165, 233, 0.12) 0%, rgba(224, 242, 254, 0) 70%);
 }
 
 /* Card Base */
@@ -417,21 +417,21 @@ img {
   background: var(--bg-card);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-lg);
-  box-shadow: 0 2px 8px rgba(36, 18, 8, 0.03);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
   transition: all var(--transition-normal);
 }
 
 .card-hover:hover {
   transform: translateY(-3px);
-  box-shadow: 0 12px 24px rgba(36, 18, 8, 0.07);
-  border-color: #d97706;
+  box-shadow: 0 12px 24px rgba(15, 23, 42, 0.08);
+  border-color: #2563eb;
 }
 
 /* Modal Dialog Styles */
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background-color: rgba(18, 9, 4, 0.78);
+  background-color: rgba(9, 20, 40, 0.78);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   z-index: 9999;
@@ -450,7 +450,7 @@ img {
   max-width: 720px;
   max-height: 90vh;
   overflow-y: auto;
-  box-shadow: 0 20px 48px -10px rgba(36, 20, 12, 0.3);
+  box-shadow: 0 20px 48px -10px rgba(15, 23, 42, 0.3);
   border: 1px solid var(--border-light);
   animation: modalSlideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   position: relative;
@@ -472,23 +472,23 @@ img {
   }
 }
 
-/* Custom Scrollbar in Warm Gold / Brown */
+/* Custom Scrollbar in Crisp Ice & Royal Blue */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #f7efe7;
+  background: #f1f5f9;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #dfcebc;
+  background: #bfdbfe;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #b45309;
+  background: #2563eb;
 }
 
 /* Common Flex & Layout Utility Helpers */

@@ -58,6 +58,7 @@ app.get("/", (req, res) => {
       events: "/api/events",
       projects: "/api/projects",
       stories: "/api/stories",
+      pillars: "/api/pillars",
       stats: "/api/stats",
       gallery: "/api/gallery",
       videos: "/api/videos",

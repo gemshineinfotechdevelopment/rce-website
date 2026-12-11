@@ -58,7 +58,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ content }) => {
       <div className="container">
         <div className="contact-header text-center">
           <span className="section-tag gold">
-            <MessageSquare size={14} color="#d97706" />
+            <MessageSquare size={14} color="#2563eb" />
             {tag}
           </span>
           <h2 className="section-title">

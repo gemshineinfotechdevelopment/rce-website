@@ -31,10 +31,10 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ content, onOpenJoin 
 
   // Map pillar icons
   const pillarIcons = [
-    <BookOpen size={28} color="#b45309" key="p1" />,
-    <Leaf size={28} color="#78350f" key="p2" />,
-    <HeartPulse size={28} color="#92400e" key="p3" />,
-    <HandHeart size={28} color="#d97706" key="p4" />
+    <BookOpen size={28} color="#1d4ed8" key="p1" />,
+    <Leaf size={28} color="#0284c7" key="p2" />,
+    <HeartPulse size={28} color="#2563eb" key="p3" />,
+    <HandHeart size={28} color="#1e40af" key="p4" />
   ];
 
   const pillarsData = content?.pillars || [];
@@ -66,19 +66,19 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ content, onOpenJoin 
             <div className="story-checklist">
               {checklist1 && (
                 <div className="checklist-item">
-                  <CheckCircle size={18} color="#b45309" className="flex-shrink-0" />
+                  <CheckCircle size={18} color="#2563eb" className="flex-shrink-0" />
                   <span>{checklist1}</span>
                 </div>
               )}
               {checklist2 && (
                 <div className="checklist-item">
-                  <CheckCircle size={18} color="#b45309" className="flex-shrink-0" />
+                  <CheckCircle size={18} color="#2563eb" className="flex-shrink-0" />
                   <span>{checklist2}</span>
                 </div>
               )}
               {checklist3 && (
                 <div className="checklist-item">
-                  <CheckCircle size={18} color="#b45309" className="flex-shrink-0" />
+                  <CheckCircle size={18} color="#2563eb" className="flex-shrink-0" />
                   <span>{checklist3}</span>
                 </div>
               )}

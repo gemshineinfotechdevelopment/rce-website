@@ -186,7 +186,7 @@ export const DonationReceipt: React.FC<DonationReceiptProps> = ({
             .simple-top-accent-bar {
               height: 7px;
               flex-shrink: 0;
-              background: linear-gradient(90deg, #9a3412 0%, #d97706 50%, #f59e0b 100%);
+              background: linear-gradient(90deg, #1e3a8a 0%, #2563eb 50%, #38bdf8 100%);
             }
 
             .simple-receipt-content {
@@ -215,7 +215,7 @@ export const DonationReceipt: React.FC<DonationReceiptProps> = ({
               height: 48px;
               object-fit: contain;
               border-radius: 50%;
-              border: 1.5px solid #b45309;
+              border: 1.5px solid #1d4ed8;
               padding: 2px;
               background: #ffffff;
               flex-shrink: 0;
@@ -246,9 +246,9 @@ export const DonationReceipt: React.FC<DonationReceiptProps> = ({
             }
             .simple-receipt-pill {
               display: inline-block;
-              background: #fef3c7;
-              border: 1px solid #f59e0b;
-              color: #92400e;
+              background: #eff6ff;
+              border: 1px solid #3b82f6;
+              color: #1e40af;
               font-weight: 800;
               font-size: 0.6rem;
               padding: 2px 7px;
@@ -309,7 +309,7 @@ export const DonationReceipt: React.FC<DonationReceiptProps> = ({
               white-space: nowrap;
             }
             .meta-serial-no {
-              color: #b45309 !important;
+              color: #1d4ed8 !important;
               font-family: 'Outfit', monospace !important;
               font-size: 0.94rem !important;
             }
@@ -327,7 +327,7 @@ export const DonationReceipt: React.FC<DonationReceiptProps> = ({
               gap: 6px;
             }
             .simple-heading-icon {
-              color: #b45309;
+              color: #1d4ed8;
               flex-shrink: 0;
             }
 
@@ -433,7 +433,7 @@ export const DonationReceipt: React.FC<DonationReceiptProps> = ({
             }
             .total-amount-highlight {
               font-size: 1.2rem !important;
-              color: #9a3412 !important;
+              color: #1e40af !important;
               font-family: 'Outfit', sans-serif;
               font-weight: 900 !important;
               white-space: nowrap;
@@ -441,8 +441,8 @@ export const DonationReceipt: React.FC<DonationReceiptProps> = ({
 
             /* Amount Words Strip */
             .simple-words-strip {
-              background: #fefce8;
-              border: 1px solid #fef08a;
+              background: #eff6ff;
+              border: 1px solid #bfdbfe;
               border-radius: 6px;
               padding: 14px 16px;
               margin-bottom: 26px;
@@ -453,7 +453,7 @@ export const DonationReceipt: React.FC<DonationReceiptProps> = ({
             }
             .words-label {
               font-weight: 800;
-              color: #854d0e;
+              color: #1e40af;
               text-transform: uppercase;
               font-size: 0.74rem;
               letter-spacing: 0.04em;
@@ -531,7 +531,7 @@ export const DonationReceipt: React.FC<DonationReceiptProps> = ({
             }
             .signatory-role {
               font-size: 0.72rem;
-              color: #b45309;
+              color: #1d4ed8;
               font-weight: 700;
             }
 

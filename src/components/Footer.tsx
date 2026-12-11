@@ -30,7 +30,7 @@ export const Footer: React.FC<FooterProps> = ({ brand, projects = [], onOpenAdmi
               {brand?.mission || 'A people-driven social movement inspired by compassion and collective civic action. Bridging resources to the vulnerable and fostering responsible young leaders.'}
             </p>
             <div className="footer-tax-badge">
-              <ShieldCheck size={18} color="#fde047" className="flex-shrink-0" />
+              <ShieldCheck size={18} color="#60a5fa" className="flex-shrink-0" />
               <span>Registered Public Charitable Trust. Dedicated to Education & Social Service.</span>
             </div>
           </div>
@@ -43,6 +43,7 @@ export const Footer: React.FC<FooterProps> = ({ brand, projects = [], onOpenAdmi
               <li><a href="#about">About Our Mission</a></li>
               <li><a href="#projects">Flagship Projects</a></li>
               <li><a href="#events">Upcoming Drives</a></li>
+              <li><a href="#pillars">Pillars & Leadership</a></li>
               <li><a href="#stories">Voices of Change</a></li>
               <li><a href="#gallery">Impact Gallery</a></li>
               <li><a href="#contact">Contact Us</a></li>
@@ -55,7 +56,7 @@ export const Footer: React.FC<FooterProps> = ({ brand, projects = [], onOpenAdmi
                       background: 'none',
                       border: 'none',
                       padding: 0,
-                      color: '#f59e0b',
+                      color: '#60a5fa',
                       cursor: 'pointer',
                       display: 'inline-flex',
                       alignItems: 'center',
@@ -99,7 +100,7 @@ export const Footer: React.FC<FooterProps> = ({ brand, projects = [], onOpenAdmi
             <div className="footer-legal-box">
               <p><strong>Trust Reg No:</strong> {brand?.trustReg || 'TN/CH/2021/84920'}</p>
               <p><strong>PAN:</strong> {brand?.pan || 'AAATR8492G'}</p>
-              <p className="mt-2 text-xs text-stone-400">
+              <p className="mt-2 text-xs text-slate-400">
                 Audited statements are published annually for complete public scrutiny.
               </p>
             </div>
@@ -118,7 +119,7 @@ export const Footer: React.FC<FooterProps> = ({ brand, projects = [], onOpenAdmi
               style={{
                 background: 'none',
                 border: 'none',
-                color: '#a89485',
+                color: '#cbd5e1',
                 fontSize: '0.82rem',
                 cursor: 'pointer',
                 display: 'inline-flex',
@@ -128,8 +129,8 @@ export const Footer: React.FC<FooterProps> = ({ brand, projects = [], onOpenAdmi
                 borderRadius: '4px',
                 transition: 'color 0.2s',
               }}
-              onMouseEnter={(e) => (e.currentTarget.style.color = '#f59e0b')}
-              onMouseLeave={(e) => (e.currentTarget.style.color = '#a89485')}
+              onMouseEnter={(e) => (e.currentTarget.style.color = '#60a5fa')}
+              onMouseLeave={(e) => (e.currentTarget.style.color = '#cbd5e1')}
               title="Restricted Staff & Admin Management Portal"
             >
               <SlidersHorizontal size={13} />

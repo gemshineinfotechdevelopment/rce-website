@@ -323,7 +323,7 @@ export const AdminHub: React.FC<AdminHubProps> = ({ isOpen, onClose, onDataUpdat
               {submissionType === 'volunteers' && (
                 <div className="admin-table-wrap">
                   <div className="admin-search-box">
-                    <Search size={15} color="#b45309" />
+                    <Search size={15} color="#1d4ed8" />
                     <input
                       type="text"
                       placeholder="Search by name, phone or role..."
@@ -367,11 +367,11 @@ export const AdminHub: React.FC<AdminHubProps> = ({ isOpen, onClose, onDataUpdat
                                 <td><span className="admin-role-badge">{v.roleType}</span></td>
                                 <td>
                                   <div>{v.phone}</div>
-                                  <div className="text-xs text-stone-500">{v.email}</div>
+                                  <div className="text-xs text-slate-500">{v.email}</div>
                                 </td>
                                 <td>{v.city} &bull; {v.occupation}</td>
                                 <td><span className="text-xs font-semibold">{v.availability}</span></td>
-                                <td><span className="text-xs text-stone-500">{new Date(v.joinedAt).toLocaleDateString()}</span></td>
+                                <td><span className="text-xs text-slate-500">{new Date(v.joinedAt).toLocaleDateString()}</span></td>
                               </tr>
                             ))}
                         </tbody>
@@ -407,11 +407,11 @@ export const AdminHub: React.FC<AdminHubProps> = ({ isOpen, onClose, onDataUpdat
                             <tr key={d.receiptNo}>
                               <td><code className="admin-code-badge">{d.receiptNo}</code></td>
                               <td><strong>{d.donorName}</strong></td>
-                              <td><strong style={{ color: '#b45309' }}>₹{d.amount.toLocaleString()}</strong></td>
+                              <td><strong style={{ color: '#1d4ed8' }}>₹{d.amount.toLocaleString()}</strong></td>
                               <td>{d.cause}</td>
                               <td>{d.pan || 'N/A'}</td>
                               <td><span className="admin-role-badge">{d.paymentMethod}</span></td>
-                              <td><span className="text-xs text-stone-500">{new Date(d.timestamp).toLocaleDateString()}</span></td>
+                              <td><span className="text-xs text-slate-500">{new Date(d.timestamp).toLocaleDateString()}</span></td>
                             </tr>
                           ))}
                         </tbody>
@@ -449,7 +449,7 @@ export const AdminHub: React.FC<AdminHubProps> = ({ isOpen, onClose, onDataUpdat
                               <td>{m.email}</td>
                               <td><span className="admin-role-badge">{m.subject}</span></td>
                               <td className="max-w-xs">{m.message}</td>
-                              <td><span className="text-xs text-stone-500">{new Date(m.receivedAt || m.date || Date.now()).toLocaleDateString()}</span></td>
+                              <td><span className="text-xs text-slate-500">{new Date(m.receivedAt || m.date || Date.now()).toLocaleDateString()}</span></td>
                             </tr>
                           ))}
                         </tbody>
@@ -467,7 +467,7 @@ export const AdminHub: React.FC<AdminHubProps> = ({ isOpen, onClose, onDataUpdat
               {/* Add New Event Form */}
               <div className="admin-form-box">
                 <h3 className="admin-subheading">
-                  <PlusCircle size={18} color="#b45309" className="inline mr-2" />
+                  <PlusCircle size={18} color="#1d4ed8" className="inline mr-2" />
                   Add New Event or Drive
                 </h3>
 
@@ -589,9 +589,9 @@ export const AdminHub: React.FC<AdminHubProps> = ({ isOpen, onClose, onDataUpdat
                         </button>
                       </div>
                       <h4 className="font-bold text-base mt-2">{ev.title}</h4>
-                      <p className="text-xs text-stone-500 mt-1">📅 {ev.date} &bull; ⏰ {ev.time}</p>
-                      <p className="text-xs text-stone-500">📍 {ev.location}</p>
-                      <p className="text-xs text-stone-600 mt-2">{ev.description}</p>
+                      <p className="text-xs text-slate-500 mt-1">📅 {ev.date} &bull; ⏰ {ev.time}</p>
+                      <p className="text-xs text-slate-500">📍 {ev.location}</p>
+                      <p className="text-xs text-slate-600 mt-2">{ev.description}</p>
                     </div>
                   ))}
                 </div>
@@ -605,7 +605,7 @@ export const AdminHub: React.FC<AdminHubProps> = ({ isOpen, onClose, onDataUpdat
               {/* Add New Project Form */}
               <div className="admin-form-box">
                 <h3 className="admin-subheading">
-                  <PlusCircle size={18} color="#b45309" className="inline mr-2" />
+                  <PlusCircle size={18} color="#1d4ed8" className="inline mr-2" />
                   Add or Launch a New Project Drive
                 </h3>
 
@@ -742,7 +742,7 @@ export const AdminHub: React.FC<AdminHubProps> = ({ isOpen, onClose, onDataUpdat
                         </button>
                       </div>
                       <h4 className="font-bold text-base mt-2">{p.title}</h4>
-                      <p className="text-xs text-stone-500 mt-1">{p.tagline}</p>
+                      <p className="text-xs text-slate-500 mt-1">{p.tagline}</p>
                       <div className="mt-2 text-xs">
                         <strong>Goal:</strong> ₹{p.goal.toLocaleString()} &bull; <strong>Raised:</strong> ₹{p.raised.toLocaleString()}
                       </div>
@@ -758,10 +758,10 @@ export const AdminHub: React.FC<AdminHubProps> = ({ isOpen, onClose, onDataUpdat
             <div className="admin-stats-view">
               <div className="admin-form-box">
                 <h3 className="admin-subheading">
-                  <BarChart3 size={18} color="#b45309" className="inline mr-2" />
+                  <BarChart3 size={18} color="#1d4ed8" className="inline mr-2" />
                   Live Footprint & Impact Numbers Editor
                 </h3>
-                <p className="text-sm text-stone-600 mb-4">
+                <p className="text-sm text-slate-600 mb-4">
                   Update your club's global impact statistics. These numbers are immediately visible to all website visitors.
                 </p>
 
@@ -827,19 +827,19 @@ export const AdminHub: React.FC<AdminHubProps> = ({ isOpen, onClose, onDataUpdat
             onClick={(e) => e.stopPropagation()}
           >
             <div className="modal-header" style={{ padding: '18px 24px' }}>
-              <h3 style={{ margin: 0, fontSize: '1.08rem', fontWeight: 800, color: '#24140c' }}>Confirm Deletion</h3>
+              <h3 style={{ margin: 0, fontSize: '1.08rem', fontWeight: 800, color: '#0f172a' }}>Confirm Deletion</h3>
               <button type="button" className="modal-close-btn" onClick={() => setConfirmState(null)}>
                 ✕
               </button>
             </div>
             <div style={{ padding: '22px 24px 20px' }}>
-              <p style={{ margin: 0, fontSize: '0.94rem', color: '#543d31', lineHeight: 1.6 }}>{confirmState.message}</p>
+              <p style={{ margin: 0, fontSize: '0.94rem', color: '#334155', lineHeight: 1.6 }}>{confirmState.message}</p>
             </div>
             <div
               style={{
                 padding: '16px 24px 20px',
-                borderTop: '1px solid #f0e6dc',
-                background: '#fdfaf7',
+                borderTop: '1px solid #e2e8f0',
+                background: '#f8fafc',
                 display: 'flex',
                 justifyContent: 'flex-end',
                 gap: '12px',

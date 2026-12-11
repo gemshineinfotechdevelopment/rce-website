@@ -28,6 +28,10 @@ const ClubDataSchema = new mongoose.Schema(
       type: Array,
       default: [],
     },
+    leadershipPillarsList: {
+      type: Array,
+      default: [],
+    },
     galleryList: {
       type: Array,
       default: [],

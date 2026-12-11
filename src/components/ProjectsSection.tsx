@@ -117,7 +117,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
         </div>
 
         {filteredProjects.length === 0 && (
-          <div className="text-center py-12 text-stone-500">
+          <div className="text-center py-12 text-slate-500">
             <p>No projects currently under this category. Check back soon!</p>
           </div>
         )}

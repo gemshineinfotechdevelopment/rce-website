@@ -67,8 +67,92 @@ export const getEventImages = (event: Partial<ClubEvent> | null | undefined): st
   return [];
 };
 
+export type StoryCategory = 'member' | 'guest';
+
+export interface LeadershipPillar {
+  id: string;
+  name: string;
+  position: string;
+  wing?: string;
+  photo: string;
+  shortWork: string;
+  location?: string;
+  since?: string;
+  featured?: boolean;
+}
+
+export const DEFAULT_LEADERSHIP_PILLARS: LeadershipPillar[] = [
+  {
+    id: 'pillar-leader-1',
+    name: 'Aravindhan K.',
+    position: 'Founder & President',
+    wing: 'Core Executive',
+    photo: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=600&q=80',
+    shortWork: "Spearheads RCE's statewide educational mission, school partnerships, and flagship Kalvi Mela & Paadasaalai initiatives.",
+    location: 'Sivakasi & Chennai',
+    since: '2021',
+    featured: true,
+  },
+  {
+    id: 'pillar-leader-2',
+    name: 'Priya Dharshini',
+    position: 'General Secretary',
+    wing: 'Core Executive',
+    photo: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=600&q=80',
+    shortWork: 'Coordinates chapter operations, volunteer mobilization, and inter-school academic competitions across rural clusters.',
+    location: 'Sivakasi Chapter',
+    since: '2021',
+    featured: true,
+  },
+  {
+    id: 'pillar-leader-3',
+    name: 'Senthil Nathan',
+    position: 'Treasurer & Audit Lead',
+    wing: 'Core Executive',
+    photo: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80',
+    shortWork: 'Manages public trust funds, zero-leakage stationery procurement, scholarship disbursals, and annual financial transparency.',
+    location: 'Chennai Hub',
+    since: '2022',
+    featured: true,
+  },
+  {
+    id: 'pillar-leader-4',
+    name: 'Meenakshi Sundaram',
+    position: 'Education Wing Director',
+    wing: 'Education Wing',
+    photo: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=600&q=80',
+    shortWork: 'Designs ₹5 Paadasaalai evening coaching curriculum, spoken English modules, and exam preparation kits for government school students.',
+    location: 'Virudhunagar District',
+    since: '2022',
+    featured: false,
+  },
+  {
+    id: 'pillar-leader-5',
+    name: 'Karthikeyan R.',
+    position: 'Event & Conclave Coordinator',
+    wing: 'Program Leadership',
+    photo: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=600&q=80',
+    shortWork: 'Executes district-wide White Marathon rallies, science expos, and career guidance workshops reaching thousands of learners.',
+    location: 'Sivakasi Hub',
+    since: '2023',
+    featured: false,
+  },
+  {
+    id: "pillar-leader-6",
+    name: "Divya Bharathi",
+    position: "Student & Youth Wing Lead",
+    wing: "Student Leadership",
+    photo: "https://images.unsplash.com/photo-1594744803329-e58b31de8bf5?auto=format&fit=crop&w=600&q=80",
+    shortWork: "Mentors college student volunteers, organizes weekend classroom teaching drives, and coordinates library setup projects.",
+    location: "Madurai & Sivakasi",
+    since: "2023",
+    featured: false,
+  },
+];
+
 export interface StoryItem {
   id: string;
+  category?: StoryCategory;
   name: string;
   role: string;
   location: string;
@@ -76,6 +160,22 @@ export interface StoryItem {
   avatar: string;
   impactTag: string;
 }
+
+export const getStoryCategory = (story?: Partial<StoryItem> | null): StoryCategory => {
+  if (story?.category === 'member' || story?.category === 'guest') {
+    return story.category;
+  }
+  const combined = `${story?.role || ''} ${story?.impactTag || ''}`.toLowerCase();
+  if (
+    combined.includes('volunteer') ||
+    combined.includes('member') ||
+    combined.includes('coordinator') ||
+    combined.includes('mentor')
+  ) {
+    return 'member';
+  }
+  return 'guest';
+};
 
 export const getSafeImageUrl = (
   url?: string,
@@ -736,6 +836,7 @@ export interface AdminData {
   projects: ProjectItem[];
   events: ClubEvent[];
   stories?: StoryItem[];
+  leadershipPillars?: LeadershipPillar[];
   gallery?: GalleryItem[];
   videos?: VideoItem[];
   siteContent?: SiteContent;
@@ -980,6 +1081,53 @@ export const deleteClubStoryApi = async (id: string) => {
   });
   const data = await res.json();
   if (!res.ok) throw new Error(data.message || 'Failed to delete story');
+  return data;
+};
+
+// ==========================================
+// LEADERSHIP PILLARS API CALLS
+// ==========================================
+
+export const fetchClubPillars = async (): Promise<LeadershipPillar[]> => {
+  try {
+    const res = await fetch(`${API_BASE}/api/pillars`);
+    if (!res.ok) throw new Error('Failed to fetch leadership pillars');
+    const json = await res.json();
+    return Array.isArray(json.data) && json.data.length > 0 ? json.data : DEFAULT_LEADERSHIP_PILLARS;
+  } catch (error) {
+    console.warn('Backend unavailable, using default leadership pillars:', error);
+    return DEFAULT_LEADERSHIP_PILLARS;
+  }
+};
+
+export const createClubPillarApi = async (payload: Partial<LeadershipPillar>) => {
+  const res = await fetch(`${API_BASE}/api/pillars`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message || 'Failed to add leadership pillar');
+  return data;
+};
+
+export const updateClubPillarApi = async (id: string, payload: Partial<LeadershipPillar>) => {
+  const res = await fetch(`${API_BASE}/api/pillars/${id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message || 'Failed to update leadership pillar');
+  return data;
+};
+
+export const deleteClubPillarApi = async (id: string) => {
+  const res = await fetch(`${API_BASE}/api/pillars/${id}`, {
+    method: 'DELETE',
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message || 'Failed to delete leadership pillar');
   return data;
 };
 

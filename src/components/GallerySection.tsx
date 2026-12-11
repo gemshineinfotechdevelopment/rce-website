@@ -25,7 +25,7 @@ export const GallerySection: React.FC<GallerySectionProps> = ({ items = [] }) =>
       <div className="container">
         <div className="gallery-header text-center">
           <span className="section-tag gold">
-            <Camera size={14} color="#b45309" />
+            <Camera size={14} color="#1d4ed8" />
             Visual Evidence of Impact
           </span>
           <h2 className="section-title">
@@ -52,7 +52,7 @@ export const GallerySection: React.FC<GallerySectionProps> = ({ items = [] }) =>
         </div>
 
         {items.length === 0 ? (
-          <div className="text-center py-12 text-stone-500">
+          <div className="text-center py-12 text-slate-500">
             <p>No photos added yet. Use the Admin Portal to upload gallery photos.</p>
           </div>
         ) : (

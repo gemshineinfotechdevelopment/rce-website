@@ -102,7 +102,7 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
             {/* Quick Metrics Ribbon */}
             <div className="page-metrics-ribbon">
               <div className="page-metric-pill">
-                <Target size={16} className="text-amber-700" />
+                <Target size={16} className="text-blue-700" />
                 <span>
                   <strong>{projects.length}</strong> Flagship Causes
                 </span>
@@ -145,7 +145,7 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
 
             {/* Search Input Box */}
             <div className="dedicated-search-box">
-              <Search size={16} className="text-stone-400 flex-shrink-0" />
+              <Search size={16} className="text-slate-400 flex-shrink-0" />
               <input
                 type="text"
                 placeholder="Search projects by title, category, keyword..."
@@ -250,9 +250,9 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
             </div>
           ) : (
             <div className="empty-state-card text-center py-16">
-              <Heart size={44} className="mx-auto text-amber-700 mb-3 opacity-60" />
-              <h3 className="text-lg font-bold text-stone-900 mb-1">No Projects Found</h3>
-              <p className="text-sm text-stone-600 max-w-md mx-auto mb-4">
+              <Heart size={44} className="mx-auto text-blue-600 mb-3 opacity-60" />
+              <h3 className="text-lg font-bold text-slate-900 mb-1">No Projects Found</h3>
+              <p className="text-sm text-slate-600 max-w-md mx-auto mb-4">
                 We couldn't find any initiatives matching your selected filters. Try searching with different keywords.
               </p>
               <button

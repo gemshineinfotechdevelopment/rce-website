@@ -194,7 +194,7 @@ export const EventsPage: React.FC<EventsPageProps> = ({
             {/* Quick Metrics Ribbon */}
             <div className="page-metrics-ribbon">
               <div className="page-metric-pill">
-                <Flame size={16} className="text-amber-700" />
+                <Flame size={16} className="text-blue-600" />
                 <span>
                   <strong>{events.length}</strong> Flagship Conclaves
                 </span>
@@ -228,7 +228,7 @@ export const EventsPage: React.FC<EventsPageProps> = ({
 
             {/* Search Input Box */}
             <div className="dedicated-search-box">
-              <Search size={16} className="text-stone-400 flex-shrink-0" />
+              <Search size={16} className="text-slate-400 flex-shrink-0" />
               <input
                 type="text"
                 placeholder="Search events by title, location, topic..."
@@ -346,11 +346,11 @@ export const EventsPage: React.FC<EventsPageProps> = ({
                       {/* Meta Bar: Location & Mobile Date */}
                       <div className="event-card-meta">
                         <span className="meta-item location">
-                          <MapPin size={13} className="text-amber-700 flex-shrink-0" />
+                          <MapPin size={13} className="text-blue-600 flex-shrink-0" />
                           <span className="line-clamp-1">{ev.location}</span>
                         </span>
                         <span className="meta-item mobile-date">
-                          <Calendar size={13} className="text-amber-700 flex-shrink-0" />
+                          <Calendar size={13} className="text-blue-600 flex-shrink-0" />
                           <span>{displayDate}</span>
                         </span>
                       </div>
@@ -360,7 +360,7 @@ export const EventsPage: React.FC<EventsPageProps> = ({
 
                       {/* Impact Metric Pill */}
                       <div className="event-impact-pill">
-                        <GraduationCap size={15} className="text-amber-800 flex-shrink-0" />
+                        <GraduationCap size={15} className="text-blue-700 flex-shrink-0" />
                         <span className="impact-pill-text">{impactMetric}</span>
                       </div>
 
@@ -371,7 +371,7 @@ export const EventsPage: React.FC<EventsPageProps> = ({
                       <div className="event-card-footer">
                         {ev.chiefGuest ? (
                           <span className="event-card-lead truncate max-w-[160px]" title={ev.chiefGuest}>
-                            <Award size={13} className="inline mr-1 text-amber-700" />
+                            <Award size={13} className="inline mr-1 text-blue-600" />
                             {ev.chiefGuest}
                           </span>
                         ) : (
@@ -424,9 +424,9 @@ export const EventsPage: React.FC<EventsPageProps> = ({
             </div>
           ) : (
             <div className="empty-state-card text-center py-16">
-              <BookOpen size={44} className="mx-auto text-amber-700 mb-3 opacity-60" />
-              <h3 className="text-lg font-bold text-stone-900 mb-1">No Events Found</h3>
-              <p className="text-sm text-stone-600 max-w-md mx-auto mb-4">
+              <BookOpen size={44} className="mx-auto text-blue-600 mb-3 opacity-60" />
+              <h3 className="text-lg font-bold text-slate-900 mb-1">No Events Found</h3>
+              <p className="text-sm text-slate-600 max-w-md mx-auto mb-4">
                 We couldn't find any initiatives matching your search. Try searching with different keywords.
               </p>
               {searchQuery && (
@@ -648,7 +648,7 @@ export const EventsPage: React.FC<EventsPageProps> = ({
                   {selectedEvent.chiefGuest && (
                     <div className="luxury-dignitary-card chief-guest">
                       <div className="dignitary-avatar-wrap">
-                        <Award size={20} className="text-amber-700" />
+                        <Award size={20} className="text-blue-700" />
                       </div>
                       <div className="dignitary-details">
                         <span className="dignitary-role-badge">HONORED CHIEF GUEST / DIGNITARY</span>
@@ -662,11 +662,11 @@ export const EventsPage: React.FC<EventsPageProps> = ({
               {/* Online Form Banner if Schedule is Over */}
               {selectedEvent.formUrl && isScheduleOver(selectedEvent) && (
                 <div className="event-form-completed-alert">
-                  <div className="flex items-center gap-2 font-bold text-stone-800 text-sm">
-                    <Lock size={16} className="text-stone-500" />
+                  <div className="flex items-center gap-2 font-bold text-slate-800 text-sm">
+                    <Lock size={16} className="text-slate-500" />
                     <span>Registration Form is Closed (பதிவு நிறைவடைந்தது)</span>
                   </div>
-                  <p className="text-xs text-stone-600 mt-1">
+                  <p className="text-xs text-slate-600 mt-1">
                     This conclave / drive was successfully conducted on {formatEventDate(selectedEvent.date)}.
                     Online applications and registrations for this drive are now concluded.
                   </p>
@@ -681,8 +681,8 @@ export const EventsPage: React.FC<EventsPageProps> = ({
                       <FileText size={20} className="text-emerald-800" />
                     </div>
                     <div>
-                      <h4 className="font-bold text-stone-900 text-sm">Online Participant Registration Open</h4>
-                      <p className="text-xs text-stone-600">
+                      <h4 className="font-bold text-slate-900 text-sm">Online Participant Registration Open</h4>
+                      <p className="text-xs text-slate-600">
                         Submit student names, school category, or competition entries directly via the official portal.
                       </p>
                     </div>
@@ -744,7 +744,7 @@ export const EventsPage: React.FC<EventsPageProps> = ({
                 const yId = selectedEvent.youtubeId || (selectedEvent.youtubeUrl ? extractYouTubeId(selectedEvent.youtubeUrl) : '');
                 if (!yId) return null;
                 return (
-                  <div className="event-modal-video-section mt-6 pt-5 border-t border-amber-200/50">
+                  <div className="event-modal-video-section mt-6 pt-5 border-t border-blue-200/50">
                     <div className="highlights-header-bar mb-3">
                       <div className="flex items-center gap-2.5">
                         <div className="highlights-sparkle-pill bg-red-100 text-red-600 border border-red-200">
@@ -781,7 +781,7 @@ export const EventsPage: React.FC<EventsPageProps> = ({
                 const galleryPhotos = selectedEvent ? getEventImages(selectedEvent) : [];
                 if (galleryPhotos.length <= 1) return null;
                 return (
-                  <div className="event-modal-gallery-container mt-6 pt-5 border-t border-amber-200/50">
+                  <div className="event-modal-gallery-container mt-6 pt-5 border-t border-blue-200/50">
                     <div className="highlights-header-bar mb-3">
                       <div className="flex items-center gap-2.5">
                         <div className="highlights-sparkle-pill">
@@ -801,8 +801,8 @@ export const EventsPage: React.FC<EventsPageProps> = ({
                             setModalPhotoIndex(pIdx);
                             setLightboxPhoto(photoUrl);
                           }}
-                          className={`relative rounded-xl overflow-hidden cursor-pointer group aspect-[4/3] bg-stone-100 border transition-all ${
-                            pIdx === modalPhotoIndex ? 'ring-2 ring-amber-600 border-amber-600 shadow-md' : 'border-stone-200 hover:border-amber-400'
+                          className={`relative rounded-xl overflow-hidden cursor-pointer group aspect-[4/3] bg-slate-100 border transition-all ${
+                            pIdx === modalPhotoIndex ? 'ring-2 ring-blue-600 border-blue-600 shadow-md' : 'border-slate-200 hover:border-blue-400'
                           }`}
                           title="Click to view full photo"
                         >

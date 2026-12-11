@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { Heart, Users, Menu, X, Home, Video, Info, Layers, Calendar, Sparkles, Image as ImageIcon, Mail } from 'lucide-react';
+import { Heart, Users, Menu, X, Home, Video, Info, Layers, Calendar, Sparkles, Image as ImageIcon, Mail, Crown } from 'lucide-react';
 import type { BrandContent } from '../services/api';
 import { checkBackendHealth } from '../services/api';
 
 interface NavbarProps {
   brand?: BrandContent;
-  currentView?: 'home' | 'projects' | 'events' | 'admin';
-  onNavigate?: (view: 'home' | 'projects' | 'events', sectionId?: string) => void;
+  currentView?: 'home' | 'projects' | 'events' | 'pillars' | 'admin';
+  onNavigate?: (view: 'home' | 'projects' | 'events' | 'pillars', sectionId?: string) => void;
   onOpenJoin: (role?: string) => void;
   onOpenDonate: (cause?: string) => void;
 }
@@ -34,6 +34,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [activeSegment, setActiveSegment] = useState<string>(() => {
     if (currentView === 'projects') return 'projects';
     if (currentView === 'events') return 'events';
+    if (currentView === 'pillars') return 'pillars';
     const hash = window.location.hash.replace('#', '');
     return hash || 'hero';
   });
@@ -84,6 +85,10 @@ export const Navbar: React.FC<NavbarProps> = ({
     }
     if (currentView === 'events') {
       setActiveSegment('events');
+      return;
+    }
+    if (currentView === 'pillars') {
+      setActiveSegment('pillars');
       return;
     }
 
@@ -141,7 +146,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const handleLinkClick = (
     e: React.MouseEvent<HTMLAnchorElement>,
-    view: 'home' | 'projects' | 'events',
+    view: 'home' | 'projects' | 'events' | 'pillars',
     sectionId?: string
   ) => {
     e.preventDefault();
@@ -158,6 +163,13 @@ export const Navbar: React.FC<NavbarProps> = ({
       setActiveSegment('events');
       if (onNavigate) onNavigate('events');
       else window.location.hash = '#events';
+      return;
+    }
+
+    if (view === 'pillars') {
+      setActiveSegment('pillars');
+      if (onNavigate) onNavigate('pillars');
+      else window.location.hash = '#pillars';
       return;
     }
 
@@ -236,6 +248,13 @@ export const Navbar: React.FC<NavbarProps> = ({
             className={`nav-link ${activeSegment === 'events' ? 'active-pill' : ''}`}
           >
             Events (14+)
+          </a>
+          <a
+            href="#pillars"
+            onClick={(e) => handleLinkClick(e, 'pillars')}
+            className={`nav-link ${activeSegment === 'pillars' ? 'active-pill' : ''}`}
+          >
+            Pillars
           </a>
           <a
             href="#stories"
@@ -337,7 +356,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={(e) => handleLinkClick(e, 'home', '#hero')}
             className={`mobile-nav-link ${activeSegment === 'hero' ? 'active' : ''}`}
           >
-            <Home size={18} className="text-amber-700 flex-shrink-0" />
+            <Home size={18} className="text-blue-600 flex-shrink-0" />
             <span>Home</span>
           </a>
           <a
@@ -345,7 +364,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={(e) => handleLinkClick(e, 'home', '#videos')}
             className={`mobile-nav-link ${activeSegment === 'videos' ? 'active' : ''}`}
           >
-            <Video size={18} className="text-amber-700 flex-shrink-0" />
+            <Video size={18} className="text-blue-600 flex-shrink-0" />
             <span>Videos</span>
           </a>
           <a
@@ -353,7 +372,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={(e) => handleLinkClick(e, 'home', '#about')}
             className={`mobile-nav-link ${activeSegment === 'about' ? 'active' : ''}`}
           >
-            <Info size={18} className="text-amber-700 flex-shrink-0" />
+            <Info size={18} className="text-blue-600 flex-shrink-0" />
             <span>About Us</span>
           </a>
           <a
@@ -361,7 +380,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={(e) => handleLinkClick(e, 'projects')}
             className={`mobile-nav-link ${activeSegment === 'projects' ? 'active' : ''}`}
           >
-            <Layers size={18} className="text-amber-700 flex-shrink-0" />
+            <Layers size={18} className="text-blue-600 flex-shrink-0" />
             <span>Projects</span>
           </a>
           <a
@@ -369,15 +388,23 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={(e) => handleLinkClick(e, 'events')}
             className={`mobile-nav-link ${activeSegment === 'events' ? 'active' : ''}`}
           >
-            <Calendar size={18} className="text-amber-700 flex-shrink-0" />
+            <Calendar size={18} className="text-blue-600 flex-shrink-0" />
             <span>Events (14+)</span>
+          </a>
+          <a
+            href="#pillars"
+            onClick={(e) => handleLinkClick(e, 'pillars')}
+            className={`mobile-nav-link ${activeSegment === 'pillars' ? 'active' : ''}`}
+          >
+            <Crown size={18} className="text-blue-600 flex-shrink-0" />
+            <span>Pillars (Leadership)</span>
           </a>
           <a
             href="#stories"
             onClick={(e) => handleLinkClick(e, 'home', '#stories')}
             className={`mobile-nav-link ${activeSegment === 'stories' ? 'active' : ''}`}
           >
-            <Sparkles size={18} className="text-amber-700 flex-shrink-0" />
+            <Sparkles size={18} className="text-blue-600 flex-shrink-0" />
             <span>Stories</span>
           </a>
           <a
@@ -385,7 +412,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={(e) => handleLinkClick(e, 'home', '#gallery')}
             className={`mobile-nav-link ${activeSegment === 'gallery' ? 'active' : ''}`}
           >
-            <ImageIcon size={18} className="text-amber-700 flex-shrink-0" />
+            <ImageIcon size={18} className="text-blue-600 flex-shrink-0" />
             <span>Gallery</span>
           </a>
           <a
@@ -393,7 +420,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={(e) => handleLinkClick(e, 'home', '#contact')}
             className={`mobile-nav-link ${activeSegment === 'contact' ? 'active' : ''}`}
           >
-            <Mail size={18} className="text-amber-700 flex-shrink-0" />
+            <Mail size={18} className="text-blue-600 flex-shrink-0" />
             <span>Contact</span>
           </a>
         </div>

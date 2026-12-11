@@ -296,15 +296,15 @@ export const DonateModal: React.FC<DonateModalProps> = ({
                   <div className="upi-preview-box">
                     <div className="upi-qr-placeholder">
                       <div className="qr-box-simulated">
-                        <QrCode size={90} className="text-stone-800" />
+                        <QrCode size={90} className="text-slate-800" />
                         <span className="qr-badge">SCAN & PAY WITH ANY UPI APP</span>
                       </div>
                     </div>
                     <div className="upi-text-info">
                       <p><strong>Official UPI VPA:</strong> <code>rceclub@upi</code></p>
-                      <p className="text-xs text-stone-500">Supports Google Pay, PhonePe, Paytm, BHIM & all banking apps.</p>
+                      <p className="text-xs text-slate-500">Supports Google Pay, PhonePe, Paytm, BHIM & all banking apps.</p>
                       <p className="tax-notice">
-                        <ShieldCheck size={14} color="#b45309" className="inline mr-1" />
+                        <ShieldCheck size={14} color="#1d4ed8" className="inline mr-1" />
                         100% of contributions directly support education & community welfare.
                       </p>
                     </div>

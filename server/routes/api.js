@@ -21,6 +21,10 @@ const {
   createStory,
   updateStory,
   deleteStory,
+  getPillars,
+  createPillar,
+  updatePillar,
+  deletePillar,
   joinClub,
   makeDonation,
   submitContact,
@@ -63,6 +67,7 @@ router.get("/stats", getStats);
 router.get("/projects", getProjects);
 router.get("/events", getEvents);
 router.get("/stories", getStories);
+router.get("/pillars", getPillars);
 router.get("/gallery", getGallery);
 router.get("/videos", getVideos);
 router.post("/videos", createVideo);
@@ -111,6 +116,12 @@ router.post("/stories", createStory);
 router.put("/stories/:id", updateStory);
 router.patch("/stories/:id", updateStory);
 router.delete("/stories/:id", deleteStory);
+
+// Leadership Pillars Management (CRUD)
+router.post("/pillars", createPillar);
+router.put("/pillars/:id", updatePillar);
+router.patch("/pillars/:id", updatePillar);
+router.delete("/pillars/:id", deletePillar);
 
 // Gallery Photos Management (CRUD)
 router.post("/gallery", createGalleryItem);

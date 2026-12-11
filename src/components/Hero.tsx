@@ -89,7 +89,7 @@ export const Hero: React.FC<HeroProps> = ({ content, onOpenJoin, onOpenDonate })
           {/* Left Text Column */}
           <div className="hero-content">
             <div className="section-tag gold">
-              <Sparkles size={14} color="#d97706" />
+              <Sparkles size={14} color="#2563eb" />
               <span>{tag}</span>
             </div>
 
@@ -172,7 +172,7 @@ export const Hero: React.FC<HeroProps> = ({ content, onOpenJoin, onOpenDonate })
             >
               {/* Floating badge centered on top frame border - does not overlap image text */}
               <div className="hero-floating-badge top-badge">
-                <Sparkles size={12} className="text-amber-400" />
+                <Sparkles size={12} className="text-sky-400" />
                 <span>Impact Archive • RCE</span>
               </div>
 
@@ -190,7 +190,7 @@ export const Hero: React.FC<HeroProps> = ({ content, onOpenJoin, onOpenDonate })
 
               {/* Floating badge centered on bottom frame border */}
               <div className="hero-floating-badge bottom-badge">
-                <Maximize2 size={12} className="text-amber-300" />
+                <Maximize2 size={12} className="text-sky-300" />
                 <span>Tap to view photo</span>
               </div>
             </div>

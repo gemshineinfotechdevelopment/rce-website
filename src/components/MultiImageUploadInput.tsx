@@ -125,13 +125,13 @@ export const MultiImageUploadInput: React.FC<MultiImageUploadInputProps> = ({
   return (
     <div className="form-group mb-4 multi-image-manager">
       <div className="flex items-center justify-between mb-1.5 flex-wrap gap-2">
-        <label className="input-sublabel !mb-0 font-bold text-amber-950 flex items-center gap-1.5">
-          <ImageIcon size={15} className="text-amber-700" />
+        <label className="input-sublabel !mb-0 font-bold text-slate-900 flex items-center gap-1.5">
+          <ImageIcon size={15} className="text-blue-600" />
           {label}
         </label>
-        <span className="text-xs text-stone-600 font-medium">
+        <span className="text-xs text-slate-600 font-medium">
           {currentImages.length === 0 ? (
-            <span className="text-stone-400">No photos attached yet</span>
+            <span className="text-slate-400">No photos attached yet</span>
           ) : (
             <span className="text-emerald-700 font-semibold flex items-center gap-1">
               <CheckCircle2 size={13} /> {currentImages.length} photo{currentImages.length > 1 ? 's' : ''} attached
@@ -140,7 +140,7 @@ export const MultiImageUploadInput: React.FC<MultiImageUploadInputProps> = ({
         </span>
       </div>
 
-      <p className="text-xs text-stone-500 mb-2.5">{helpText}</p>
+      <p className="text-xs text-slate-500 mb-2.5">{helpText}</p>
 
       {/* Hidden File Input supporting multiple photos */}
       <input
@@ -154,18 +154,18 @@ export const MultiImageUploadInput: React.FC<MultiImageUploadInputProps> = ({
 
       {/* Image Thumbnails Grid */}
       {currentImages.length > 0 && (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 mb-3 p-3 bg-amber-50/50 rounded-xl border border-amber-200/70">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 mb-3 p-3 bg-blue-50/50 rounded-xl border border-blue-200/70">
           {currentImages.map((imgUrl, idx) => {
             const isCover = imgUrl === activeCover || idx === 0;
             return (
               <div
                 key={`${imgUrl}-${idx}`}
                 className={`relative group rounded-lg overflow-hidden border-2 transition-all bg-white shadow-sm flex flex-col ${
-                  isCover ? 'border-amber-600 ring-2 ring-amber-300' : 'border-stone-200 hover:border-amber-400'
+                  isCover ? 'border-blue-600 ring-2 ring-blue-300' : 'border-slate-200 hover:border-blue-400'
                 }`}
               >
                 {/* Photo Preview Box */}
-                <div className="relative h-28 w-full bg-stone-100 overflow-hidden">
+                <div className="relative h-28 w-full bg-slate-100 overflow-hidden">
                   <img
                     src={getSafeImageUrl(imgUrl)}
                     alt={`Event Photo ${idx + 1}`}
@@ -178,7 +178,7 @@ export const MultiImageUploadInput: React.FC<MultiImageUploadInputProps> = ({
 
                   {/* Cover Badge */}
                   {isCover && (
-                    <span className="absolute top-1.5 left-1.5 bg-amber-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow flex items-center gap-1 z-10">
+                    <span className="absolute top-1.5 left-1.5 bg-blue-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow flex items-center gap-1 z-10">
                       <Star size={10} className="fill-white" /> Cover
                     </span>
                   )}
@@ -217,19 +217,19 @@ export const MultiImageUploadInput: React.FC<MultiImageUploadInputProps> = ({
                 </div>
 
                 {/* Card Action Footer */}
-                <div className="p-1.5 bg-stone-50 border-t border-stone-100 flex items-center justify-between text-[11px]">
-                  <span className="text-stone-500 font-mono">#{idx + 1}</span>
+                <div className="p-1.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-[11px]">
+                  <span className="text-slate-500 font-mono">#{idx + 1}</span>
                   {!isCover ? (
                     <button
                       type="button"
                       onClick={() => handleSetCover(imgUrl)}
-                      className="text-amber-800 hover:text-amber-950 font-semibold hover:underline flex items-center gap-0.5"
+                      className="text-blue-700 hover:text-blue-950 font-semibold hover:underline flex items-center gap-0.5"
                       title="Make this photo the primary event cover"
                     >
                       <Star size={11} /> Set Cover
                     </button>
                   ) : (
-                    <span className="text-amber-700 font-semibold text-[10px]">Primary</span>
+                    <span className="text-blue-700 font-semibold text-[10px]">Primary</span>
                   )}
                 </div>
               </div>
@@ -244,7 +244,7 @@ export const MultiImageUploadInput: React.FC<MultiImageUploadInputProps> = ({
           type="button"
           disabled={isUploading}
           onClick={() => fileInputRef.current?.click()}
-          className="btn-primary !py-2 !px-3.5 !text-xs !bg-amber-800 hover:!bg-amber-900 flex items-center gap-1.5 shadow-sm"
+          className="btn-primary !py-2 !px-3.5 !text-xs !bg-blue-700 hover:!bg-blue-800 flex items-center gap-1.5 shadow-sm"
         >
           {isUploading ? (
             <>
@@ -262,7 +262,7 @@ export const MultiImageUploadInput: React.FC<MultiImageUploadInputProps> = ({
         <button
           type="button"
           onClick={() => setShowUrlField(!showUrlField)}
-          className="btn-outline !py-2 !px-3 !text-xs !border-stone-300 text-stone-700 hover:!bg-stone-100 flex items-center gap-1.5"
+          className="btn-outline !py-2 !px-3 !text-xs !border-slate-300 text-slate-700 hover:!bg-slate-100 flex items-center gap-1.5"
         >
           <LinkIcon size={13} />
           <span>{showUrlField ? 'Cancel URL' : '+ Add via URL'}</span>
@@ -281,7 +281,7 @@ export const MultiImageUploadInput: React.FC<MultiImageUploadInputProps> = ({
           />
           <button
             type="submit"
-            className="btn-primary !py-1.5 !px-3 !text-xs !bg-amber-700"
+            className="btn-primary !py-1.5 !px-3 !text-xs !bg-blue-600"
           >
             <Plus size={14} /> Add
           </button>

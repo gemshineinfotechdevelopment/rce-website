@@ -241,11 +241,11 @@ export const EventsSection: React.FC<EventsSectionProps> = ({ events, onOpenJoin
                   {/* Meta Bar: Location & Mobile Date */}
                   <div className="event-card-meta">
                     <span className="meta-item location">
-                      <MapPin size={13} className="text-amber-700 flex-shrink-0" />
+                      <MapPin size={13} className="text-blue-600 flex-shrink-0" />
                       <span className="line-clamp-1">{ev.location}</span>
                     </span>
                     <span className="meta-item mobile-date">
-                      <Calendar size={13} className="text-amber-700 flex-shrink-0" />
+                      <Calendar size={13} className="text-blue-600 flex-shrink-0" />
                       <span>{displayDate}</span>
                     </span>
                   </div>
@@ -255,7 +255,7 @@ export const EventsSection: React.FC<EventsSectionProps> = ({ events, onOpenJoin
 
                   {/* Impact Metric Pill */}
                   <div className="event-impact-pill">
-                    <GraduationCap size={15} className="text-amber-800 flex-shrink-0" />
+                    <GraduationCap size={15} className="text-blue-700 flex-shrink-0" />
                     <span className="impact-pill-text">{impactMetric}</span>
                   </div>
 
@@ -314,10 +314,10 @@ export const EventsSection: React.FC<EventsSectionProps> = ({ events, onOpenJoin
 
         {/* Empty state */}
         {events.length === 0 && (
-          <div className="text-center py-16 text-stone-500 bg-amber-50/40 rounded-2xl border border-amber-200/60 p-8 my-6">
-            <BookOpen size={42} className="mx-auto text-amber-700 mb-3 opacity-60" />
-            <h4 className="text-lg font-bold text-amber-950 mb-1">No educational programs available</h4>
-            <p className="text-sm text-stone-600 max-w-md mx-auto mb-4">
+          <div className="text-center py-16 text-slate-500 bg-blue-50/40 rounded-2xl border border-blue-200/60 p-8 my-6">
+            <BookOpen size={42} className="mx-auto text-blue-600 mb-3 opacity-60" />
+            <h4 className="text-lg font-bold text-slate-900 mb-1">No educational programs available</h4>
+            <p className="text-sm text-slate-600 max-w-md mx-auto mb-4">
               Check back soon as we update our past and completed drives.
             </p>
           </div>
@@ -517,7 +517,7 @@ export const EventsSection: React.FC<EventsSectionProps> = ({ events, onOpenJoin
                   {selectedEvent.chiefGuest && (
                     <div className="luxury-dignitary-card chief-guest">
                       <div className="dignitary-avatar-wrap">
-                        <Award size={20} className="text-amber-700" />
+                        <Award size={20} className="text-blue-700" />
                       </div>
                       <div className="dignitary-details">
                         <span className="dignitary-role-badge">HONORED CHIEF GUEST / DIGNITARY</span>
@@ -531,11 +531,11 @@ export const EventsSection: React.FC<EventsSectionProps> = ({ events, onOpenJoin
               {/* Online Form Banner if Schedule is Over */}
               {selectedEvent.formUrl && isScheduleOver(selectedEvent) && (
                 <div className="event-form-completed-alert">
-                  <div className="flex items-center gap-2 font-bold text-stone-800 text-sm">
-                    <Lock size={16} className="text-stone-500" />
+                  <div className="flex items-center gap-2 font-bold text-slate-800 text-sm">
+                    <Lock size={16} className="text-slate-500" />
                     <span>Registration Form is Closed (பதிவு நிறைவடைந்தது)</span>
                   </div>
-                  <p className="text-xs text-stone-600 mt-1">
+                  <p className="text-xs text-slate-600 mt-1">
                     This conclave / drive was successfully conducted on {formatEventDate(selectedEvent.date)}.
                     Online applications and registrations for this drive are now concluded.
                   </p>
@@ -550,8 +550,8 @@ export const EventsSection: React.FC<EventsSectionProps> = ({ events, onOpenJoin
                       <FileText size={20} className="text-emerald-800" />
                     </div>
                     <div>
-                      <h4 className="font-bold text-stone-900 text-sm">Online Participant Registration Open</h4>
-                      <p className="text-xs text-stone-600">
+                      <h4 className="font-bold text-slate-900 text-sm">Online Participant Registration Open</h4>
+                      <p className="text-xs text-slate-600">
                         Submit student names, school category, or competition entries directly via the official portal.
                       </p>
                     </div>
@@ -613,7 +613,7 @@ export const EventsSection: React.FC<EventsSectionProps> = ({ events, onOpenJoin
                 const yId = selectedEvent.youtubeId || (selectedEvent.youtubeUrl ? extractYouTubeId(selectedEvent.youtubeUrl) : '');
                 if (!yId) return null;
                 return (
-                  <div className="event-modal-video-section mt-6 pt-5 border-t border-amber-200/50">
+                  <div className="event-modal-video-section mt-6 pt-5 border-t border-blue-200/50">
                     <div className="highlights-header-bar mb-3">
                       <div className="flex items-center gap-2.5">
                         <div className="highlights-sparkle-pill bg-red-100 text-red-600 border border-red-200">
@@ -650,7 +650,7 @@ export const EventsSection: React.FC<EventsSectionProps> = ({ events, onOpenJoin
                 const galleryPhotos = selectedEvent ? getEventImages(selectedEvent) : [];
                 if (galleryPhotos.length <= 1) return null;
                 return (
-                  <div className="event-modal-gallery-container mt-6 pt-5 border-t border-amber-200/50">
+                  <div className="event-modal-gallery-container mt-6 pt-5 border-t border-blue-200/50">
                     <div className="highlights-header-bar mb-3">
                       <div className="flex items-center gap-2.5">
                         <div className="highlights-sparkle-pill">
@@ -670,8 +670,8 @@ export const EventsSection: React.FC<EventsSectionProps> = ({ events, onOpenJoin
                             setModalPhotoIndex(pIdx);
                             setLightboxPhoto(photoUrl);
                           }}
-                          className={`relative rounded-xl overflow-hidden cursor-pointer group aspect-[4/3] bg-stone-100 border transition-all ${
-                            pIdx === modalPhotoIndex ? 'ring-2 ring-amber-600 border-amber-600 shadow-md' : 'border-stone-200 hover:border-amber-400'
+                          className={`relative rounded-xl overflow-hidden cursor-pointer group aspect-[4/3] bg-slate-100 border transition-all ${
+                            pIdx === modalPhotoIndex ? 'ring-2 ring-blue-600 border-blue-600 shadow-md' : 'border-slate-200 hover:border-blue-400'
                           }`}
                           title="Click to view full photo"
                         >

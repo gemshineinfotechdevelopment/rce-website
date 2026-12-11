@@ -68,7 +68,7 @@ export const ImageUploadInput: React.FC<ImageUploadInputProps> = ({
     <div className="form-group mb-3">
       <div className="flex items-center justify-between mb-1.5">
         <label className="input-sublabel !mb-0">
-          {label} {required && <span className="text-amber-600 font-bold">*</span>}
+          {label} {required && <span className="text-blue-600 font-bold">*</span>}
         </label>
         {value && (
           <span className="text-xs text-emerald-700 font-semibold flex items-center gap-1">
@@ -106,8 +106,8 @@ export const ImageUploadInput: React.FC<ImageUploadInputProps> = ({
 
           <div className="preview-action-bar">
             <div className="preview-meta">
-              <ImageIcon size={14} className="text-amber-800" />
-              <span className="text-xs font-semibold text-stone-700 line-clamp-1">
+              <ImageIcon size={14} className="text-blue-700" />
+              <span className="text-xs font-semibold text-slate-700 line-clamp-1">
                 {fileName || 'Uploaded Photo'}
               </span>
             </div>
@@ -120,7 +120,7 @@ export const ImageUploadInput: React.FC<ImageUploadInputProps> = ({
                 className="btn-upload-replace"
               >
                 {isUploading ? (
-                  <Loader2 size={13} className="animate-spin text-amber-700" />
+                  <Loader2 size={13} className="animate-spin text-blue-600" />
                 ) : (
                   <RefreshCw size={13} />
                 )}
@@ -147,19 +147,19 @@ export const ImageUploadInput: React.FC<ImageUploadInputProps> = ({
         >
           {isUploading ? (
             <div className="flex flex-col items-center justify-center py-5">
-              <Loader2 size={28} className="animate-spin text-amber-700 mb-2" />
-              <span className="text-sm font-bold text-amber-950">Uploading Photo to Server...</span>
-              <span className="text-xs text-stone-500 mt-1">Please wait a moment</span>
+              <Loader2 size={28} className="animate-spin text-blue-600 mb-2" />
+              <span className="text-sm font-bold text-slate-900">Uploading Photo to Server...</span>
+              <span className="text-xs text-slate-500 mt-1">Please wait a moment</span>
             </div>
           ) : (
             <div className="flex flex-col items-center justify-center py-5 px-4 text-center cursor-pointer">
               <div className="upload-icon-circle mb-2">
-                <UploadCloud size={24} className="text-amber-800" />
+                <UploadCloud size={24} className="text-blue-700" />
               </div>
-              <span className="text-sm font-bold text-amber-950 hover:text-amber-700 transition-colors">
+              <span className="text-sm font-bold text-slate-900 hover:text-blue-700 transition-colors">
                 Click to Choose Photo from Device
               </span>
-              <p className="text-xs text-stone-500 mt-1 max-w-sm">{helpText}</p>
+              <p className="text-xs text-slate-500 mt-1 max-w-sm">{helpText}</p>
             </div>
           )}
         </div>

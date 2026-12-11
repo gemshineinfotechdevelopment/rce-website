@@ -41,7 +41,9 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Key,
-  EyeOff
+  EyeOff,
+  Crown,
+  MapPin
 } from 'lucide-react';
 import {
   fetchAdminData,
@@ -68,12 +70,17 @@ import {
   createClubStoryApi,
   updateClubStoryApi,
   deleteClubStoryApi,
+  createClubPillarApi,
+  updateClubPillarApi,
+  deleteClubPillarApi,
   fetchClubVideos,
   createClubVideoApi,
   updateClubVideoApi,
   deleteClubVideoApi,
   extractYouTubeId,
   getYouTubeThumbnail,
+  getStoryCategory,
+  getSafeImageUrl,
   DEFAULT_SITE_CONTENT
 } from '../services/api';
 import type {
@@ -83,6 +90,8 @@ import type {
   ProjectItem,
   ClubEvent,
   StoryItem,
+  StoryCategory,
+  LeadershipPillar,
   GalleryItem,
   VideoItem,
   PillarItem,
@@ -106,7 +115,8 @@ type AdminTab =
   | 'settings'
   | 'videos'
   | 'gallery'
-  | 'stories';
+  | 'stories'
+  | 'pillars';
 
 export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDataUpdated }) => {
   // Authentication State
@@ -171,6 +181,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
   const [showAddProject, setShowAddProject] = useState(false);
   const [showAddGallery, setShowAddGallery] = useState(false);
   const [showAddStory, setShowAddStory] = useState(false);
+  const [showAddPillar, setShowAddPillar] = useState(false);
   const [showAddVideo, setShowAddVideo] = useState(false);
   const [showAddVolunteer, setShowAddVolunteer] = useState(false);
   const [showAddDonation, setShowAddDonation] = useState(false);
@@ -234,6 +245,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
   const [editingEvent, setEditingEvent] = useState<ClubEvent | null>(null);
   const [editingGallery, setEditingGallery] = useState<GalleryItem | null>(null);
   const [editingStory, setEditingStory] = useState<StoryItem | null>(null);
+  const [editingPillar, setEditingPillar] = useState<LeadershipPillar | null>(null);
   const [editingVideo, setEditingVideo] = useState<VideoItem | null>(null);
 
   // New Video Form State
@@ -279,12 +291,24 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
   const [newGalYear, setNewGalYear] = useState('2026');
 
   // New Story State
+  const [newStoryCategory, setNewStoryCategory] = useState<StoryCategory>('member');
+  const [storyFilterType, setStoryFilterType] = useState<'all' | StoryCategory>('all');
   const [newStoryName, setNewStoryName] = useState('');
-  const [newStoryRole, setNewStoryRole] = useState('Beneficiary / Parent');
+  const [newStoryRole, setNewStoryRole] = useState('RCE Volunteer / Member');
   const [newStoryLocation, setNewStoryLocation] = useState('Chennai');
   const [newStoryQuote, setNewStoryQuote] = useState('');
   const [newStoryAvatar, setNewStoryAvatar] = useState('https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=200&q=80');
-  const [newStoryImpactTag, setNewStoryImpactTag] = useState('Education Beneficiary');
+  const [newStoryImpactTag, setNewStoryImpactTag] = useState('RCE Member');
+
+  // Leadership Pillars Create Form State
+  const [newPillarName, setNewPillarName] = useState('');
+  const [newPillarPosition, setNewPillarPosition] = useState('');
+  const [newPillarWing, setNewPillarWing] = useState('Core Executive');
+  const [newPillarPhoto, setNewPillarPhoto] = useState('https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=600&q=80');
+  const [newPillarShortWork, setNewPillarShortWork] = useState('');
+  const [newPillarLocation, setNewPillarLocation] = useState('Chennai');
+  const [newPillarSince, setNewPillarSince] = useState(String(new Date().getFullYear()));
+  const [newPillarFeatured, setNewPillarFeatured] = useState(true);
 
   // Counter Ribbon Edit State
   const [counterLives, setCounterLives] = useState('28450');
@@ -682,6 +706,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
     }
     try {
       await createClubStoryApi({
+        category: newStoryCategory,
         name: newStoryName,
         role: newStoryRole,
         location: newStoryLocation,
@@ -728,6 +753,73 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
           if (onDataUpdated) onDataUpdated();
         } catch (err: any) {
           showNotice(err.message || 'Failed to delete story', true);
+        }
+      },
+    });
+  };
+
+  // Leadership Pillars Handlers
+  const handleAddPillar = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newPillarName.trim() || !newPillarPosition.trim() || !newPillarShortWork.trim()) {
+      showNotice('Please provide leader name, position, and short work summary', true);
+      return;
+    }
+    try {
+      await createClubPillarApi({
+        name: newPillarName.trim(),
+        position: newPillarPosition.trim(),
+        wing: newPillarWing.trim() || 'Core Executive',
+        photo: newPillarPhoto.trim(),
+        shortWork: newPillarShortWork.trim(),
+        location: newPillarLocation.trim() || 'Chennai',
+        since: newPillarSince.trim() || String(new Date().getFullYear()),
+        featured: newPillarFeatured,
+      });
+      showNotice('Leadership pillar published to website!');
+      setNewPillarName('');
+      setNewPillarPosition('');
+      setNewPillarShortWork('');
+      setShowAddPillar(false);
+      await loadData();
+      if (onDataUpdated) onDataUpdated();
+    } catch (err: any) {
+      showNotice(err.message || 'Failed to add leadership pillar', true);
+    }
+  };
+
+  const handleUpdatePillar = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingPillar) return;
+    if (!editingPillar.name.trim() || !editingPillar.position.trim() || !editingPillar.shortWork.trim()) {
+      showNotice('Leader name, position, and short work summary are required', true);
+      return;
+    }
+    try {
+      await updateClubPillarApi(editingPillar.id, editingPillar);
+      showNotice('Leadership pillar updated successfully!');
+      setEditingPillar(null);
+      await loadData();
+      if (onDataUpdated) onDataUpdated();
+    } catch (err: any) {
+      showNotice(err.message || 'Failed to update leadership pillar', true);
+    }
+  };
+
+  const handleDeletePillar = (id: string) => {
+    setConfirmDialog({
+      title: 'Remove Leadership Pillar',
+      message: 'Are you sure you want to remove this leader from the RCE Pillars page?',
+      confirmLabel: 'Remove Leader',
+      isDanger: true,
+      onConfirm: async () => {
+        try {
+          await deleteClubPillarApi(id);
+          showNotice('Leadership pillar removed from website');
+          await loadData();
+          if (onDataUpdated) onDataUpdated();
+        } catch (err: any) {
+          showNotice(err.message || 'Failed to remove leadership pillar', true);
         }
       },
     });
@@ -1273,7 +1365,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
     { label: 'Completed Drives', val: counterProjects, setVal: setCounterProjects, icon: <Layers size={20} className="text-emerald-600" /> },
     { label: 'Saplings Planted', val: counterTrees, setVal: setCounterTrees, icon: <TreePine size={20} className="text-green-700" /> },
     { label: 'Cities & Regions Covered', val: counterCities, setVal: setCounterCities, icon: <Building2 size={20} className="text-purple-600" /> },
-    { label: 'Satisfaction Rate (%)', val: counterSatisfaction, setVal: setCounterSatisfaction, icon: <Award size={20} className="text-yellow-600" /> },
+    { label: 'Satisfaction Rate (%)', val: counterSatisfaction, setVal: setCounterSatisfaction, icon: <Award size={20} className="text-blue-600" /> },
   ];
 
   // ==============================================================
@@ -1300,7 +1392,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
             <div className="form-group mb-3">
               <label className="input-sublabel">Admin Username</label>
               <div className="admin-input-icon-box">
-                <Users size={18} className="text-amber-600" />
+                <Users size={18} className="text-blue-600" />
                 <input
                   type="text"
                   required
@@ -1315,7 +1407,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
             <div className="form-group mb-4">
               <label className="input-sublabel">Security Password</label>
               <div className="admin-input-icon-box">
-                <Lock size={18} className="text-amber-600 admin-input-lead-icon" />
+                <Lock size={18} className="text-blue-600 admin-input-lead-icon" />
                 <input
                   type={showLoginPassword ? 'text' : 'password'}
                   required
@@ -1364,7 +1456,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
               <button
                 type="button"
                 onClick={onBackToWebsite}
-                className="text-xs text-amber-800 hover:underline flex items-center justify-center gap-1 mx-auto"
+                className="text-xs text-blue-700 hover:underline flex items-center justify-center gap-1 mx-auto"
               >
                 <ArrowLeft size={13} />
                 <span>Return to Public Website</span>
@@ -1592,6 +1684,19 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
             </div>
             <span className="admin-badge-count">{adminData?.stories?.length || 0}</span>
           </button>
+
+          <button
+            type="button"
+            className={`admin-nav-item ${activeTab === 'pillars' ? 'active' : ''}`}
+            onClick={() => { setActiveTab('pillars'); setMobileSidebarOpen(false); }}
+            title={sidebarCollapsed ? `RCE Pillars (${adminData?.leadershipPillars?.length || 0})` : undefined}
+          >
+            <div className="flex items-center gap-3">
+              <Crown size={18} />
+              <span>RCE Pillars</span>
+            </div>
+            <span className="admin-badge-count">{adminData?.leadershipPillars?.length || 0}</span>
+          </button>
         </nav>
 
         {/* Sidebar Footer */}
@@ -1662,6 +1767,12 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                   <>
                     <span className="admin-title-desktop">Voices of Change & Stories</span>
                     <span className="admin-title-mobile">Testimonials</span>
+                  </>
+                )}
+                {activeTab === 'pillars' && (
+                  <>
+                    <span className="admin-title-desktop">RCE Leadership Pillars</span>
+                    <span className="admin-title-mobile">RCE Pillars</span>
                   </>
                 )}
                 {activeTab === 'events' && (
@@ -1771,7 +1882,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                 <div className="kpi-info">
                   <span className="kpi-label">Inquiries</span>
                   <h3 className="kpi-value">{adminData?.contactMessages?.length || 0}</h3>
-                  <span className="kpi-subtext text-amber-700 font-semibold">
+                  <span className="kpi-subtext text-blue-600 font-semibold">
                     {newInquiriesCount} Require Action
                   </span>
                 </div>
@@ -1789,7 +1900,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                     onClick={() => setActiveTab('volunteers')}
                     className="admin-action-tile"
                   >
-                    <Users size={20} className="text-amber-700" />
+                    <Users size={20} className="text-blue-600" />
                     <div>
                       <strong>Manage Volunteers</strong>
                       <p>Review new student registrations and assign domains</p>
@@ -1883,7 +1994,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
           <div className="admin-content-view">
             <div className="admin-toolbar">
               <div className="admin-search-wrapper">
-                <Search size={18} className="text-stone-400" />
+                <Search size={18} className="text-slate-400" />
                 <input
                   type="text"
                   placeholder="Search by Name, Dept, Blood Group, Phone..."
@@ -1965,7 +2076,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                 <tbody>
                   {filteredVolunteers.length === 0 ? (
                     <tr>
-                      <td colSpan={8} className="text-center py-8 text-stone-500">
+                      <td colSpan={8} className="text-center py-8 text-slate-500">
                         No volunteer records matching current filter.
                       </td>
                     </tr>
@@ -1976,25 +2087,25 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                           <span className="admin-code-badge">{vol.id}</span>
                         </td>
                         <td className="whitespace-nowrap">
-                          <div className="font-bold text-stone-900 text-xs whitespace-nowrap">{vol.fullName}</div>
-                          <div className="text-[11px] text-stone-500 whitespace-nowrap">{vol.email}</div>
+                          <div className="font-bold text-slate-900 text-xs whitespace-nowrap">{vol.fullName}</div>
+                          <div className="text-[11px] text-slate-500 whitespace-nowrap">{vol.email}</div>
                         </td>
                         <td className="whitespace-nowrap">
-                          <div className="text-xs font-semibold text-stone-800 whitespace-nowrap">
-                            {vol.occupation || 'Student'} <span className="text-stone-400 font-normal">•</span> <span className="text-[11px] text-stone-500">{vol.department || vol.city || 'General'}</span>
+                          <div className="text-xs font-semibold text-slate-800 whitespace-nowrap">
+                            {vol.occupation || 'Student'} <span className="text-slate-400 font-normal">•</span> <span className="text-[11px] text-slate-500">{vol.department || vol.city || 'General'}</span>
                           </div>
-                          <span className="text-[10px] text-amber-800 font-medium whitespace-nowrap">{vol.roleType}</span>
+                          <span className="text-[10px] text-blue-700 font-medium whitespace-nowrap">{vol.roleType}</span>
                         </td>
                         <td className="text-center whitespace-nowrap">
                           <span className="blood-group-chip">{vol.bloodGroup || 'O+'}</span>
                         </td>
                         <td className="whitespace-nowrap">
-                          <div className="text-xs font-semibold text-stone-900 whitespace-nowrap">
+                          <div className="text-xs font-semibold text-slate-900 whitespace-nowrap">
                             <span>{vol.phone}</span>
                           </div>
                         </td>
                         <td className="whitespace-nowrap">
-                          <span className="text-xs font-bold text-amber-900 whitespace-nowrap" title={vol.skills || vol.preferredDomain}>
+                          <span className="text-xs font-bold text-blue-900 whitespace-nowrap" title={vol.skills || vol.preferredDomain}>
                             {vol.preferredDomain || 'Field Drives'}
                           </span>
                         </td>
@@ -2067,7 +2178,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
           <div className="admin-content-view">
             <div className="admin-toolbar">
               <div className="admin-search-wrapper">
-                <Search size={18} className="text-stone-400" />
+                <Search size={18} className="text-slate-400" />
                 <input
                   type="text"
                   placeholder="Search by Donor, Receipt No, PAN, Cause..."
@@ -2119,7 +2230,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                 <tbody>
                   {filteredDonations.length === 0 ? (
                     <tr>
-                      <td colSpan={9} className="text-center py-8 text-stone-500">
+                      <td colSpan={9} className="text-center py-8 text-slate-500">
                         No donation records found.
                       </td>
                     </tr>
@@ -2131,19 +2242,19 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                           <span className="text-[10px] text-emerald-700 font-semibold block whitespace-nowrap">Verified Receipt</span>
                         </td>
                         <td className="whitespace-nowrap">
-                          <div className="font-bold text-stone-900 text-xs whitespace-nowrap">{d.donorName}</div>
-                          <div className="text-[11px] text-stone-500 flex items-center gap-1 mt-0.5 whitespace-nowrap">
-                            <Mail size={11} className="text-amber-700 flex-shrink-0" />
+                          <div className="font-bold text-slate-900 text-xs whitespace-nowrap">{d.donorName}</div>
+                          <div className="text-[11px] text-slate-500 flex items-center gap-1 mt-0.5 whitespace-nowrap">
+                            <Mail size={11} className="text-blue-600 flex-shrink-0" />
                             <span>{d.email || 'No email'}</span>
                           </div>
                         </td>
                         <td className="whitespace-nowrap">
-                          <div className="text-xs font-semibold text-stone-900 whitespace-nowrap">
+                          <div className="text-xs font-semibold text-slate-900 whitespace-nowrap">
                             <span>{d.phone || 'N/A'}</span>
                           </div>
                         </td>
                         <td className="whitespace-nowrap">
-                          <div className="text-sm font-extrabold text-amber-900 whitespace-nowrap">
+                          <div className="text-sm font-extrabold text-blue-900 whitespace-nowrap">
                             ₹{d.amount.toLocaleString('en-IN')}
                           </div>
                         </td>
@@ -2151,14 +2262,14 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                           <span className="admin-pan-chip">{d.pan || 'N/A'}</span>
                         </td>
                         <td className="whitespace-nowrap">
-                          <span className="text-xs font-semibold text-stone-800 whitespace-nowrap">{d.cause}</span>
+                          <span className="text-xs font-semibold text-slate-800 whitespace-nowrap">{d.cause}</span>
                         </td>
                         <td className="whitespace-nowrap">
-                          <div className="text-xs font-semibold text-stone-700 whitespace-nowrap">{d.paymentMethod}</div>
-                          <div className="text-[10px] font-mono text-stone-400 whitespace-nowrap">{d.transactionId || 'UPI Verified'}</div>
+                          <div className="text-xs font-semibold text-slate-700 whitespace-nowrap">{d.paymentMethod}</div>
+                          <div className="text-[10px] font-mono text-slate-400 whitespace-nowrap">{d.transactionId || 'UPI Verified'}</div>
                         </td>
                         <td className="whitespace-nowrap">
-                          <span className="text-xs text-stone-500 whitespace-nowrap">
+                          <span className="text-xs text-slate-500 whitespace-nowrap">
                             {new Date(d.timestamp).toLocaleDateString('en-IN', {
                               day: '2-digit',
                               month: 'short',
@@ -2218,9 +2329,9 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
 
             {/* Expandable Add Event Form */}
             {showAddEvent && (
-              <div className="admin-box mb-6 border-amber-300 bg-amber-50/30">
-                <h4 className="font-bold text-amber-950 mb-4 flex items-center gap-2">
-                  <Calendar size={18} className="text-amber-700" />
+              <div className="admin-box mb-6 border-blue-200 bg-blue-50/40">
+                <h4 className="font-bold text-slate-900 mb-4 flex items-center gap-2">
+                  <Calendar size={18} className="text-blue-600" />
                   <span>Upload New Event</span>
                 </h4>
                 <form onSubmit={handleAddEvent}>
@@ -2370,7 +2481,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                         className="form-input"
                       />
                       {eventFormUrl && eventFormUrl.trim() && (
-                        <span className={`text-[11px] mt-1 block font-semibold ${isEventScheduleOver(eventDate, eventStatus) ? "text-amber-800" : "text-emerald-700"}`}>
+                        <span className={`text-[11px] mt-1 block font-semibold ${isEventScheduleOver(eventDate, eventStatus) ? "text-blue-700" : "text-emerald-700"}`}>
                           {isEventScheduleOver(eventDate, eventStatus)
                             ? "⚠️ Schedule முடிந்துவிட்டதால் முகப்புப் பக்கத்தில் 'Form Closed / Disabled' என்று தோன்றும்."
                             : "✅ Schedule முடிவடையாததால் முகப்புப் பக்கத்தில் படிவம் Active-ஆக தோன்றும்."}
@@ -2381,7 +2492,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
 
                   <div className="form-group mb-3">
                     <label className="input-sublabel flex items-center justify-between">
-                      <span className="flex items-center gap-1.5 font-semibold text-stone-800">
+                      <span className="flex items-center gap-1.5 font-semibold text-slate-800">
                         <Video size={14} className="text-red-600" />
                         <span>YouTube Video Coverage Link (Optional / விருப்பப்பட்டால்)</span>
                       </span>
@@ -2403,7 +2514,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                         <button
                           type="button"
                           onClick={() => setEventYoutubeUrl('')}
-                          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 text-xs px-1.5 py-0.5 rounded"
+                          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs px-1.5 py-0.5 rounded"
                           title="Clear link"
                         >
                           ✕
@@ -2411,14 +2522,14 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                       )}
                     </div>
                     {eventYoutubeUrl && extractYouTubeId(eventYoutubeUrl) && (
-                      <div className="mt-2 p-2.5 bg-stone-50 border border-stone-200 rounded-xl flex items-center gap-3">
+                      <div className="mt-2 p-2.5 bg-slate-50 border border-slate-200 rounded-xl flex items-center gap-3">
                         <img
                           src={`https://img.youtube.com/vi/${extractYouTubeId(eventYoutubeUrl)}/mqdefault.jpg`}
                           alt="YouTube preview"
-                          className="w-28 h-16 object-cover rounded-lg border border-stone-300 flex-shrink-0 shadow-sm"
+                          className="w-28 h-16 object-cover rounded-lg border border-slate-300 flex-shrink-0 shadow-sm"
                         />
-                        <div className="text-xs text-stone-600">
-                          <strong className="text-stone-900 block font-semibold">✅ YouTube Video Attached to Event</strong>
+                        <div className="text-xs text-slate-600">
+                          <strong className="text-slate-900 block font-semibold">✅ YouTube Video Attached to Event</strong>
                           <span>This video player will be embedded directly in the event details modal on the live website.</span>
                         </div>
                       </div>
@@ -2457,7 +2568,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
             {/* Search & Category Filter Toolbar */}
             <div className="admin-toolbar mb-4">
               <div className="admin-search-wrapper">
-                <Search size={18} className="text-stone-400" />
+                <Search size={18} className="text-slate-400" />
                 <input
                   type="text"
                   placeholder="Search events by Title, Year/Date, Category, Venue, Guests..."
@@ -2469,7 +2580,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                   <button
                     type="button"
                     onClick={() => setEventSearch('')}
-                    className="text-stone-400 hover:text-stone-600 mr-2 p-1"
+                    className="text-slate-400 hover:text-slate-600 mr-2 p-1"
                     title="Clear search"
                   >
                     <X size={15} />
@@ -2499,10 +2610,10 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
 
             {/* Empty Search Results Notice */}
             {filteredEvents.length === 0 && (
-              <div className="text-center py-12 text-stone-500 bg-amber-50/40 rounded-xl border border-amber-200/70 p-6 my-4">
-                <Search size={36} className="mx-auto text-amber-700/60 mb-2" />
-                <h4 className="font-bold text-amber-950 text-base">No events found matching "{eventSearch}"</h4>
-                <p className="text-sm text-stone-600 mt-1">Try another keyword, year, or clear your filters.</p>
+              <div className="text-center py-12 text-slate-500 bg-blue-50/50 rounded-xl border border-blue-200/70 p-6 my-4">
+                <Search size={36} className="mx-auto text-blue-600/60 mb-2" />
+                <h4 className="font-bold text-slate-900 text-base">No events found matching "{eventSearch}"</h4>
+                <p className="text-sm text-slate-600 mt-1">Try another keyword, year, or clear your filters.</p>
                 <button
                   type="button"
                   onClick={() => {
@@ -2521,7 +2632,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
               {filteredEvents.map((ev) => (
                 <div key={ev.id} className="admin-event-card">
                   {ev.image && (
-                    <div className="mb-3 rounded-lg overflow-hidden border border-stone-200 h-36 w-full">
+                    <div className="mb-3 rounded-lg overflow-hidden border border-slate-200 h-36 w-full">
                       <img
                         src={ev.image}
                         alt={ev.title}
@@ -2542,11 +2653,11 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
 
                   <div className="admin-event-meta-grid">
                     <span className="meta-pill">📅 {ev.date}</span>
-                    <span className="meta-pill bg-amber-50 text-amber-900 font-semibold" title="Attached event photos">
+                    <span className="meta-pill bg-blue-50 text-blue-900 font-semibold" title="Attached event photos">
                       📸 {Array.isArray(ev.images) && ev.images.length > 0 ? ev.images.length : (ev.image ? 1 : 0)} photos
                     </span>
                     <span className="meta-pill">📍 {ev.location}</span>
-                    <span className="meta-pill text-amber-900 font-bold bg-amber-50">
+                    <span className="meta-pill text-blue-900 font-bold bg-blue-50">
                       🎓 {ev.studentsImpacted || ev.beneficiaries || 'Students Benefited'}
                     </span>
                   </div>
@@ -2556,7 +2667,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                   {ev.highlights && ev.highlights.length > 0 && (
                     <div className="flex flex-wrap gap-1.5 my-2">
                       {ev.highlights.slice(0, 2).map((hl, i) => (
-                        <span key={i} className="text-xs bg-stone-100 text-stone-600 px-2 py-0.5 rounded-full line-clamp-1">
+                        <span key={i} className="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full line-clamp-1">
                           ✓ {hl}
                         </span>
                       ))}
@@ -2573,7 +2684,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                       <Edit3 size={14} />
                       <span>Edit</span>
                     </button>
-                    <span className="text-xs text-stone-500 truncate max-w-[150px]">{ev.leader ? `Lead: ${ev.leader}` : 'RCE Team'}</span>
+                    <span className="text-xs text-slate-500 truncate max-w-[150px]">{ev.leader ? `Lead: ${ev.leader}` : 'RCE Team'}</span>
                     <button
                       type="button"
                       onClick={() => handleDeleteEvent(ev.id)}
@@ -2613,9 +2724,9 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
 
             {/* Expandable Add Project Form */}
             {showAddProject && (
-              <div className="admin-box mb-6 border-amber-300 bg-amber-50/30">
-                <h4 className="font-bold text-amber-950 mb-4 flex items-center gap-2">
-                  <Layers size={18} className="text-amber-700" />
+              <div className="admin-box mb-6 border-blue-200 bg-blue-50/40">
+                <h4 className="font-bold text-slate-900 mb-4 flex items-center gap-2">
+                  <Layers size={18} className="text-blue-600" />
                   <span>Launch New Flagship Social Project</span>
                 </h4>
                 <form onSubmit={handleAddProject}>
@@ -2812,7 +2923,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                 <tbody>
                   {(adminData?.contactMessages || []).length === 0 ? (
                     <tr>
-                      <td colSpan={8} className="text-center py-8 text-stone-500">
+                      <td colSpan={8} className="text-center py-8 text-slate-500">
                         No citizen messages or inquiries found.
                       </td>
                     </tr>
@@ -2823,25 +2934,25 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                           <span className="admin-code-badge">{msg.id}</span>
                         </td>
                         <td className="whitespace-nowrap">
-                          <div className="font-bold text-stone-900 text-xs whitespace-nowrap">{msg.name}</div>
-                          <div className="text-[11px] text-stone-500 flex items-center gap-1 mt-0.5 whitespace-nowrap">
-                            <Mail size={11} className="text-amber-700 flex-shrink-0" />
-                            <a href={`mailto:${msg.email}`} className="hover:underline hover:text-amber-900">
+                          <div className="font-bold text-slate-900 text-xs whitespace-nowrap">{msg.name}</div>
+                          <div className="text-[11px] text-slate-500 flex items-center gap-1 mt-0.5 whitespace-nowrap">
+                            <Mail size={11} className="text-blue-600 flex-shrink-0" />
+                            <a href={`mailto:${msg.email}`} className="hover:underline hover:text-blue-900">
                               {msg.email}
                             </a>
                           </div>
                         </td>
                         <td className="whitespace-nowrap">
-                          <div className="text-xs font-semibold text-stone-900 whitespace-nowrap">
+                          <div className="text-xs font-semibold text-slate-900 whitespace-nowrap">
                             <span>{msg.phone || 'No phone'}</span>
                           </div>
                         </td>
                         <td className="whitespace-nowrap">
-                          <div className="font-semibold text-stone-800 text-xs whitespace-nowrap">{msg.subject}</div>
-                          <span className="text-[10px] text-amber-800 whitespace-nowrap">{msg.category || 'General'}</span>
+                          <div className="font-semibold text-slate-800 text-xs whitespace-nowrap">{msg.subject}</div>
+                          <span className="text-[10px] text-blue-700 whitespace-nowrap">{msg.category || 'General'}</span>
                         </td>
                         <td className="whitespace-nowrap">
-                          <p className="text-xs text-stone-600 truncate max-w-[220px] whitespace-nowrap" title={msg.message}>{msg.message}</p>
+                          <p className="text-xs text-slate-600 truncate max-w-[220px] whitespace-nowrap" title={msg.message}>{msg.message}</p>
                         </td>
                         <td className="whitespace-nowrap">
                           <span className={`priority-chip ${msg.priority?.toLowerCase() === 'high' ? 'high' : 'normal'}`}>
@@ -2992,7 +3103,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                 <div className="admin-section-header-bar mb-4">
                   <div>
                     <h3 className="admin-section-title flex items-center gap-2">
-                      <ShieldCheck size={20} className="text-amber-600" />
+                      <ShieldCheck size={20} className="text-blue-600" />
                       <span>Admin Account & Login Security</span>
                     </h3>
                     <p className="admin-section-subtitle">
@@ -3010,15 +3121,15 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
 
                 <div className="admin-security-info-box mb-5">
                   <div className="flex items-center gap-3">
-                    <div className="p-2.5 rounded-lg bg-amber-500/10 text-amber-700">
+                    <div className="p-2.5 rounded-lg bg-blue-500/10 text-blue-600">
                       <Lock size={20} />
                     </div>
                     <div>
-                      <div className="text-sm font-bold text-stone-900">
+                      <div className="text-sm font-bold text-slate-900">
                         Active Administrator Account
                       </div>
-                      <div className="text-xs text-stone-600 mt-0.5">
-                        Current Login Username: <span className="font-semibold text-amber-800 bg-amber-100/70 px-2 py-0.5 rounded font-mono">{adminData?.adminUsername || newAdminUsername || 'admin'}</span>
+                      <div className="text-xs text-slate-600 mt-0.5">
+                        Current Login Username: <span className="font-semibold text-blue-700 bg-blue-100/80 px-2 py-0.5 rounded font-mono">{adminData?.adminUsername || newAdminUsername || 'admin'}</span>
                       </div>
                     </div>
                   </div>
@@ -3030,7 +3141,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                       Current Password <span className="text-red-500">*</span>
                     </label>
                     <div className="admin-input-icon-box">
-                      <Key size={18} className="text-amber-600" />
+                      <Key size={18} className="text-blue-600" />
                       <input
                         type={showSecurityPasswords ? 'text' : 'password'}
                         required
@@ -3040,17 +3151,17 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                         className="form-input flex-1"
                       />
                     </div>
-                    <span className="text-xs text-stone-500 mt-1 block">Default initial password is <code className="bg-stone-100 px-1.5 py-0.5 rounded text-amber-800 font-mono">rce@admin</code></span>
+                    <span className="text-xs text-slate-500 mt-1 block">Default initial password is <code className="bg-slate-100 px-1.5 py-0.5 rounded text-blue-700 font-mono">rce@admin</code></span>
                   </div>
 
-                  <hr className="my-4 border-amber-200/50" />
+                  <hr className="my-4 border-blue-200/60" />
 
                   <div className="form-group mb-4">
                     <label className="input-sublabel">
                       New Admin Username <span className="text-red-500">*</span>
                     </label>
                     <div className="admin-input-icon-box">
-                      <Users size={18} className="text-amber-600" />
+                      <Users size={18} className="text-blue-600" />
                       <input
                         type="text"
                         required
@@ -3061,7 +3172,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                         className="form-input flex-1"
                       />
                     </div>
-                    <span className="text-xs text-stone-500 mt-1 block">Username to sign in with (minimum 3 characters)</span>
+                    <span className="text-xs text-slate-500 mt-1 block">Username to sign in with (minimum 3 characters)</span>
                   </div>
 
                   <div className="form-group mb-4">
@@ -3069,7 +3180,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                       New Password <span className="text-red-500">*</span>
                     </label>
                     <div className="admin-input-icon-box">
-                      <Lock size={18} className="text-amber-600" />
+                      <Lock size={18} className="text-blue-600" />
                       <input
                         type={showSecurityPasswords ? 'text' : 'password'}
                         required
@@ -3080,7 +3191,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                         className="form-input flex-1"
                       />
                     </div>
-                    <span className="text-xs text-stone-500 mt-1 block">Minimum 4 characters</span>
+                    <span className="text-xs text-slate-500 mt-1 block">Minimum 4 characters</span>
                   </div>
 
                   <div className="form-group mb-4">
@@ -3088,7 +3199,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                       Confirm New Password <span className="text-red-500">*</span>
                     </label>
                     <div className="admin-input-icon-box">
-                      <Lock size={18} className="text-amber-600" />
+                      <Lock size={18} className="text-blue-600" />
                       <input
                         type={showSecurityPasswords ? 'text' : 'password'}
                         required
@@ -3105,7 +3216,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                     <button
                       type="button"
                       onClick={() => setShowSecurityPasswords(!showSecurityPasswords)}
-                      className="text-xs text-amber-800 hover:text-amber-900 font-semibold flex items-center gap-1.5 cursor-pointer bg-transparent border-none p-0"
+                      className="text-xs text-blue-700 hover:text-blue-900 font-semibold flex items-center gap-1.5 cursor-pointer bg-transparent border-none p-0"
                     >
                       {showSecurityPasswords ? <EyeOff size={15} /> : <Eye size={15} />}
                       <span>{showSecurityPasswords ? 'Hide passwords' : 'Show passwords'}</span>
@@ -3621,7 +3732,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                       onChange={(e) => setVideoUrl(e.target.value)}
                       className="form-input"
                     />
-                    <span className="text-xs text-stone-500 mt-1 block">
+                    <span className="text-xs text-slate-500 mt-1 block">
                       Supports full YouTube URLs, short links (youtu.be), embed URLs, or direct 11-character video IDs.
                     </span>
 
@@ -3642,13 +3753,13 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 mb-1">
                                 <CheckCircle2 size={13} /> Valid YouTube Video (ID: {extractYouTubeId(videoUrl)})
                               </span>
-                              <div className="text-xs text-stone-600">
+                              <div className="text-xs text-slate-600">
                                 This thumbnail and video stream will be featured on the live website cinema screen.
                               </div>
                             </div>
                           </>
                         ) : (
-                          <div className="text-xs text-amber-700 flex items-center gap-2">
+                          <div className="text-xs text-blue-600 flex items-center gap-2">
                             <AlertCircle size={15} />
                             <span>Unable to detect video ID. Please check the YouTube link format.</span>
                           </div>
@@ -3694,12 +3805,12 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                   </div>
 
                   <div className="form-group mb-3">
-                    <label className="flex items-center gap-2 cursor-pointer text-sm font-semibold text-stone-800">
+                    <label className="flex items-center gap-2 cursor-pointer text-sm font-semibold text-slate-800">
                       <input
                         type="checkbox"
                         checked={videoFeatured}
                         onChange={(e) => setVideoFeatured(e.target.checked)}
-                        className="rounded text-amber-600 focus:ring-amber-500 w-4 h-4"
+                        className="rounded text-blue-600 focus:ring-blue-500 w-4 h-4"
                       />
                       <span>Featured Video (Spotlight on Main Cinema Screen)</span>
                     </label>
@@ -3736,9 +3847,9 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
             {/* Video Cards Grid */}
             {videosList.length === 0 ? (
               <div className="admin-box text-center py-12">
-                <Tv size={42} className="mx-auto text-stone-400 mb-3" />
-                <h4 className="font-bold text-stone-700 text-lg">No YouTube Videos Added Yet</h4>
-                <p className="text-sm text-stone-500 mb-4">
+                <Tv size={42} className="mx-auto text-slate-400 mb-3" />
+                <h4 className="font-bold text-slate-700 text-lg">No YouTube Videos Added Yet</h4>
+                <p className="text-sm text-slate-500 mb-4">
                   Add YouTube video links above to feature them on the website's theater showcase.
                 </p>
                 <button
@@ -3778,15 +3889,15 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
 
                     <div className="admin-video-info">
                       <div className="flex items-center justify-between mb-1.5">
-                        <span className="text-xs text-stone-600 font-medium">📍 {v.location || 'Chennai'}</span>
-                        {v.duration && <span className="text-xs text-stone-500 font-mono">{v.duration}</span>}
+                        <span className="text-xs text-slate-600 font-medium">📍 {v.location || 'Chennai'}</span>
+                        {v.duration && <span className="text-xs text-slate-500 font-mono">{v.duration}</span>}
                       </div>
 
-                      <h4 className="font-bold text-stone-900 text-sm mb-1 leading-snug line-clamp-2">
+                      <h4 className="font-bold text-slate-900 text-sm mb-1 leading-snug line-clamp-2">
                         {v.title}
                       </h4>
 
-                      <p className="text-xs text-stone-600 line-clamp-2 mb-3">
+                      <p className="text-xs text-slate-600 line-clamp-2 mb-3">
                         {v.description}
                       </p>
 
@@ -3848,9 +3959,9 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
             </div>
 
             {showAddGallery && (
-              <div className="admin-box mb-6 border-amber-300 bg-amber-50/30">
-                <h4 className="font-bold text-amber-950 mb-4 flex items-center gap-2">
-                  <ImageIcon size={18} className="text-amber-700" />
+              <div className="admin-box mb-6 border-blue-200 bg-blue-50/40">
+                <h4 className="font-bold text-slate-900 mb-4 flex items-center gap-2">
+                  <ImageIcon size={18} className="text-blue-600" />
                   <span>Add Photo to Public Impact Gallery</span>
                 </h4>
                 <form onSubmit={handleAddGalleryItem}>
@@ -3936,10 +4047,10 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                   <div className="admin-gallery-info">
                     <div className="flex items-center justify-between mb-1">
                       <span className="event-cat-chip">{item.category}</span>
-                      <span className="text-xs text-stone-500">{item.year}</span>
+                      <span className="text-xs text-slate-500">{item.year}</span>
                     </div>
-                    <h4 className="font-bold text-stone-900 text-sm">{item.title}</h4>
-                    <span className="text-xs text-stone-500 mb-3">{item.location}</span>
+                    <h4 className="font-bold text-slate-900 text-sm">{item.title}</h4>
+                    <span className="text-xs text-slate-500 mb-3">{item.location}</span>
 
                     <div className="admin-card-footer-corners mt-auto">
                       <button
@@ -3971,12 +4082,23 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
         {/* ==============================================================
             TAB: TESTIMONIAL STORIES
            ============================================================== */}
-        {activeTab === 'stories' && (
+        {activeTab === 'stories' && (() => {
+          const allStories = adminData?.stories || [];
+          const memberStoriesCount = allStories.filter((s) => getStoryCategory(s) === 'member').length;
+          const guestStoriesCount = allStories.filter((s) => getStoryCategory(s) === 'guest').length;
+          const visibleStories =
+            storyFilterType === 'all'
+              ? allStories
+              : allStories.filter((s) => getStoryCategory(s) === storyFilterType);
+
+          return (
           <div className="admin-content-view">
             <div className="admin-section-header-bar">
               <div>
-                <h3 className="admin-section-title">Voices of Change ({adminData?.stories?.length || 0})</h3>
-                <p className="admin-section-subtitle">Beneficiary quotes and volunteer stories featured on the website</p>
+                <h3 className="admin-section-title">Voices of Change ({allStories.length})</h3>
+                <p className="admin-section-subtitle">
+                  Separate testimonials for RCE Members ({memberStoriesCount}) and Distinguished Guests ({guestStoriesCount})
+                </p>
               </div>
               <button
                 type="button"
@@ -3989,18 +4111,80 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
             </div>
 
             {showAddStory && (
-              <div className="admin-box mb-6 border-amber-300 bg-amber-50/30">
-                <h4 className="font-bold text-amber-950 mb-4 flex items-center gap-2">
-                  <Quote size={18} className="text-amber-700" />
-                  <span>Publish Beneficiary / Volunteer Testimonial</span>
+              <div className="admin-box mb-6 border-blue-200 bg-blue-50/40">
+                <h4 className="font-bold text-slate-900 mb-4 flex items-center gap-2">
+                  <Quote size={18} className="text-blue-600" />
+                  <span>Publish Member or Guest Testimonial</span>
                 </h4>
                 <form onSubmit={handleAddStory}>
+                  {/* Testimonial Type Selector */}
+                  <div className="form-group mb-4">
+                    <label className="input-sublabel">Testimonial Category *</label>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setNewStoryCategory('member');
+                          if (newStoryRole === 'Chief Guest / Principal' || newStoryRole === 'Beneficiary / Parent') {
+                            setNewStoryRole('RCE Volunteer / Member');
+                          }
+                          if (newStoryImpactTag === 'Distinguished Guest' || newStoryImpactTag === 'Education Beneficiary') {
+                            setNewStoryImpactTag('RCE Member');
+                          }
+                        }}
+                        className={`flex items-center gap-3 p-3.5 rounded-xl border-2 text-left transition-all ${
+                          newStoryCategory === 'member'
+                            ? 'border-blue-600 bg-blue-50 text-blue-900 shadow-sm'
+                            : 'border-slate-200 bg-white text-slate-700 hover:border-blue-300'
+                        }`}
+                      >
+                        <div className={`w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 ${
+                          newStoryCategory === 'member' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600'
+                        }`}>
+                          <Users size={18} />
+                        </div>
+                        <div>
+                          <div className="font-bold text-sm">RCE Member</div>
+                          <div className="text-xs opacity-80">Volunteers, Coordinators & Student Mentors</div>
+                        </div>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setNewStoryCategory('guest');
+                          if (newStoryRole === 'RCE Volunteer / Member' || newStoryRole === 'Beneficiary / Parent') {
+                            setNewStoryRole('Chief Guest / Principal');
+                          }
+                          if (newStoryImpactTag === 'RCE Member' || newStoryImpactTag === 'Education Beneficiary') {
+                            setNewStoryImpactTag('Distinguished Guest');
+                          }
+                        }}
+                        className={`flex items-center gap-3 p-3.5 rounded-xl border-2 text-left transition-all ${
+                          newStoryCategory === 'guest'
+                            ? 'border-sky-600 bg-sky-50 text-sky-950 shadow-sm'
+                            : 'border-slate-200 bg-white text-slate-700 hover:border-sky-300'
+                        }`}
+                      >
+                        <div className={`w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 ${
+                          newStoryCategory === 'guest' ? 'bg-sky-600 text-white' : 'bg-slate-100 text-slate-600'
+                        }`}>
+                          <Award size={18} />
+                        </div>
+                        <div>
+                          <div className="font-bold text-sm">Distinguished Guest</div>
+                          <div className="text-xs opacity-80">Chief Guests, Principals, Educators & Parents</div>
+                        </div>
+                      </button>
+                    </div>
+                  </div>
+
                   <div className="form-group mb-3">
                     <label className="input-sublabel">Full Name *</label>
                     <input
                       type="text"
                       required
-                      placeholder="e.g. Kavitha M."
+                      placeholder={newStoryCategory === 'member' ? 'e.g. Priya Dharshini' : 'e.g. Dr. Rajeshwar Rao'}
                       value={newStoryName}
                       onChange={(e) => setNewStoryName(e.target.value)}
                       className="form-input"
@@ -4009,30 +4193,30 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
 
                   <div className="form-row-3 mb-3">
                     <div>
-                      <label className="input-sublabel">Role / Association</label>
+                      <label className="input-sublabel">Role / Designation</label>
                       <input
                         type="text"
-                        placeholder="Mother of Student"
+                        placeholder={newStoryCategory === 'member' ? 'Education Coordinator' : 'Chief Guest / School Principal'}
                         value={newStoryRole}
                         onChange={(e) => setNewStoryRole(e.target.value)}
                         className="form-input"
                       />
                     </div>
                     <div>
-                      <label className="input-sublabel">Location</label>
+                      <label className="input-sublabel">Location / Chapter</label>
                       <input
                         type="text"
-                        placeholder="Tiruvallur"
+                        placeholder="Sivakasi / Chennai"
                         value={newStoryLocation}
                         onChange={(e) => setNewStoryLocation(e.target.value)}
                         className="form-input"
                       />
                     </div>
                     <div>
-                      <label className="input-sublabel">Impact Tag</label>
+                      <label className="input-sublabel">Badge / Impact Tag</label>
                       <input
                         type="text"
-                        placeholder="Education Beneficiary"
+                        placeholder={newStoryCategory === 'member' ? 'RCE Member' : 'Distinguished Guest'}
                         value={newStoryImpactTag}
                         onChange={(e) => setNewStoryImpactTag(e.target.value)}
                         className="form-input"
@@ -4041,7 +4225,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                   </div>
 
                   <ImageUploadInput
-                    label="Person / Beneficiary Photo"
+                    label={newStoryCategory === 'member' ? 'Member Photo / Avatar' : 'Guest Photo / Avatar'}
                     value={newStoryAvatar}
                     onChange={setNewStoryAvatar}
                     helpText="Upload a photo or avatar from your device"
@@ -4049,11 +4233,15 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                   />
 
                   <div className="form-group mb-4">
-                    <label className="input-sublabel">Quote / Experience Statement *</label>
+                    <label className="input-sublabel">Quote / Testimonial Statement *</label>
                     <textarea
                       rows={3}
                       required
-                      placeholder="What impact did RCE bring to this person or community?"
+                      placeholder={
+                        newStoryCategory === 'member'
+                          ? 'Share your experience volunteering and mentoring students with RCE...'
+                          : 'Share the guest message or feedback about RCE educational initiatives...'
+                      }
                       value={newStoryQuote}
                       onChange={(e) => setNewStoryQuote(e.target.value)}
                       className="form-input textarea"
@@ -4070,24 +4258,72 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                     </button>
                     <button type="submit" className="btn-primary">
                       <Save size={16} />
-                      <span>Publish Story</span>
+                      <span>Publish {newStoryCategory === 'member' ? 'Member' : 'Guest'} Story</span>
                     </button>
                   </div>
                 </form>
               </div>
             )}
 
+            {/* Admin Filter Pills for Member vs Guest */}
+            <div className="flex flex-wrap items-center gap-2 mb-5">
+              <button
+                type="button"
+                onClick={() => setStoryFilterType('all')}
+                className={`subnav-pill ${storyFilterType === 'all' ? 'active' : ''}`}
+              >
+                <span>All Testimonials ({allStories.length})</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setStoryFilterType('member')}
+                className={`subnav-pill ${storyFilterType === 'member' ? 'active' : ''}`}
+              >
+                <Users size={14} />
+                <span>RCE Members ({memberStoriesCount})</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setStoryFilterType('guest')}
+                className={`subnav-pill ${storyFilterType === 'guest' ? 'active' : ''}`}
+              >
+                <Award size={14} />
+                <span>Guests & Dignitaries ({guestStoriesCount})</span>
+              </button>
+            </div>
+
             <div className="admin-stories-grid">
-              {(adminData?.stories || []).map((story) => (
+              {visibleStories.map((story) => {
+                const storyCat = getStoryCategory(story);
+                const isMember = storyCat === 'member';
+                const fallbackAvatar = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80';
+
+                return (
                 <div key={story.id} className="admin-story-card">
                   <div className="admin-story-body">
+                    <div className="flex items-center justify-between gap-2 mb-1">
+                      <span
+                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wide ${
+                          isMember
+                            ? 'bg-blue-600 text-white'
+                            : 'bg-sky-900 text-sky-200'
+                        }`}
+                      >
+                        {isMember ? <Users size={11} /> : <Award size={11} />}
+                        <span>{isMember ? 'RCE Member' : 'Guest / Dignitary'}</span>
+                      </span>
+                      {story.impactTag && (
+                        <span className="admin-story-impact-tag">{story.impactTag}</span>
+                      )}
+                    </div>
+
                     <div className="admin-story-author-row">
                       <img
-                        src={story.avatar}
+                        src={getSafeImageUrl(story.avatar, fallbackAvatar)}
                         alt={story.name}
                         className="admin-story-avatar"
                         onError={(e) => {
-                          (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80';
+                          (e.target as HTMLImageElement).src = fallbackAvatar;
                         }}
                       />
                       <div className="admin-story-author-info">
@@ -4099,19 +4335,13 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                       </div>
                     </div>
 
-                    {story.impactTag && (
-                      <div className="admin-story-tag-wrap">
-                        <span className="admin-story-impact-tag">{story.impactTag}</span>
-                      </div>
-                    )}
-
                     <p className="admin-story-quote">"{story.quote}"</p>
                   </div>
 
                   <div className="admin-card-footer-corners mt-auto">
                     <button
                       type="button"
-                      onClick={() => setEditingStory(story)}
+                      onClick={() => setEditingStory({ ...story, category: storyCat })}
                       className="admin-corner-btn edit"
                       title="Edit Story"
                     >
@@ -4129,10 +4359,246 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                     </button>
                   </div>
                 </div>
+                );
+              })}
+            </div>
+
+            {visibleStories.length === 0 && (
+              <div className="admin-empty-state mt-4">
+                <p>No testimonials in this category yet. Click "Add Testimonial" above to add one.</p>
+              </div>
+            )}
+          </div>
+          );
+        })()}
+
+        {/* ==============================================================
+            TAB: RCE LEADERSHIP PILLARS MANAGER
+           ============================================================== */}
+        {activeTab === 'pillars' && (() => {
+          const allPillars = adminData?.leadershipPillars || [];
+          const fallbackPhoto = 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=600&q=80';
+
+          return (
+          <div className="admin-content-view">
+            <div className="admin-section-header">
+              <div>
+                <h2 className="admin-section-title">RCE Leadership Pillars</h2>
+                <p className="text-sm text-slate-600 mt-1">
+                  Manage members' leadership positions, portrait photos, wings, and short work highlights displayed on the dedicated Pillars page.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowAddPillar(!showAddPillar)}
+                className={showAddPillar ? 'btn-outline' : 'btn-primary'}
+              >
+                {showAddPillar ? <ChevronUp size={15} /> : <Crown size={15} />}
+                <span>{showAddPillar ? 'Close Form' : 'Add Leader / Pillar'}</span>
+              </button>
+            </div>
+
+            {showAddPillar && (
+              <div className="admin-form-card mb-6 animate-slideDown">
+                <h3 className="admin-card-title mb-3">
+                  Add RCE Leadership Pillar
+                </h3>
+                <form onSubmit={handleAddPillar}>
+                  <div className="form-row-2 mb-3">
+                    <div>
+                      <label className="input-sublabel">Leader Full Name *</label>
+                      <input
+                        type="text"
+                        required
+                        placeholder="e.g. Karthikeyan Sundaram"
+                        value={newPillarName}
+                        onChange={(e) => setNewPillarName(e.target.value)}
+                        className="form-input"
+                      />
+                    </div>
+                    <div>
+                      <label className="input-sublabel">Leadership Position / Designation *</label>
+                      <input
+                        type="text"
+                        required
+                        placeholder="e.g. Founder & President / Education Wing Director"
+                        value={newPillarPosition}
+                        onChange={(e) => setNewPillarPosition(e.target.value)}
+                        className="form-input"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="form-row-3 mb-3">
+                    <div>
+                      <label className="input-sublabel">Wing / Division</label>
+                      <select
+                        value={newPillarWing}
+                        onChange={(e) => setNewPillarWing(e.target.value)}
+                        className="form-input"
+                      >
+                        <option value="Core Executive">Core Executive</option>
+                        <option value="Education Wing">Education Wing</option>
+                        <option value="Program Leadership">Program Leadership</option>
+                        <option value="Student Leadership">Student Leadership</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="input-sublabel">Chapter / City</label>
+                      <input
+                        type="text"
+                        placeholder="e.g. Chennai"
+                        value={newPillarLocation}
+                        onChange={(e) => setNewPillarLocation(e.target.value)}
+                        className="form-input"
+                      />
+                    </div>
+                    <div>
+                      <label className="input-sublabel">Active Since (Year)</label>
+                      <input
+                        type="text"
+                        placeholder="e.g. 2019"
+                        value={newPillarSince}
+                        onChange={(e) => setNewPillarSince(e.target.value)}
+                        className="form-input"
+                      />
+                    </div>
+                  </div>
+
+                  <ImageUploadInput
+                    label="Leader Portrait Photo *"
+                    value={newPillarPhoto}
+                    onChange={setNewPillarPhoto}
+                    helpText="Upload a clear portrait photo of the member (automatically top-aligned for faces)"
+                    previewHeight="140px"
+                  />
+
+                  <div className="form-group mb-3">
+                    <label className="input-sublabel">Short Work / Key Responsibility *</label>
+                    <textarea
+                      rows={3}
+                      required
+                      placeholder="Concise 1-2 sentence summary of their leadership impact and ongoing educational work at RCE..."
+                      value={newPillarShortWork}
+                      onChange={(e) => setNewPillarShortWork(e.target.value)}
+                      className="form-input textarea"
+                    ></textarea>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <label className="inline-flex items-center gap-2 text-sm font-semibold text-slate-700 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={newPillarFeatured}
+                        onChange={(e) => setNewPillarFeatured(e.target.checked)}
+                        className="rounded border-blue-300 text-blue-600 focus:ring-blue-500"
+                      />
+                      <span>Highlight with Core Pillar badge</span>
+                    </label>
+
+                    <div className="flex justify-end gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setShowAddPillar(false)}
+                        className="btn-outline"
+                      >
+                        Cancel
+                      </button>
+                      <button type="submit" className="btn-primary">
+                        <Save size={16} />
+                        <span>Publish Leader</span>
+                      </button>
+                    </div>
+                  </div>
+                </form>
+              </div>
+            )}
+
+            <div className="admin-stories-grid">
+              {allPillars.map((pillar) => (
+                <div
+                  key={pillar.id}
+                  className="bg-white border border-blue-100 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col"
+                >
+                  <div className="relative h-56 w-full bg-blue-50 overflow-hidden">
+                    <img
+                      src={getSafeImageUrl(pillar.photo, fallbackPhoto)}
+                      alt={pillar.name}
+                      className="w-full h-full object-cover"
+                      style={{ objectPosition: 'center 20%' }}
+                      onError={(e) => {
+                        (e.target as HTMLImageElement).src = fallbackPhoto;
+                      }}
+                    />
+                    <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-slate-900/65 via-slate-900/20 to-transparent" />
+                    <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/95 text-blue-900 shadow-sm">
+                        {pillar.wing || 'Leadership'}
+                      </span>
+                      {pillar.featured && (
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-600 text-white shadow-sm">
+                          <Crown size={11} />
+                          <span>Core Pillar</span>
+                        </span>
+                      )}
+                    </div>
+                    <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center px-3 py-1 rounded-lg text-xs font-extrabold bg-blue-600 text-white shadow">
+                        {pillar.position}
+                      </span>
+                      {pillar.since && (
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-white/90 text-blue-950">
+                          Since {pillar.since}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="p-4 flex-1 flex flex-col gap-2">
+                    <h4 className="text-base font-extrabold text-slate-900">{pillar.name}</h4>
+                    <p className="text-sm text-slate-600 leading-relaxed flex-1">
+                      {pillar.shortWork}
+                    </p>
+                    {pillar.location && (
+                      <div className="flex items-center gap-1.5 text-xs font-semibold text-blue-700 pt-1">
+                        <MapPin size={13} />
+                        <span>{pillar.location}</span>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="admin-card-footer-corners mt-auto">
+                    <button
+                      type="button"
+                      onClick={() => setEditingPillar({ ...pillar })}
+                      className="admin-corner-btn edit"
+                      title="Edit Leader"
+                    >
+                      <Edit3 size={14} />
+                      <span>Edit</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeletePillar(pillar.id)}
+                      className="admin-corner-btn delete"
+                      title="Remove Leader"
+                    >
+                      <Trash2 size={14} />
+                      <span>Delete</span>
+                    </button>
+                  </div>
+                </div>
               ))}
             </div>
+
+            {allPillars.length === 0 && (
+              <div className="admin-empty-state mt-4">
+                <p>No leadership pillars published yet. Click "Add Leader / Pillar" above to showcase your team.</p>
+              </div>
+            )}
           </div>
-        )}
+          );
+        })()}
       </main>
 
       {/* ==============================================================
@@ -4415,7 +4881,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                     className="form-input"
                   />
                   {editingEvent.formUrl && editingEvent.formUrl.trim() && (
-                    <span className={`text-[11px] mt-1 block font-semibold ${isEventScheduleOver(editingEvent.date, editingEvent.status) ? "text-amber-800" : "text-emerald-700"}`}>
+                    <span className={`text-[11px] mt-1 block font-semibold ${isEventScheduleOver(editingEvent.date, editingEvent.status) ? "text-blue-700" : "text-emerald-700"}`}>
                       {isEventScheduleOver(editingEvent.date, editingEvent.status)
                         ? "⚠️ Schedule முடிந்துவிட்டதால் முகப்புப் பக்கத்தில் 'Form Closed / Disabled' என்று தோன்றும்."
                         : "✅ Schedule முடிவடையாததால் முகப்புப் பக்கத்தில் படிவம் Active-ஆக தோன்றும்."}
@@ -4426,7 +4892,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
 
               <div className="form-group mb-3">
                 <label className="input-sublabel flex items-center justify-between">
-                  <span className="flex items-center gap-1.5 font-semibold text-stone-800">
+                  <span className="flex items-center gap-1.5 font-semibold text-slate-800">
                     <Video size={14} className="text-red-600" />
                     <span>YouTube Video Coverage Link (Optional / விருப்பப்பட்டால்)</span>
                   </span>
@@ -4448,7 +4914,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                     <button
                       type="button"
                       onClick={() => setEditingEvent({ ...editingEvent, youtubeUrl: '' })}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 text-xs px-1.5 py-0.5 rounded"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs px-1.5 py-0.5 rounded"
                       title="Clear link"
                     >
                       ✕
@@ -4456,14 +4922,14 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                   )}
                 </div>
                 {editingEvent.youtubeUrl && extractYouTubeId(editingEvent.youtubeUrl) && (
-                  <div className="mt-2 p-2.5 bg-stone-50 border border-stone-200 rounded-xl flex items-center gap-3">
+                  <div className="mt-2 p-2.5 bg-slate-50 border border-slate-200 rounded-xl flex items-center gap-3">
                     <img
                       src={`https://img.youtube.com/vi/${extractYouTubeId(editingEvent.youtubeUrl)}/mqdefault.jpg`}
                       alt="YouTube preview"
-                      className="w-28 h-16 object-cover rounded-lg border border-stone-300 flex-shrink-0 shadow-sm"
+                      className="w-28 h-16 object-cover rounded-lg border border-slate-300 flex-shrink-0 shadow-sm"
                     />
-                    <div className="text-xs text-stone-600">
-                      <strong className="text-stone-900 block font-semibold">✅ YouTube Video Attached to Event</strong>
+                    <div className="text-xs text-slate-600">
+                      <strong className="text-slate-900 block font-semibold">✅ YouTube Video Attached to Event</strong>
                       <span>This video player will be embedded directly in the event details modal on the live website.</span>
                     </div>
                   </div>
@@ -4614,6 +5080,42 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
 
             <form onSubmit={handleUpdateStory} className="modal-body p-6">
               <div className="form-group mb-3">
+                <label className="input-sublabel">Testimonial Category *</label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setEditingStory({ ...editingStory, category: 'member' })}
+                    className={`flex items-center gap-2.5 p-3 rounded-xl border-2 text-left transition-all ${
+                      getStoryCategory(editingStory) === 'member'
+                        ? 'border-blue-600 bg-blue-50 text-blue-900'
+                        : 'border-slate-200 bg-white text-slate-700'
+                    }`}
+                  >
+                    <Users size={16} className={getStoryCategory(editingStory) === 'member' ? 'text-blue-600' : 'text-slate-500'} />
+                    <div>
+                      <div className="font-bold text-xs">RCE Member</div>
+                      <div className="text-[11px] opacity-75">Volunteers & Coordinators</div>
+                    </div>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setEditingStory({ ...editingStory, category: 'guest' })}
+                    className={`flex items-center gap-2.5 p-3 rounded-xl border-2 text-left transition-all ${
+                      getStoryCategory(editingStory) === 'guest'
+                        ? 'border-sky-600 bg-sky-50 text-sky-950'
+                        : 'border-slate-200 bg-white text-slate-700'
+                    }`}
+                  >
+                    <Award size={16} className={getStoryCategory(editingStory) === 'guest' ? 'text-sky-600' : 'text-slate-500'} />
+                    <div>
+                      <div className="font-bold text-xs">Distinguished Guest</div>
+                      <div className="text-[11px] opacity-75">Chief Guests & Parents</div>
+                    </div>
+                  </button>
+                </div>
+              </div>
+
+              <div className="form-group mb-3">
                 <label className="input-sublabel">Full Name *</label>
                 <input
                   type="text"
@@ -4692,6 +5194,130 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
       )}
 
       {/* ==============================================================
+          MODAL: EDIT LEADERSHIP PILLAR
+         ============================================================== */}
+      {editingPillar && (
+        <div className="modal-overlay" onClick={() => setEditingPillar(null)}>
+          <div className="modal-content admin-modal-edit" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <div className="modal-title-group">
+                <span className="admin-edit-badge"><Crown size={12} /> EDIT LEADERSHIP PILLAR</span>
+                <h2 className="modal-title">{editingPillar.name}</h2>
+              </div>
+              <button
+                type="button"
+                className="modal-close-btn"
+                onClick={() => setEditingPillar(null)}
+              >
+                ✕
+              </button>
+            </div>
+
+            <form onSubmit={handleUpdatePillar} className="modal-body p-6">
+              <div className="form-row-2 mb-3">
+                <div>
+                  <label className="input-sublabel">Leader Full Name *</label>
+                  <input
+                    type="text"
+                    required
+                    value={editingPillar.name}
+                    onChange={(e) => setEditingPillar({ ...editingPillar, name: e.target.value })}
+                    className="form-input"
+                  />
+                </div>
+                <div>
+                  <label className="input-sublabel">Leadership Position / Designation *</label>
+                  <input
+                    type="text"
+                    required
+                    value={editingPillar.position}
+                    onChange={(e) => setEditingPillar({ ...editingPillar, position: e.target.value })}
+                    className="form-input"
+                  />
+                </div>
+              </div>
+
+              <div className="form-row-3 mb-3">
+                <div>
+                  <label className="input-sublabel">Wing / Division</label>
+                  <select
+                    value={editingPillar.wing || 'Core Executive'}
+                    onChange={(e) => setEditingPillar({ ...editingPillar, wing: e.target.value })}
+                    className="form-input"
+                  >
+                    <option value="Core Executive">Core Executive</option>
+                    <option value="Education Wing">Education Wing</option>
+                    <option value="Program Leadership">Program Leadership</option>
+                    <option value="Student Leadership">Student Leadership</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="input-sublabel">Chapter / City</label>
+                  <input
+                    type="text"
+                    value={editingPillar.location || ''}
+                    onChange={(e) => setEditingPillar({ ...editingPillar, location: e.target.value })}
+                    className="form-input"
+                  />
+                </div>
+                <div>
+                  <label className="input-sublabel">Active Since (Year)</label>
+                  <input
+                    type="text"
+                    value={editingPillar.since || ''}
+                    onChange={(e) => setEditingPillar({ ...editingPillar, since: e.target.value })}
+                    className="form-input"
+                  />
+                </div>
+              </div>
+
+              <ImageUploadInput
+                label="Leader Portrait Photo"
+                value={editingPillar.photo || ''}
+                onChange={(url) => setEditingPillar({ ...editingPillar, photo: url })}
+                helpText="Upload a new portrait photo for this leadership member"
+                previewHeight="140px"
+              />
+
+              <div className="form-group mb-3">
+                <label className="input-sublabel">Short Work / Key Responsibility *</label>
+                <textarea
+                  rows={3}
+                  required
+                  value={editingPillar.shortWork}
+                  onChange={(e) => setEditingPillar({ ...editingPillar, shortWork: e.target.value })}
+                  className="form-input textarea"
+                ></textarea>
+              </div>
+
+              <label className="inline-flex items-center gap-2 text-sm font-semibold text-slate-700 cursor-pointer mb-4">
+                <input
+                  type="checkbox"
+                  checked={Boolean(editingPillar.featured)}
+                  onChange={(e) => setEditingPillar({ ...editingPillar, featured: e.target.checked })}
+                  className="rounded border-blue-300 text-blue-600 focus:ring-blue-500"
+                />
+                <span>Highlight with Core Pillar badge</span>
+              </label>
+
+              <div className="modal-actions-bar mt-2">
+                <button
+                  type="button"
+                  onClick={() => setEditingPillar(null)}
+                  className="btn-outline"
+                >
+                  Cancel
+                </button>
+                <button type="submit" className="btn-primary">
+                  <Save size={16} /> Save Changes
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ==============================================================
           MODAL: EDIT YOUTUBE VIDEO
          ============================================================== */}
       {editingVideo && (
@@ -4752,7 +5378,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                       <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 mb-1">
                         <CheckCircle2 size={13} /> Active YouTube ID: {editingVideo.youtubeId}
                       </span>
-                      <div className="text-xs text-stone-600">
+                      <div className="text-xs text-slate-600">
                         Live thumbnail retrieved from YouTube CDN.
                       </div>
                     </div>
@@ -4782,12 +5408,12 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
               </div>
 
               <div className="form-group mb-3">
-                <label className="flex items-center gap-2 cursor-pointer text-sm font-semibold text-stone-800">
+                <label className="flex items-center gap-2 cursor-pointer text-sm font-semibold text-slate-800">
                   <input
                     type="checkbox"
                     checked={editingVideo.featured ?? false}
                     onChange={(e) => setEditingVideo({ ...editingVideo, featured: e.target.checked })}
-                    className="rounded text-amber-600 focus:ring-amber-500 w-4 h-4"
+                    className="rounded text-blue-600 focus:ring-blue-500 w-4 h-4"
                   />
                   <span>Featured Video (Spotlight on Main Cinema Screen)</span>
                 </label>
@@ -4847,8 +5473,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                 </div>
                 <div className="volunteer-meta-lead">
                   <h3>{selectedVolunteer.fullName}</h3>
-                  <div className="text-amber-800 font-semibold">{selectedVolunteer.roleType}</div>
-                  <div className="text-xs text-stone-500 font-mono">Reg ID: {selectedVolunteer.id}</div>
+                  <div className="text-blue-700 font-semibold">{selectedVolunteer.roleType}</div>
+                  <div className="text-xs text-slate-500 font-mono">Reg ID: {selectedVolunteer.id}</div>
                 </div>
                 <div className="volunteer-blood-pill">
                   {selectedVolunteer.bloodGroup || 'Blood: O+'}
@@ -4878,7 +5504,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                 </div>
                 <div className="detail-item">
                   <span className="detail-label">Preferred Cause:</span>
-                  <span className="detail-val font-semibold text-amber-900">{selectedVolunteer.preferredDomain || 'Field Drives'}</span>
+                  <span className="detail-val font-semibold text-blue-900">{selectedVolunteer.preferredDomain || 'Field Drives'}</span>
                 </div>
               </div>
 
@@ -5343,7 +5969,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
               className="modal-header"
               style={{
                 padding: '20px 24px',
-                borderBottom: '1px solid #edd9c5',
+                borderBottom: '1px solid #e2e8f0',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
@@ -5356,8 +5982,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                     width: 40,
                     height: 40,
                     borderRadius: 12,
-                    background: confirmDialog.isDanger !== false ? '#fee2e2' : '#fef3c7',
-                    color: confirmDialog.isDanger !== false ? '#dc2626' : '#b45309',
+                    background: confirmDialog.isDanger !== false ? '#fee2e2' : '#dbeafe',
+                    color: confirmDialog.isDanger !== false ? '#dc2626' : '#1d4ed8',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -5372,7 +5998,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                     margin: 0,
                     fontSize: '1.1rem',
                     fontWeight: 800,
-                    color: '#24140c',
+                    color: '#0f172a',
                     lineHeight: 1.3,
                   }}
                 >
@@ -5396,7 +6022,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                 style={{
                   margin: 0,
                   fontSize: '0.95rem',
-                  color: '#543d31',
+                  color: '#334155',
                   lineHeight: 1.6,
                 }}
               >
@@ -5407,8 +6033,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
             <div
               style={{
                 padding: '16px 24px 20px',
-                borderTop: '1px solid #f0e6dc',
-                background: '#fdfaf7',
+                borderTop: '1px solid #e2e8f0',
+                background: '#f8fafc',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'flex-end',
