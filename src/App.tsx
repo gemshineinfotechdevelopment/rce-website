@@ -177,12 +177,6 @@ function App() {
     }
   };
 
-  const handleNavigateToAdmin = () => {
-    window.location.hash = '#admin';
-    setCurrentView('admin');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
   const handleBackToWebsite = () => {
     window.location.hash = '';
     setCurrentView('home');
@@ -225,7 +219,6 @@ function App() {
         <Footer
           brand={siteContent.brand}
           projects={projects}
-          onOpenAdmin={handleNavigateToAdmin}
         />
         <JoinModal
           isOpen={isJoinOpen}
@@ -270,7 +263,6 @@ function App() {
         <Footer
           brand={siteContent.brand}
           projects={projects}
-          onOpenAdmin={handleNavigateToAdmin}
         />
         <JoinModal
           isOpen={isJoinOpen}
@@ -344,7 +336,6 @@ function App() {
       <Footer
         brand={siteContent.brand}
         projects={projects}
-        onOpenAdmin={handleNavigateToAdmin}
       />
 
       {/* Join RCE Modal */}

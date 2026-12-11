@@ -53,7 +53,7 @@ export const GallerySection: React.FC<GallerySectionProps> = ({ items = [] }) =>
 
         {items.length === 0 ? (
           <div className="text-center py-12 text-stone-500">
-            <p>No photos added yet. Use the Admin Portal to upload gallery photos.</p>
+            <p>Gallery photos will appear here soon.</p>
           </div>
         ) : (
           <div className="gallery-grid">

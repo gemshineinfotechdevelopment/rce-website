@@ -41,7 +41,8 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Key,
-  EyeOff
+  EyeOff,
+  FileText
 } from 'lucide-react';
 import {
   fetchAdminData,
@@ -90,6 +91,7 @@ import type {
 } from '../services/api';
 import { ImageUploadInput } from './ImageUploadInput';
 import { DonationReceipt } from './DonationReceipt';
+import { downloadTableAsPdf } from '../utils/pdfExport';
 
 interface AdminPortalProps {
   onBackToWebsite: () => void;
@@ -221,7 +223,11 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
   const [volunteerSearch, setVolunteerSearch] = useState('');
   const [volunteerDeptFilter, setVolunteerDeptFilter] = useState('All');
   const [volunteerStatusFilter, setVolunteerStatusFilter] = useState('All');
+  const [volunteerStartDate, setVolunteerStartDate] = useState('');
+  const [volunteerEndDate, setVolunteerEndDate] = useState('');
   const [donationSearch, setDonationSearch] = useState('');
+  const [donationStartDate, setDonationStartDate] = useState('');
+  const [donationEndDate, setDonationEndDate] = useState('');
   const [eventSearch, setEventSearch] = useState('');
   const [eventCategoryFilter, setEventCategoryFilter] = useState('All');
 
@@ -1160,61 +1166,63 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
     }
   };
 
-  // CSV Exporters
-  const exportVolunteersCSV = () => {
-    if (!adminData?.volunteerApplications?.length) return;
-    const headers = ['ID', 'Full Name', 'Department', 'Student ID', 'Year', 'Blood Group', 'Email', 'Phone', 'Role', 'Skills', 'Availability', 'Domain', 'Status', 'Joined Date'];
-    const rows = adminData.volunteerApplications.map((v) => [
-      v.id,
-      `"${v.fullName}"`,
-      `"${v.department || ''}"`,
-      v.collegeId || '',
-      v.yearOfStudy || '',
-      v.bloodGroup || '',
-      v.email,
-      v.phone,
-      v.roleType,
-      `"${(v.skills || '').replace(/"/g, '""')}"`,
-      `"${v.availability || ''}"`,
-      `"${v.preferredDomain || ''}"`,
-      v.status,
-      new Date(v.joinedAt || Date.now()).toLocaleDateString('en-IN')
-    ]);
-
-    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
-    const encodedUri = encodeURI(csvContent);
-    const link = document.createElement('a');
-    link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `RCE_Volunteers_Roster_${new Date().toISOString().slice(0, 10)}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+  // Date Range Filter Helpers
+  const getLocalDateKey = (isoStr?: string): string => {
+    if (!isoStr) return '';
+    const d = new Date(isoStr);
+    if (Number.isNaN(d.getTime())) return '';
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    return `${yyyy}-${mm}-${dd}`;
   };
 
-  const exportDonationsCSV = () => {
-    if (!adminData?.donationRecords?.length) return;
-    const headers = ['Receipt No', 'Donor Name', 'Amount (INR)', 'PAN', 'City', 'Cause', 'Payment Mode', 'Txn ID', 'Status', 'Date'];
-    const rows = adminData.donationRecords.map((d) => [
-      d.receiptNo,
-      `"${d.donorName}"`,
-      d.amount,
-      d.pan,
-      `"${d.city || ''}"`,
-      `"${d.cause}"`,
-      d.paymentMethod,
-      d.transactionId || '',
-      d.status,
-      new Date(d.timestamp).toLocaleDateString('en-IN')
-    ]);
+  const matchesDateRange = (isoStr: string | undefined, startDate: string, endDate: string): boolean => {
+    if (!startDate && !endDate) return true;
+    const key = getLocalDateKey(isoStr);
+    if (!key) return false;
+    if (startDate && key < startDate) return false;
+    if (endDate && key > endDate) return false;
+    return true;
+  };
 
-    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
-    const encodedUri = encodeURI(csvContent);
+  const formatFilterDateDisplay = (yyyyMmDd: string): string => {
+    if (!yyyyMmDd) return '';
+    const [y, m, d] = yyyyMmDd.split('-').map(Number);
+    if (!y || !m || !d) return yyyyMmDd;
+    return new Date(y, m - 1, d).toLocaleDateString('en-IN', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    });
+  };
+
+  const getDateRangeDisplayLabel = (startDate: string, endDate: string): string => {
+    if (startDate && endDate) {
+      return `${formatFilterDateDisplay(startDate)} to ${formatFilterDateDisplay(endDate)}`;
+    }
+    if (startDate) return `From ${formatFilterDateDisplay(startDate)}`;
+    if (endDate) return `Up to ${formatFilterDateDisplay(endDate)}`;
+    return 'All Dates';
+  };
+
+  const getDateRangeFileTag = (startDate: string, endDate: string): string => {
+    if (startDate && endDate) return `${startDate}_to_${endDate}`;
+    if (startDate) return `from_${startDate}`;
+    if (endDate) return `upto_${endDate}`;
+    return new Date().toISOString().slice(0, 10);
+  };
+
+  const downloadCsvBlob = (csvString: string, filename: string) => {
+    const blob = new Blob(['\uFEFF' + csvString], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
-    link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `RCE_Donations_Ledger_${new Date().toISOString().slice(0, 10)}.csv`);
+    link.setAttribute('href', url);
+    link.setAttribute('download', filename);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   // Calculations for KPI Cards
@@ -1233,19 +1241,189 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
 
     const matchDept = volunteerDeptFilter === 'All' || (v.department && v.department.toLowerCase().includes(volunteerDeptFilter.toLowerCase()));
     const matchStatus = volunteerStatusFilter === 'All' || v.status.toLowerCase().includes(volunteerStatusFilter.toLowerCase());
+    const matchDate = matchesDateRange(v.joinedAt, volunteerStartDate, volunteerEndDate);
 
-    return matchSearch && matchDept && matchStatus;
+    return matchSearch && matchDept && matchStatus && matchDate;
   });
 
   // Filtered Donations List
   const filteredDonations = (adminData?.donationRecords || []).filter((d) => {
-    return (
-      d.donorName.toLowerCase().includes(donationSearch.toLowerCase()) ||
-      d.receiptNo.toLowerCase().includes(donationSearch.toLowerCase()) ||
-      d.pan.toLowerCase().includes(donationSearch.toLowerCase()) ||
-      d.cause.toLowerCase().includes(donationSearch.toLowerCase())
-    );
+    const q = donationSearch.toLowerCase();
+    const matchSearch =
+      !q ||
+      d.donorName.toLowerCase().includes(q) ||
+      d.receiptNo.toLowerCase().includes(q) ||
+      d.pan.toLowerCase().includes(q) ||
+      d.cause.toLowerCase().includes(q);
+    const matchDate = matchesDateRange(d.timestamp, donationStartDate, donationEndDate);
+    return matchSearch && matchDate;
   });
+
+  // CSV & PDF Exporters (Date-Filtered)
+  const exportVolunteersCSV = (exportAll = false) => {
+    const records = exportAll ? (adminData?.volunteerApplications || []) : filteredVolunteers;
+    if (!records.length) {
+      showNotice('No volunteer records found for the selected date range / filter.', true);
+      return;
+    }
+    const headers = ['ID', 'Full Name', 'Department', 'Student ID', 'Year', 'Blood Group', 'Email', 'Phone', 'Role', 'Skills', 'Availability', 'Domain', 'Status', 'Joined Date'];
+    const rows = records.map((v) => [
+      v.id,
+      `"${(v.fullName || '').replace(/"/g, '""')}"`,
+      `"${(v.department || '').replace(/"/g, '""')}"`,
+      v.collegeId || '',
+      v.yearOfStudy || '',
+      v.bloodGroup || '',
+      v.email,
+      v.phone,
+      v.roleType,
+      `"${(v.skills || '').replace(/"/g, '""')}"`,
+      `"${(v.availability || '').replace(/"/g, '""')}"`,
+      `"${(v.preferredDomain || '').replace(/"/g, '""')}"`,
+      v.status,
+      v.joinedAt ? new Date(v.joinedAt).toLocaleDateString('en-IN') : '-'
+    ]);
+
+    const csvString = [headers.join(','), ...rows.map((e) => e.join(','))].join('\n');
+    const fileTag = exportAll ? new Date().toISOString().slice(0, 10) : getDateRangeFileTag(volunteerStartDate, volunteerEndDate);
+    downloadCsvBlob(csvString, `RCE_Volunteers_Roster_${fileTag}.csv`);
+    showNotice(`Exported ${records.length} volunteer record(s) to CSV.`);
+  };
+
+  const exportVolunteersPDF = () => {
+    const records = filteredVolunteers;
+    if (!records.length) {
+      showNotice('No volunteer records found for the selected date range / filter.', true);
+      return;
+    }
+    const approvedCount = records.filter((v) => v.status.toLowerCase().includes('approved')).length;
+    const pendingCount = records.filter((v) => v.status.toLowerCase().includes('pending')).length;
+    const dateLabel = getDateRangeDisplayLabel(volunteerStartDate, volunteerEndDate);
+    const fileTag = getDateRangeFileTag(volunteerStartDate, volunteerEndDate);
+
+    downloadTableAsPdf({
+      filename: `RCE_Volunteers_Roster_${fileTag}.pdf`,
+      orgTitle: adminData?.siteContent?.brand?.name || 'RCE SOCIAL SERVICE CLUB',
+      reportTitle: 'Volunteer & Member Registry Report',
+      subtitle: `Filters: Dept (${volunteerDeptFilter}) | Status (${volunteerStatusFilter})${volunteerSearch ? ` | Search "${volunteerSearch}"` : ''}`,
+      dateFilterLabel: dateLabel,
+      summaryItems: [
+        { label: 'Total Records', value: `${records.length} Volunteers` },
+        { label: 'Approved Members', value: `${approvedCount}` },
+        { label: 'Pending Review', value: `${pendingCount}` },
+        { label: 'Date Range', value: dateLabel },
+      ],
+      columns: [
+        { header: 'Ref ID', width: 88, align: 'left' },
+        { header: 'Volunteer Name', width: 118, align: 'left' },
+        { header: 'Dept / Role', width: 124, align: 'left' },
+        { header: 'Blood', width: 54, align: 'center' },
+        { header: 'Contact', width: 104, align: 'left' },
+        { header: 'Domain', width: 118, align: 'left' },
+        { header: 'Status', width: 82, align: 'center' },
+        { header: 'Joined Date', width: 88, align: 'center' },
+      ],
+      rows: records.map((v) => [
+        v.id,
+        `${v.fullName}\n${v.email}`,
+        `${v.department || v.city || 'General'} (${v.roleType})`,
+        v.bloodGroup || 'O+',
+        v.phone,
+        v.preferredDomain || 'Field Drives',
+        v.status,
+        v.joinedAt
+          ? new Date(v.joinedAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
+          : '-',
+      ]),
+      footerTotalRow: ['TOTAL', `${records.length} Volunteers`, `Approved: ${approvedCount}`, '', `Pending: ${pendingCount}`, '', '', ''],
+    });
+    showNotice(`Downloaded PDF with ${records.length} volunteer record(s).`);
+  };
+
+  const exportDonationsCSV = () => {
+    const records = filteredDonations;
+    if (!records.length) {
+      showNotice('No donation records found for the selected date range / filter.', true);
+      return;
+    }
+    const headers = ['Receipt No', 'Donor Name', 'Email', 'Phone', 'Amount (INR)', 'PAN', 'City', 'Cause', 'Payment Mode', 'Txn ID', 'Status', 'Date'];
+    const rows = records.map((d) => [
+      d.receiptNo,
+      `"${(d.donorName || '').replace(/"/g, '""')}"`,
+      d.email || '',
+      d.phone || '',
+      d.amount,
+      d.pan || '',
+      `"${(d.city || '').replace(/"/g, '""')}"`,
+      `"${(d.cause || '').replace(/"/g, '""')}"`,
+      d.paymentMethod,
+      d.transactionId || '',
+      d.status,
+      d.timestamp ? new Date(d.timestamp).toLocaleDateString('en-IN') : '-'
+    ]);
+
+    const csvString = [headers.join(','), ...rows.map((e) => e.join(','))].join('\n');
+    const fileTag = getDateRangeFileTag(donationStartDate, donationEndDate);
+    downloadCsvBlob(csvString, `RCE_Donations_Ledger_${fileTag}.csv`);
+    showNotice(`Exported ${records.length} donation record(s) to CSV.`);
+  };
+
+  const exportDonationsPDF = () => {
+    const records = filteredDonations;
+    if (!records.length) {
+      showNotice('No donation records found for the selected date range / filter.', true);
+      return;
+    }
+    const totalAmount = records.reduce((sum, d) => sum + (Number(d.amount) || 0), 0);
+    const dateLabel = getDateRangeDisplayLabel(donationStartDate, donationEndDate);
+    const fileTag = getDateRangeFileTag(donationStartDate, donationEndDate);
+
+    downloadTableAsPdf({
+      filename: `RCE_Donations_Ledger_${fileTag}.pdf`,
+      orgTitle: adminData?.siteContent?.brand?.name || 'RCE SOCIAL SERVICE CLUB',
+      reportTitle: 'Donations & Official Receipts Ledger',
+      subtitle: donationSearch ? `Search Filter: "${donationSearch}"` : 'Official Donor Receipts & Allocated Causes Statement',
+      dateFilterLabel: dateLabel,
+      summaryItems: [
+        { label: 'Total Receipts', value: `${records.length} Donations` },
+        { label: 'Total Amount Raised', value: `INR ${totalAmount.toLocaleString('en-IN')}` },
+        { label: 'Date Range', value: dateLabel },
+      ],
+      columns: [
+        { header: 'Receipt No', width: 92, align: 'left' },
+        { header: 'Donor Name', width: 114, align: 'left' },
+        { header: 'Phone / PAN', width: 96, align: 'left' },
+        { header: 'Amount (INR)', width: 80, align: 'right' },
+        { header: 'Allocated Cause', width: 152, align: 'left' },
+        { header: 'Mode / Txn ID', width: 98, align: 'left' },
+        { header: 'Status', width: 72, align: 'center' },
+        { header: 'Date', width: 72, align: 'center' },
+      ],
+      rows: records.map((d) => [
+        d.receiptNo,
+        `${d.donorName}${d.email ? ` (${d.email})` : ''}`,
+        `${d.phone || 'N/A'} | PAN: ${d.pan || 'N/A'}`,
+        `INR ${(Number(d.amount) || 0).toLocaleString('en-IN')}`,
+        d.cause || 'General Fund',
+        `${d.paymentMethod}${d.transactionId ? ` / ${d.transactionId}` : ''}`,
+        d.status || 'Verified',
+        d.timestamp
+          ? new Date(d.timestamp).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
+          : '-',
+      ]),
+      footerTotalRow: [
+        'TOTAL',
+        `${records.length} Donors`,
+        '',
+        `INR ${totalAmount.toLocaleString('en-IN')}`,
+        '',
+        '',
+        '',
+        '',
+      ],
+    });
+    showNotice(`Downloaded PDF with ${records.length} donation record(s).`);
+  };
 
   // Filtered Events List
   const filteredEvents = (adminData?.events || []).filter((ev) => {
@@ -1822,7 +2000,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
 
                   <button
                     type="button"
-                    onClick={exportVolunteersCSV}
+                    onClick={() => exportVolunteersCSV(true)}
                     className="admin-action-tile"
                   >
                     <FileSpreadsheet size={20} className="text-emerald-600" />
@@ -1924,15 +2102,59 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                   <option value="Rejected">Rejected</option>
                 </select>
 
+                <div className="admin-date-range-pill" title="Filter & Export Volunteers by Joined Date">
+                  <Calendar size={14} className="text-amber-700 flex-shrink-0" />
+                  <input
+                    type="date"
+                    value={volunteerStartDate}
+                    max={volunteerEndDate || undefined}
+                    onChange={(e) => setVolunteerStartDate(e.target.value)}
+                    className="admin-date-input"
+                    aria-label="Volunteers From Date"
+                    title="From Date"
+                  />
+                  <span className="admin-date-sep">to</span>
+                  <input
+                    type="date"
+                    value={volunteerEndDate}
+                    min={volunteerStartDate || undefined}
+                    onChange={(e) => setVolunteerEndDate(e.target.value)}
+                    className="admin-date-input"
+                    aria-label="Volunteers To Date"
+                    title="To Date"
+                  />
+                  {(volunteerStartDate || volunteerEndDate) && (
+                    <button
+                      type="button"
+                      onClick={() => { setVolunteerStartDate(''); setVolunteerEndDate(''); }}
+                      className="admin-date-clear-btn"
+                      title="Clear date filter"
+                      aria-label="Clear volunteer date filter"
+                    >
+                      <X size={13} />
+                    </button>
+                  )}
+                </div>
+
                 <div className="admin-toolbar-btn-group">
                   <button
                     type="button"
-                    onClick={exportVolunteersCSV}
+                    onClick={() => exportVolunteersCSV(false)}
                     className="btn-outline btn-admin-top"
-                    title="Export to CSV"
+                    title="Export Filtered Volunteers to CSV"
                   >
                     <Download size={14} />
                     <span>Export CSV</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={exportVolunteersPDF}
+                    className="btn-outline btn-admin-top btn-admin-pdf"
+                    title="Download Filtered Volunteers as PDF"
+                  >
+                    <FileText size={14} />
+                    <span>Download PDF</span>
                   </button>
 
                   <button
@@ -1974,6 +2196,15 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                       <tr key={vol.id}>
                         <td className="whitespace-nowrap">
                           <span className="admin-code-badge">{vol.id}</span>
+                          {vol.joinedAt && (
+                            <span className="text-[10px] text-stone-500 block mt-0.5 whitespace-nowrap">
+                              {new Date(vol.joinedAt).toLocaleDateString('en-IN', {
+                                day: '2-digit',
+                                month: 'short',
+                                year: 'numeric'
+                              })}
+                            </span>
+                          )}
                         </td>
                         <td className="whitespace-nowrap">
                           <div className="font-bold text-stone-900 text-xs whitespace-nowrap">{vol.fullName}</div>
@@ -2078,14 +2309,59 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
               </div>
 
               <div className="admin-filter-group">
+                <div className="admin-date-range-pill" title="Filter & Export Donations by Date">
+                  <Calendar size={14} className="text-amber-700 flex-shrink-0" />
+                  <input
+                    type="date"
+                    value={donationStartDate}
+                    max={donationEndDate || undefined}
+                    onChange={(e) => setDonationStartDate(e.target.value)}
+                    className="admin-date-input"
+                    aria-label="Donations From Date"
+                    title="From Date"
+                  />
+                  <span className="admin-date-sep">to</span>
+                  <input
+                    type="date"
+                    value={donationEndDate}
+                    min={donationStartDate || undefined}
+                    onChange={(e) => setDonationEndDate(e.target.value)}
+                    className="admin-date-input"
+                    aria-label="Donations To Date"
+                    title="To Date"
+                  />
+                  {(donationStartDate || donationEndDate) && (
+                    <button
+                      type="button"
+                      onClick={() => { setDonationStartDate(''); setDonationEndDate(''); }}
+                      className="admin-date-clear-btn"
+                      title="Clear date filter"
+                      aria-label="Clear donation date filter"
+                    >
+                      <X size={13} />
+                    </button>
+                  )}
+                </div>
+
                 <div className="admin-toolbar-btn-group">
                   <button
                     type="button"
                     onClick={exportDonationsCSV}
                     className="btn-outline btn-admin-top"
+                    title="Export Filtered Donations to CSV"
                   >
                     <Download size={14} />
                     <span>Export CSV</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={exportDonationsPDF}
+                    className="btn-outline btn-admin-top btn-admin-pdf"
+                    title="Download Filtered Donations as PDF"
+                  >
+                    <FileText size={14} />
+                    <span>Download PDF</span>
                   </button>
 
                   <button
