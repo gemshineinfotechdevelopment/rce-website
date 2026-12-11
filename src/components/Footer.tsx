@@ -36,6 +36,7 @@ export const Footer: React.FC<FooterProps> = ({ brand }) => {
               <li><a href="#projects">Projects</a></li>
               <li><a href="#events">Events</a></li>
               <li><a href="#pillars">Pillars</a></li>
+              <li><a href="#activity">Daily Activity</a></li>
               <li><a href="#contact">Contact</a></li>
             </ul>
           </div>

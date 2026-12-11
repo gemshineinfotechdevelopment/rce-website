@@ -44,7 +44,9 @@ import {
   EyeOff,
   Crown,
   MapPin,
-  FileText
+  FileText,
+  Clock,
+  Activity as ActivityIcon
 } from 'lucide-react';
 import {
   fetchAdminData,
@@ -74,6 +76,9 @@ import {
   createClubPillarApi,
   updateClubPillarApi,
   deleteClubPillarApi,
+  createClubActivityApi,
+  updateClubActivityApi,
+  deleteClubActivityApi,
   fetchClubVideos,
   createClubVideoApi,
   updateClubVideoApi,
@@ -82,6 +87,7 @@ import {
   getYouTubeThumbnail,
   getStoryCategory,
   getSafeImageUrl,
+  sortProjectsMarathonFirst,
   DEFAULT_SITE_CONTENT
 } from '../services/api';
 import type {
@@ -93,6 +99,7 @@ import type {
   StoryItem,
   StoryCategory,
   LeadershipPillar,
+  ActivityItem,
   GalleryItem,
   VideoItem,
   PillarItem,
@@ -119,7 +126,8 @@ type AdminTab =
   | 'videos'
   | 'gallery'
   | 'stories'
-  | 'pillars';
+  | 'pillars'
+  | 'activity';
 
 export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDataUpdated }) => {
   // Authentication State
@@ -185,6 +193,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
   const [showAddGallery, setShowAddGallery] = useState(false);
   const [showAddStory, setShowAddStory] = useState(false);
   const [showAddPillar, setShowAddPillar] = useState(false);
+  const [showAddActivity, setShowAddActivity] = useState(false);
   const [showAddVideo, setShowAddVideo] = useState(false);
   const [showAddVolunteer, setShowAddVolunteer] = useState(false);
   const [showAddDonation, setShowAddDonation] = useState(false);
@@ -253,6 +262,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
   const [editingGallery, setEditingGallery] = useState<GalleryItem | null>(null);
   const [editingStory, setEditingStory] = useState<StoryItem | null>(null);
   const [editingPillar, setEditingPillar] = useState<LeadershipPillar | null>(null);
+  const [editingActivity, setEditingActivity] = useState<ActivityItem | null>(null);
   const [editingVideo, setEditingVideo] = useState<VideoItem | null>(null);
 
   // New Video Form State
@@ -289,6 +299,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
   const [projImage, setProjImage] = useState('https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=800&q=80');
   const [projDesc, setProjDesc] = useState('');
   const [projHighlights, setProjHighlights] = useState('Free STEM kits, Weekend coaching, Mentorship');
+  const [projFormUrl, setProjFormUrl] = useState('');
 
   // New Gallery Photo State
   const [newGalTitle, setNewGalTitle] = useState('');
@@ -316,6 +327,18 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
   const [newPillarLocation, setNewPillarLocation] = useState('Chennai');
   const [newPillarSince, setNewPillarSince] = useState(String(new Date().getFullYear()));
   const [newPillarFeatured, setNewPillarFeatured] = useState(true);
+
+  // Daily Activity / Routine Create Form State
+  const [newActTitle, setNewActTitle] = useState('');
+  const [newActTimeSlot, setNewActTimeSlot] = useState('06:00 AM - 07:30 AM');
+  const [newActPeriod, setNewActPeriod] = useState<'Morning' | 'Afternoon' | 'Evening' | 'Weekend'>('Morning');
+  const [newActSchedule, setNewActSchedule] = useState('Daily (Mon – Sat)');
+  const [newActCategory, setNewActCategory] = useState('Education');
+  const [newActLocation, setNewActLocation] = useState('RCE Community Center, Sivakasi');
+  const [newActCoordinator, setNewActCoordinator] = useState('RCE Volunteer Team');
+  const [newActDescription, setNewActDescription] = useState('');
+  const [newActImage, setNewActImage] = useState('https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=800&q=80');
+  const [newActStatus, setNewActStatus] = useState('Active Daily');
 
   // Counter Ribbon Edit State
   const [counterLives, setCounterLives] = useState('28450');
@@ -835,6 +858,74 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
     });
   };
 
+  // Daily Activity / Routine Handlers
+  const handleAddActivity = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newActTitle.trim() || !newActTimeSlot.trim()) {
+      showNotice('Please enter an activity title and time slot', true);
+      return;
+    }
+    try {
+      await createClubActivityApi({
+        title: newActTitle.trim(),
+        timeSlot: newActTimeSlot.trim(),
+        period: newActPeriod,
+        schedule: newActSchedule.trim() || 'Daily',
+        category: newActCategory,
+        location: newActLocation.trim() || 'RCE Community Hub',
+        coordinator: newActCoordinator.trim() || 'RCE Volunteer Team',
+        description: newActDescription.trim() || 'Daily RCE community service activity.',
+        image: newActImage.trim(),
+        status: newActStatus,
+      });
+      showNotice('Daily routine activity published to website!');
+      setNewActTitle('');
+      setNewActDescription('');
+      setShowAddActivity(false);
+      await loadData();
+      if (onDataUpdated) onDataUpdated();
+    } catch (err: any) {
+      showNotice(err.message || 'Failed to add activity routine', true);
+    }
+  };
+
+  const handleUpdateActivity = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingActivity) return;
+    if (!editingActivity.title.trim() || !editingActivity.timeSlot.trim()) {
+      showNotice('Activity title and time slot are required', true);
+      return;
+    }
+    try {
+      await updateClubActivityApi(editingActivity.id, editingActivity);
+      showNotice('Daily activity routine updated!');
+      setEditingActivity(null);
+      await loadData();
+      if (onDataUpdated) onDataUpdated();
+    } catch (err: any) {
+      showNotice(err.message || 'Failed to update activity routine', true);
+    }
+  };
+
+  const handleDeleteActivity = (id: string) => {
+    setConfirmDialog({
+      title: 'Delete Activity Routine',
+      message: 'Remove this daily routine from the public Activity schedule?',
+      confirmLabel: 'Delete Activity',
+      isDanger: true,
+      onConfirm: async () => {
+        try {
+          await deleteClubActivityApi(id);
+          showNotice('Activity removed from daily routine');
+          await loadData();
+          if (onDataUpdated) onDataUpdated();
+        } catch (err: any) {
+          showNotice(err.message || 'Failed to remove activity', true);
+        }
+      },
+    });
+  };
+
   // YouTube Video Handlers
   const handleAddVideo = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -928,6 +1019,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
         goal: Number(projGoal) || 100000,
         raised: Number(projRaised) || 0,
         beneficiaries: projBeneficiaries,
+        formUrl: projFormUrl.trim(),
         image: projImage,
         description: projDesc || 'Social welfare project organized by RCE Club.',
         highlights: projHighlights.split(',').map((s) => s.trim()),
@@ -935,6 +1027,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
       showNotice('Project launched and added to the website!');
       setProjTitle('');
       setProjDesc('');
+      setProjFormUrl('');
       setShowAddProject(false);
       await loadData();
       if (onDataUpdated) onDataUpdated();
@@ -1362,7 +1455,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
       showNotice('No volunteer records found for the selected date range / filter.', true);
       return;
     }
-    const headers = ['ID', 'Full Name', 'Department', 'Student ID', 'Year', 'Blood Group', 'Email', 'Phone', 'Role', 'Skills', 'Availability', 'Domain', 'Status', 'Joined Date'];
+    const headers = ['ID', 'Full Name', 'Department', 'Student ID', 'Year', 'Blood Group', 'Email', 'Phone', 'Role', 'Skills', 'Availability', 'Domain', 'Heard From', 'Status', 'Joined Date'];
     const rows = records.map((v) => [
       v.id,
       `"${(v.fullName || '').replace(/"/g, '""')}"`,
@@ -1376,6 +1469,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
       `"${(v.skills || '').replace(/"/g, '""')}"`,
       `"${(v.availability || '').replace(/"/g, '""')}"`,
       `"${(v.preferredDomain || '').replace(/"/g, '""')}"`,
+      `"${(v.heardFrom || 'Not specified').replace(/"/g, '""')}"`,
       v.status,
       v.joinedAt ? new Date(v.joinedAt).toLocaleDateString('en-IN') : '-'
     ]);
@@ -1879,6 +1973,19 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
             </div>
             <span className="admin-badge-count">{adminData?.leadershipPillars?.length || 0}</span>
           </button>
+
+          <button
+            type="button"
+            className={`admin-nav-item ${activeTab === 'activity' ? 'active' : ''}`}
+            onClick={() => { setActiveTab('activity'); setMobileSidebarOpen(false); }}
+            title={sidebarCollapsed ? `Activity (${adminData?.activities?.length || 0})` : undefined}
+          >
+            <div className="flex items-center gap-3">
+              <ActivityIcon size={18} />
+              <span>Activity</span>
+            </div>
+            <span className="admin-badge-count">{adminData?.activities?.length || 0}</span>
+          </button>
         </nav>
 
         {/* Sidebar Footer */}
@@ -1955,6 +2062,12 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                   <>
                     <span className="admin-title-desktop">RCE Leadership Pillars</span>
                     <span className="admin-title-mobile">RCE Pillars</span>
+                  </>
+                )}
+                {activeTab === 'activity' && (
+                  <>
+                    <span className="admin-title-desktop">Daily Activity &amp; Routine Schedule</span>
+                    <span className="admin-title-mobile">Activity</span>
                   </>
                 )}
                 {activeTab === 'events' && (
@@ -3030,6 +3143,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                         onChange={(e) => setProjCategory(e.target.value)}
                         className="form-input"
                       >
+                        <option value="Marathon">Marathon</option>
                         <option value="Education">Education</option>
                         <option value="Environment">Environment</option>
                         <option value="Healthcare">Healthcare</option>
@@ -3101,6 +3215,17 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                     />
                   </div>
 
+                  <div className="form-group mb-3">
+                    <label className="input-sublabel">Registration Form URL (Optional)</label>
+                    <input
+                      type="url"
+                      placeholder="https://forms.gle/..."
+                      value={projFormUrl}
+                      onChange={(e) => setProjFormUrl(e.target.value)}
+                      className="form-input"
+                    />
+                  </div>
+
                   <div className="form-group mb-4">
                     <label className="input-sublabel">Full Description</label>
                     <textarea
@@ -3131,7 +3256,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
 
             {/* Projects Grid */}
             <div className="admin-cards-grid">
-              {(adminData?.projects || []).map((proj) => {
+              {sortProjectsMarathonFirst(adminData?.projects || []).map((proj) => {
                 const percent = Math.min(100, Math.round(((proj.raised || 0) / (proj.goal || 1)) * 100));
                 return (
                   <div key={proj.id} className="admin-project-card">
@@ -4888,6 +5013,244 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
           </div>
           );
         })()}
+
+        {/* ==============================================================
+            TAB: DAILY ACTIVITY / ROUTINE MANAGER
+           ============================================================== */}
+        {activeTab === 'activity' && (() => {
+          const allActivities = adminData?.activities || [];
+          return (
+            <div className="admin-content-view">
+              <div className="admin-section-header-bar">
+                <div>
+                  <h3 className="admin-section-title">📅 Daily Routine &amp; Field Activity</h3>
+                  <p className="admin-section-subtitle">
+                    Publish daily routine schedules shown under the Activity submenu on the public website
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowAddActivity(!showAddActivity)}
+                  className="btn-primary btn-admin-header-action"
+                >
+                  {showAddActivity ? <ChevronUp size={15} /> : <ActivityIcon size={15} />}
+                  <span>{showAddActivity ? 'Close Form' : 'Add Daily Routine'}</span>
+                </button>
+              </div>
+
+              {showAddActivity && (
+                <div className="admin-box mb-6 border-blue-200 bg-blue-50/40">
+                  <h4 className="font-bold text-slate-900 mb-4 flex items-center gap-2">
+                    <Clock size={18} className="text-blue-600" />
+                    <span>Add New Daily Routine / Activity</span>
+                  </h4>
+                  <form onSubmit={handleAddActivity}>
+                    <div className="form-row-2 mb-3">
+                      <div>
+                        <label className="input-sublabel">Activity Title *</label>
+                        <input
+                          type="text"
+                          required
+                          placeholder="e.g. ₹5 Paadasaalai Evening Classes"
+                          value={newActTitle}
+                          onChange={(e) => setNewActTitle(e.target.value)}
+                          className="form-input"
+                        />
+                      </div>
+                      <div>
+                        <label className="input-sublabel">Time Slot *</label>
+                        <input
+                          type="text"
+                          required
+                          placeholder="e.g. 05:30 PM - 07:30 PM"
+                          value={newActTimeSlot}
+                          onChange={(e) => setNewActTimeSlot(e.target.value)}
+                          className="form-input"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="form-row-3 mb-3">
+                      <div>
+                        <label className="input-sublabel">Routine Period</label>
+                        <select
+                          value={newActPeriod}
+                          onChange={(e) => setNewActPeriod(e.target.value as 'Morning' | 'Afternoon' | 'Evening' | 'Weekend')}
+                          className="form-input"
+                        >
+                          <option value="Morning">Morning</option>
+                          <option value="Afternoon">Afternoon</option>
+                          <option value="Evening">Evening</option>
+                          <option value="Weekend">Weekend</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="input-sublabel">Schedule / Days</label>
+                        <input
+                          type="text"
+                          placeholder="e.g. Daily (Mon – Sat)"
+                          value={newActSchedule}
+                          onChange={(e) => setNewActSchedule(e.target.value)}
+                          className="form-input"
+                        />
+                      </div>
+                      <div>
+                        <label className="input-sublabel">Category</label>
+                        <select
+                          value={newActCategory}
+                          onChange={(e) => setNewActCategory(e.target.value)}
+                          className="form-input"
+                        >
+                          <option value="Education">Education</option>
+                          <option value="Environment">Environment</option>
+                          <option value="Food Drive">Food Drive</option>
+                          <option value="Healthcare">Healthcare</option>
+                          <option value="Youth & Sports">Youth &amp; Sports</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div className="form-row-3 mb-3">
+                      <div>
+                        <label className="input-sublabel">Location / Hub</label>
+                        <input
+                          type="text"
+                          placeholder="e.g. Sivakasi Study Centers"
+                          value={newActLocation}
+                          onChange={(e) => setNewActLocation(e.target.value)}
+                          className="form-input"
+                        />
+                      </div>
+                      <div>
+                        <label className="input-sublabel">Coordinator / Team</label>
+                        <input
+                          type="text"
+                          placeholder="e.g. RCE Academic Mentors"
+                          value={newActCoordinator}
+                          onChange={(e) => setNewActCoordinator(e.target.value)}
+                          className="form-input"
+                        />
+                      </div>
+                      <div>
+                        <label className="input-sublabel">Status</label>
+                        <select
+                          value={newActStatus}
+                          onChange={(e) => setNewActStatus(e.target.value)}
+                          className="form-input"
+                        >
+                          <option value="Active Daily">Active Daily</option>
+                          <option value="Weekend Routine">Weekend Routine</option>
+                          <option value="Scheduled">Scheduled</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <ImageUploadInput
+                      label="Activity Photo (Optional)"
+                      value={newActImage}
+                      onChange={setNewActImage}
+                      helpText="Upload a representative photo for this daily routine"
+                      previewHeight="130px"
+                    />
+
+                    <div className="form-group mb-4">
+                      <label className="input-sublabel">Routine Description *</label>
+                      <textarea
+                        rows={2}
+                        required
+                        placeholder="Describe what happens during this daily activity..."
+                        value={newActDescription}
+                        onChange={(e) => setNewActDescription(e.target.value)}
+                        className="form-input textarea"
+                      ></textarea>
+                    </div>
+
+                    <div className="flex justify-end gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setShowAddActivity(false)}
+                        className="btn-outline"
+                      >
+                        Cancel
+                      </button>
+                      <button type="submit" className="btn-primary">
+                        <Save size={16} />
+                        <span>Publish Daily Routine</span>
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              )}
+
+              <div className="admin-stories-grid">
+                {allActivities.map((act) => (
+                  <div
+                    key={act.id}
+                    className="bg-white border border-blue-100 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col"
+                  >
+                    {act.image && (
+                      <div className="relative h-40 w-full bg-blue-50 overflow-hidden">
+                        <img
+                          src={getSafeImageUrl(act.image)}
+                          alt={act.title}
+                          className="w-full h-full object-cover"
+                        />
+                        <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
+                          <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/95 text-blue-900 shadow-sm">
+                            {act.period} • {act.category}
+                          </span>
+                          <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-600 text-white shadow-sm">
+                            {act.status || 'Active Daily'}
+                          </span>
+                        </div>
+                      </div>
+                    )}
+                    <div className="p-4 flex-1 flex flex-col gap-2">
+                      <div className="flex items-center justify-between gap-2 text-xs font-bold text-blue-700">
+                        <span className="inline-flex items-center gap-1">
+                          <Clock size={13} />
+                          {act.timeSlot}
+                        </span>
+                        <span className="text-slate-500 font-semibold">{act.schedule}</span>
+                      </div>
+                      <h4 className="text-base font-extrabold text-slate-900">{act.title}</h4>
+                      <p className="text-sm text-slate-600 leading-relaxed flex-1">{act.description}</p>
+                      <div className="text-xs text-slate-500 pt-1">
+                        📍 {act.location} • 👥 {act.coordinator}
+                      </div>
+                    </div>
+                    <div className="admin-card-footer-corners mt-auto">
+                      <button
+                        type="button"
+                        onClick={() => setEditingActivity({ ...act })}
+                        className="admin-corner-btn edit"
+                        title="Edit Daily Routine"
+                      >
+                        <Edit3 size={14} />
+                        <span>Edit</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteActivity(act.id)}
+                        className="admin-corner-btn delete"
+                        title="Delete Daily Routine"
+                      >
+                        <Trash2 size={14} />
+                        <span>Delete</span>
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {allActivities.length === 0 && (
+                <div className="admin-empty-state mt-4">
+                  <p>No daily routines published yet. Click "Add Daily Routine" above to get started.</p>
+                </div>
+              )}
+            </div>
+          );
+        })()}
       </main>
 
       {/* ==============================================================
@@ -4930,6 +5293,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                     onChange={(e) => setEditingProject({ ...editingProject, category: e.target.value })}
                     className="form-input"
                   >
+                    <option value="Marathon">Marathon</option>
                     <option value="Education">Education</option>
                     <option value="Environment">Environment</option>
                     <option value="Healthcare">Healthcare</option>
@@ -4986,6 +5350,17 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                 helpText="Upload new banner photo to replace current project image"
                 previewHeight="150px"
               />
+
+              <div className="form-group mb-3">
+                <label className="input-sublabel">Registration Form URL (Optional)</label>
+                <input
+                  type="url"
+                  placeholder="https://forms.gle/..."
+                  value={editingProject.formUrl || ''}
+                  onChange={(e) => setEditingProject({ ...editingProject, formUrl: e.target.value })}
+                  className="form-input"
+                />
+              </div>
 
               <div className="form-group mb-3">
                 <label className="input-sublabel">Description</label>
@@ -5607,6 +5982,158 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
       )}
 
       {/* ==============================================================
+          MODAL: EDIT DAILY ACTIVITY ROUTINE
+         ============================================================== */}
+      {editingActivity && (
+        <div className="modal-overlay" onClick={() => setEditingActivity(null)}>
+          <div className="modal-content admin-modal-edit" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <div className="modal-title-group">
+                <span className="admin-edit-badge"><Edit3 size={12} /> EDIT DAILY ROUTINE</span>
+                <h2 className="modal-title">{editingActivity.title}</h2>
+              </div>
+              <button
+                type="button"
+                className="modal-close-btn"
+                onClick={() => setEditingActivity(null)}
+              >
+                ✕
+              </button>
+            </div>
+
+            <form onSubmit={handleUpdateActivity} className="modal-body p-6">
+              <div className="form-row-2 mb-3">
+                <div>
+                  <label className="input-sublabel">Activity Title *</label>
+                  <input
+                    type="text"
+                    required
+                    value={editingActivity.title}
+                    onChange={(e) => setEditingActivity({ ...editingActivity, title: e.target.value })}
+                    className="form-input"
+                  />
+                </div>
+                <div>
+                  <label className="input-sublabel">Time Slot *</label>
+                  <input
+                    type="text"
+                    required
+                    value={editingActivity.timeSlot}
+                    onChange={(e) => setEditingActivity({ ...editingActivity, timeSlot: e.target.value })}
+                    className="form-input"
+                  />
+                </div>
+              </div>
+
+              <div className="form-row-3 mb-3">
+                <div>
+                  <label className="input-sublabel">Period</label>
+                  <select
+                    value={editingActivity.period}
+                    onChange={(e) => setEditingActivity({ ...editingActivity, period: e.target.value })}
+                    className="form-input"
+                  >
+                    <option value="Morning">Morning</option>
+                    <option value="Afternoon">Afternoon</option>
+                    <option value="Evening">Evening</option>
+                    <option value="Weekend">Weekend</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="input-sublabel">Schedule</label>
+                  <input
+                    type="text"
+                    value={editingActivity.schedule}
+                    onChange={(e) => setEditingActivity({ ...editingActivity, schedule: e.target.value })}
+                    className="form-input"
+                  />
+                </div>
+                <div>
+                  <label className="input-sublabel">Category</label>
+                  <select
+                    value={editingActivity.category}
+                    onChange={(e) => setEditingActivity({ ...editingActivity, category: e.target.value })}
+                    className="form-input"
+                  >
+                    <option value="Education">Education</option>
+                    <option value="Environment">Environment</option>
+                    <option value="Food Drive">Food Drive</option>
+                    <option value="Healthcare">Healthcare</option>
+                    <option value="Youth & Sports">Youth &amp; Sports</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="form-row-3 mb-3">
+                <div>
+                  <label className="input-sublabel">Location</label>
+                  <input
+                    type="text"
+                    value={editingActivity.location}
+                    onChange={(e) => setEditingActivity({ ...editingActivity, location: e.target.value })}
+                    className="form-input"
+                  />
+                </div>
+                <div>
+                  <label className="input-sublabel">Coordinator</label>
+                  <input
+                    type="text"
+                    value={editingActivity.coordinator}
+                    onChange={(e) => setEditingActivity({ ...editingActivity, coordinator: e.target.value })}
+                    className="form-input"
+                  />
+                </div>
+                <div>
+                  <label className="input-sublabel">Status</label>
+                  <select
+                    value={editingActivity.status}
+                    onChange={(e) => setEditingActivity({ ...editingActivity, status: e.target.value })}
+                    className="form-input"
+                  >
+                    <option value="Active Daily">Active Daily</option>
+                    <option value="Weekend Routine">Weekend Routine</option>
+                    <option value="Scheduled">Scheduled</option>
+                  </select>
+                </div>
+              </div>
+
+              <ImageUploadInput
+                label="Activity Photo"
+                value={editingActivity.image || ''}
+                onChange={(url) => setEditingActivity({ ...editingActivity, image: url })}
+                helpText="Upload a representative photo for this daily routine"
+                previewHeight="130px"
+              />
+
+              <div className="form-group mb-4">
+                <label className="input-sublabel">Description *</label>
+                <textarea
+                  rows={3}
+                  required
+                  value={editingActivity.description}
+                  onChange={(e) => setEditingActivity({ ...editingActivity, description: e.target.value })}
+                  className="form-input textarea"
+                ></textarea>
+              </div>
+
+              <div className="modal-actions-bar mt-2">
+                <button
+                  type="button"
+                  onClick={() => setEditingActivity(null)}
+                  className="btn-outline"
+                >
+                  Cancel
+                </button>
+                <button type="submit" className="btn-primary">
+                  <Save size={16} /> Save Changes
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ==============================================================
           MODAL: EDIT YOUTUBE VIDEO
          ============================================================== */}
       {editingVideo && (
@@ -5795,6 +6322,12 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                   <span className="detail-label">Preferred Cause:</span>
                   <span className="detail-val font-semibold text-blue-900">{selectedVolunteer.preferredDomain || 'Field Drives'}</span>
                 </div>
+                {selectedVolunteer.heardFrom && (
+                  <div className="detail-item">
+                    <span className="detail-label">How They Know Us:</span>
+                    <span className="detail-val font-semibold text-emerald-700">{selectedVolunteer.heardFrom}</span>
+                  </div>
+                )}
               </div>
 
               <div className="detail-box-full mt-3">

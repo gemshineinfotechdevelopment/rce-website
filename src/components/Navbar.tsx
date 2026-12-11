@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { Heart, Users, Menu, X, Home, Info, Layers, Calendar, Sparkles, Mail, Crown } from 'lucide-react';
+import { Heart, Users, Menu, X, Home, Info, Layers, Calendar, Sparkles, Mail, Crown, Activity as ActivityIcon } from 'lucide-react';
 import type { BrandContent } from '../services/api';
 
 interface NavbarProps {
   brand?: BrandContent;
-  currentView?: 'home' | 'projects' | 'events' | 'pillars' | 'admin';
-  onNavigate?: (view: 'home' | 'projects' | 'events' | 'pillars', sectionId?: string) => void;
+  currentView?: 'home' | 'projects' | 'events' | 'pillars' | 'activity' | 'admin';
+  onNavigate?: (view: 'home' | 'projects' | 'events' | 'pillars' | 'activity', sectionId?: string) => void;
   onOpenJoin: (role?: string) => void;
   onOpenDonate: (cause?: string) => void;
 }
@@ -33,6 +33,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     if (currentView === 'projects') return 'projects';
     if (currentView === 'events') return 'events';
     if (currentView === 'pillars') return 'pillars';
+    if (currentView === 'activity') return 'activity';
     const hash = window.location.hash.replace('#', '');
     return hash || 'hero';
   });
@@ -78,6 +79,10 @@ export const Navbar: React.FC<NavbarProps> = ({
     }
     if (currentView === 'pillars') {
       setActiveSegment('pillars');
+      return;
+    }
+    if (currentView === 'activity') {
+      setActiveSegment('activity');
       return;
     }
 
@@ -135,7 +140,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const handleLinkClick = (
     e: React.MouseEvent<HTMLAnchorElement>,
-    view: 'home' | 'projects' | 'events' | 'pillars',
+    view: 'home' | 'projects' | 'events' | 'pillars' | 'activity',
     sectionId?: string
   ) => {
     e.preventDefault();
@@ -159,6 +164,13 @@ export const Navbar: React.FC<NavbarProps> = ({
       setActiveSegment('pillars');
       if (onNavigate) onNavigate('pillars');
       else window.location.hash = '#pillars';
+      return;
+    }
+
+    if (view === 'activity') {
+      setActiveSegment('activity');
+      if (onNavigate) onNavigate('activity');
+      else window.location.hash = '#activity';
       return;
     }
 
@@ -231,6 +243,13 @@ export const Navbar: React.FC<NavbarProps> = ({
             className={`nav-link ${activeSegment === 'pillars' ? 'active-pill' : ''}`}
           >
             Pillars
+          </a>
+          <a
+            href="#activity"
+            onClick={(e) => handleLinkClick(e, 'activity')}
+            className={`nav-link ${activeSegment === 'activity' ? 'active-pill' : ''}`}
+          >
+            Activity
           </a>
           <a
             href="#stories"
@@ -359,6 +378,14 @@ export const Navbar: React.FC<NavbarProps> = ({
           >
             <Crown size={18} className="text-blue-600 flex-shrink-0" />
             <span>Pillars</span>
+          </a>
+          <a
+            href="#activity"
+            onClick={(e) => handleLinkClick(e, 'activity')}
+            className={`mobile-nav-link ${activeSegment === 'activity' ? 'active' : ''}`}
+          >
+            <ActivityIcon size={18} className="text-blue-600 flex-shrink-0" />
+            <span>Activity (Daily Routine)</span>
           </a>
           <a
             href="#stories"

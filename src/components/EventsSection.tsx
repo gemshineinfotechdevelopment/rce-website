@@ -14,8 +14,6 @@ import {
   ArrowRight,
   Clock,
   Users,
-  Share2,
-  Check,
   Images,
   Camera,
   ChevronLeft,
@@ -34,7 +32,6 @@ interface EventsSectionProps {
 
 export const EventsSection: React.FC<EventsSectionProps> = ({ events, onOpenJoin }) => {
   const [selectedEvent, setSelectedEvent] = useState<ClubEvent | null>(null);
-  const [copiedEventId, setCopiedEventId] = useState<string | null>(null);
   const [modalPhotoIndex, setModalPhotoIndex] = useState(0);
   const [lightboxPhoto, setLightboxPhoto] = useState<string | null>(null);
   const modalContainerRef = React.useRef<HTMLDivElement>(null);
@@ -59,16 +56,6 @@ export const EventsSection: React.FC<EventsSectionProps> = ({ events, onOpenJoin
   const handleSelectEvent = (ev: ClubEvent) => {
     setSelectedEvent(ev);
     setModalPhotoIndex(0);
-  };
-
-  const handleCopyShare = (event: ClubEvent) => {
-    const shareUrl = `${window.location.origin}/#events?event=${event.id}`;
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(shareUrl).then(() => {
-        setCopiedEventId(event.id);
-        setTimeout(() => setCopiedEventId(null), 2500);
-      }).catch(() => {});
-    }
   };
 
   const isScheduleOver = (ev: ClubEvent) => {
@@ -702,42 +689,24 @@ export const EventsSection: React.FC<EventsSectionProps> = ({ events, onOpenJoin
                 <button
                   type="button"
                   onClick={() => setSelectedEvent(null)}
-                  className="btn-modal-dismiss"
+                  className="btn-modal-dismiss btn-modal-dismiss-icon"
+                  title="Close Dossier"
+                  aria-label="Close Dossier"
                 >
-                  Close Dossier
+                  <X size={18} />
                 </button>
-                <div className="footer-right-actions">
-                  <button
-                    type="button"
-                    onClick={() => handleCopyShare(selectedEvent)}
-                    className="btn-modal-share"
-                    title="Copy share link"
-                  >
-                    {copiedEventId === selectedEvent.id ? (
-                      <>
-                        <Check size={16} className="text-emerald-700" />
-                        <span>Link Copied!</span>
-                      </>
-                    ) : (
-                      <>
-                        <Share2 size={16} />
-                        <span>Share Conclave</span>
-                      </>
-                    )}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const subject = `Inquiry regarding: ${selectedEvent.title}`;
-                      setSelectedEvent(null);
-                      onOpenJoin(subject);
-                    }}
-                    className="btn-modal-connect"
-                  >
-                    <span>Connect Regarding This Initiative</span>
-                    <ExternalLink size={16} />
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const subject = `Inquiry regarding: ${selectedEvent.title}`;
+                    setSelectedEvent(null);
+                    onOpenJoin(subject);
+                  }}
+                  className="btn-modal-connect"
+                >
+                  <span>Connect Regarding This Initiative</span>
+                  <ExternalLink size={16} />
+                </button>
               </div>
             </div>
           </div>
