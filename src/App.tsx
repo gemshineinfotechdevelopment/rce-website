@@ -372,7 +372,6 @@ function App() {
         <main>
           <ActivityPage
             activities={activities}
-            onOpenJoin={(role?: string) => handleOpenJoin(role)}
             onBackToHome={() => handleNavigate('home')}
           />
         </main>

@@ -11,10 +11,7 @@ import {
   ArrowRight,
   Compass,
   Share2,
-  Video,
   School,
-  Newspaper,
-  Globe,
   MessageSquarePlus,
   Loader2,
   Check,
@@ -31,6 +28,13 @@ interface JoinModalProps {
 
 type JoinStep = 'preparing' | 'source' | 'form';
 
+const WORK_WITH_US_ROLES = new Set([
+  'Volunteer',
+  'Member',
+  'Youth & Student',
+  'Mentor / Professional',
+]);
+
 export const JoinModal: React.FC<JoinModalProps> = ({
   isOpen,
   onClose,
@@ -38,9 +42,11 @@ export const JoinModal: React.FC<JoinModalProps> = ({
   projects: _projects = [],
   onSuccessRegistered,
 }) => {
+  const isWorkWithUs = WORK_WITH_US_ROLES.has(defaultRole || 'Volunteer');
+
   const [step, setStep] = useState<JoinStep>('preparing');
   const [heardFrom, setHeardFrom] = useState('');
-  const [otherSourceText, setOtherSourceText] = useState('');
+  const [sourceDetails, setSourceDetails] = useState('');
   const [sourceError, setSourceError] = useState('');
 
   const [roleType, setRoleType] = useState(defaultRole || 'Volunteer');
@@ -63,33 +69,60 @@ export const JoinModal: React.FC<JoinModalProps> = ({
     }
   }, [defaultRole, isOpen]);
 
-  // Show "How do you know us?" shortly after Join Us modal opens
+  // Show "How do you know us?" only when someone expresses interest to work/volunteer with RCE
   useEffect(() => {
     if (!isOpen) return;
     setSuccessData(null);
     setErrorMsg('');
     setSourceError('');
-    setStep('preparing');
 
+    if (!isWorkWithUs) {
+      setStep('form');
+      return;
+    }
+
+    setStep('preparing');
     const timer = window.setTimeout(() => {
       setStep('source');
     }, 700);
 
     return () => window.clearTimeout(timer);
-  }, [isOpen]);
+  }, [isOpen, isWorkWithUs]);
 
   if (!isOpen) return null;
 
   const knowUsOptions = [
-    { id: 'Instagram / Social Media', label: 'Instagram / Social Media', icon: <Share2 size={17} /> },
-    { id: 'YouTube Channel', label: 'YouTube Channel', icon: <Video size={17} /> },
-    { id: 'Friends / Family', label: 'Friends / Family / Alumni', icon: <Users size={17} /> },
-    { id: 'School / College', label: 'School / College Campus', icon: <School size={17} /> },
-    { id: 'RCE Event / White Marathon', label: 'RCE Event / White Marathon', icon: <Award size={17} /> },
-    { id: 'Newspaper / Local Media', label: 'Newspaper / Local Media', icon: <Newspaper size={17} /> },
-    { id: 'Google Search / Website', label: 'Google Search / Website', icon: <Globe size={17} /> },
-    { id: 'Other', label: 'Other', icon: <MessageSquarePlus size={17} /> },
+    {
+      id: 'Social Media',
+      label: 'Social Media',
+      icon: <Share2 size={17} />,
+      promptLabel: 'Which Social Media platform or page? *',
+      placeholder: 'e.g. Instagram reel, YouTube video, Facebook, WhatsApp...',
+    },
+    {
+      id: 'Friends / Family',
+      label: 'Friends / Family',
+      icon: <Users size={17} />,
+      promptLabel: 'Who told you about RCE? (Friends / Family) *',
+      placeholder: "e.g. Friend's name, family member, or RCE volunteer...",
+    },
+    {
+      id: 'School / College / Event',
+      label: 'School / College / Event',
+      icon: <School size={17} />,
+      promptLabel: 'Which School, College, or RCE Event? *',
+      placeholder: 'e.g. White Marathon 2026, campus drive, school program...',
+    },
+    {
+      id: 'Other',
+      label: 'Other',
+      icon: <MessageSquarePlus size={17} />,
+      promptLabel: 'Please tell us how you found RCE *',
+      placeholder: 'e.g. Google search, newspaper, poster, community notice...',
+    },
   ];
+
+  const selectedSourceOption = knowUsOptions.find((opt) => opt.id === heardFrom);
 
   const roleOptions = [
     {
@@ -119,8 +152,8 @@ export const JoinModal: React.FC<JoinModalProps> = ({
   ];
 
   const resolvedHeardFrom =
-    heardFrom === 'Other'
-      ? otherSourceText.trim() || 'Other'
+    heardFrom && sourceDetails.trim()
+      ? `${heardFrom} — ${sourceDetails.trim()}`
       : heardFrom;
 
   const handleProceedFromSource = (e: React.FormEvent) => {
@@ -129,8 +162,8 @@ export const JoinModal: React.FC<JoinModalProps> = ({
       setSourceError('Please select one option to continue to the registration form.');
       return;
     }
-    if (heardFrom === 'Other' && !otherSourceText.trim()) {
-      setSourceError('Please tell us briefly how you heard about RCE.');
+    if (!sourceDetails.trim()) {
+      setSourceError('Please fill in the text box below before continuing.');
       return;
     }
     setSourceError('');
@@ -185,7 +218,7 @@ export const JoinModal: React.FC<JoinModalProps> = ({
     setErrorMsg('');
     setSourceError('');
     setHeardFrom('');
-    setOtherSourceText('');
+    setSourceDetails('');
     setStep('preparing');
     onClose();
   };
@@ -281,6 +314,9 @@ export const JoinModal: React.FC<JoinModalProps> = ({
                       type="button"
                       className={`source-option-card ${isSelected ? 'active' : ''}`}
                       onClick={() => {
+                        if (heardFrom !== opt.id) {
+                          setSourceDetails('');
+                        }
                         setHeardFrom(opt.id);
                         setSourceError('');
                       }}
@@ -297,15 +333,16 @@ export const JoinModal: React.FC<JoinModalProps> = ({
                 })}
               </div>
 
-              {heardFrom === 'Other' && (
-                <div className="mt-3">
-                  <label className="input-sublabel">Please specify how you know about RCE *</label>
+              {selectedSourceOption && (
+                <div className="mt-4 animate-slideDown">
+                  <label className="input-sublabel">{selectedSourceOption.promptLabel}</label>
                   <input
+                    key={selectedSourceOption.id}
                     type="text"
-                    placeholder="e.g. Community poster, WhatsApp forward, Alumni referral..."
-                    value={otherSourceText}
+                    placeholder={selectedSourceOption.placeholder}
+                    value={sourceDetails}
                     onChange={(e) => {
-                      setOtherSourceText(e.target.value);
+                      setSourceDetails(e.target.value);
                       setSourceError('');
                     }}
                     className="form-input"
@@ -328,22 +365,24 @@ export const JoinModal: React.FC<JoinModalProps> = ({
             </form>
           ) : (
             <form onSubmit={handleSubmit} className="join-form">
-              {/* Selected Source Summary Pill */}
-              <div className="source-badge-bar">
-                <div className="flex items-center gap-2 text-xs text-slate-700">
-                  <Compass size={14} className="text-blue-600 flex-shrink-0" />
-                  <span>
-                    How you know us: <strong>{resolvedHeardFrom}</strong>
-                  </span>
+              {/* Selected Source Summary Pill (only for work-with-us registrations) */}
+              {isWorkWithUs && resolvedHeardFrom && (
+                <div className="source-badge-bar">
+                  <div className="flex items-center gap-2 text-xs text-slate-700">
+                    <Compass size={14} className="text-blue-600 flex-shrink-0" />
+                    <span>
+                      How you know us: <strong>{resolvedHeardFrom}</strong>
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setStep('source')}
+                    className="source-change-btn"
+                  >
+                    Change
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setStep('source')}
-                  className="source-change-btn"
-                >
-                  Change
-                </button>
-              </div>
+              )}
 
               {/* Role Selector Cards */}
               <div className="form-group">

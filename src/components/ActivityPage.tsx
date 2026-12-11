@@ -1,7 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import {
   ArrowLeft,
-  ArrowRight,
   Calendar,
   ChevronRight,
   Clock,
@@ -21,7 +20,6 @@ import { getSafeImageUrl } from '../services/api';
 
 interface ActivityPageProps {
   activities: ActivityItem[];
-  onOpenJoin: (role?: string) => void;
   onBackToHome: () => void;
 }
 
@@ -34,7 +32,6 @@ const PERIOD_ORDER: Record<string, number> = {
 
 export const ActivityPage: React.FC<ActivityPageProps> = ({
   activities,
-  onOpenJoin,
   onBackToHome,
 }) => {
   const [selectedPeriod, setSelectedPeriod] = useState<string>('All');
@@ -257,15 +254,6 @@ export const ActivityPage: React.FC<ActivityPageProps> = ({
                         <span>{act.coordinator}</span>
                       </div>
                     </div>
-
-                    <button
-                      type="button"
-                      onClick={() => onOpenJoin(`Daily Activity Volunteer: ${act.title}`)}
-                      className="btn-card-donate-now mt-3"
-                    >
-                      <span>Join This Daily Routine</span>
-                      <ArrowRight size={15} />
-                    </button>
                   </div>
                 </article>
               ))}

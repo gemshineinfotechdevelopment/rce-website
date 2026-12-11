@@ -1,5 +1,21 @@
-import React, { useState, useEffect } from 'react';
-import { Heart, Users, Menu, X, Home, Video, Info, Layers, Calendar, Sparkles, Image as ImageIcon, Mail, Crown, Activity as ActivityIcon } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import {
+  Heart,
+  Users,
+  Menu,
+  X,
+  Home,
+  Video,
+  Info,
+  Layers,
+  Calendar,
+  Sparkles,
+  Image as ImageIcon,
+  Mail,
+  Crown,
+  Activity as ActivityIcon,
+  ChevronDown,
+} from 'lucide-react';
 import type { BrandContent } from '../services/api';
 import { checkBackendHealth } from '../services/api';
 
@@ -21,6 +37,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [backendOnline, setBackendOnline] = useState<boolean | null>(null);
+  const [openDropdown, setOpenDropdown] = useState<'about' | 'media' | null>(null);
+  const navPillRef = useRef<HTMLElement | null>(null);
 
   // Helper to safely close mobile drawer and clear active focus to prevent WAI-ARIA aria-hidden warnings
   const closeMobileMenu = () => {
@@ -68,6 +86,25 @@ export const Navbar: React.FC<NavbarProps> = ({
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [mobileMenuOpen]);
+
+  // Close desktop dropdowns on outside click or Escape
+  useEffect(() => {
+    if (!openDropdown) return;
+    const handleOutsideClick = (e: MouseEvent) => {
+      if (navPillRef.current && !navPillRef.current.contains(e.target as Node)) {
+        setOpenDropdown(null);
+      }
+    };
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpenDropdown(null);
+    };
+    document.addEventListener('mousedown', handleOutsideClick);
+    window.addEventListener('keydown', handleEsc);
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick);
+      window.removeEventListener('keydown', handleEsc);
+    };
+  }, [openDropdown]);
 
   // Ping backend API periodically
   useEffect(() => {
@@ -155,6 +192,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     sectionId?: string
   ) => {
     e.preventDefault();
+    setOpenDropdown(null);
     closeMobileMenu();
 
     if (view === 'projects') {
@@ -199,6 +237,11 @@ export const Navbar: React.FC<NavbarProps> = ({
     }
   };
 
+  const isAboutGroupActive =
+    activeSegment === 'about' || activeSegment === 'pillars' || activeSegment === 'activity';
+  const isMediaGroupActive =
+    activeSegment === 'videos' || activeSegment === 'gallery' || activeSegment === 'stories';
+
   return (
     <header className={`navbar-header ${isScrolled ? 'scrolled' : ''}`}>
       <div className="container nav-container">
@@ -224,8 +267,8 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
         </a>
 
-        {/* Desktop Navigation Pills with ScrollSpy Segments */}
-        <nav className="desktop-nav-pill" aria-label="Main Navigation">
+        {/* Streamlined Industry-Standard 6-Item Desktop Navigation */}
+        <nav className="desktop-nav-pill" ref={navPillRef} aria-label="Main Navigation">
           <a
             href="#hero"
             onClick={(e) => handleLinkClick(e, 'home', '#hero')}
@@ -233,20 +276,66 @@ export const Navbar: React.FC<NavbarProps> = ({
           >
             Home
           </a>
-          <a
-            href="#videos"
-            onClick={(e) => handleLinkClick(e, 'home', '#videos')}
-            className={`nav-link ${activeSegment === 'videos' ? 'active-pill' : ''}`}
+
+          {/* About Dropdown: Our Mission, Pillars, Daily Activity */}
+          <div
+            className={`nav-dropdown-item ${openDropdown === 'about' ? 'open' : ''}`}
+            onMouseEnter={() => setOpenDropdown('about')}
+            onMouseLeave={() => setOpenDropdown((prev) => (prev === 'about' ? null : prev))}
           >
-            Videos
-          </a>
-          <a
-            href="#about"
-            onClick={(e) => handleLinkClick(e, 'home', '#about')}
-            className={`nav-link ${activeSegment === 'about' ? 'active-pill' : ''}`}
-          >
-            About Us
-          </a>
+            <button
+              type="button"
+              className={`nav-link nav-dropdown-trigger ${isAboutGroupActive ? 'active-pill' : ''}`}
+              onClick={() => setOpenDropdown((prev) => (prev === 'about' ? null : 'about'))}
+              aria-expanded={openDropdown === 'about'}
+              aria-haspopup="true"
+            >
+              <span>About</span>
+              <ChevronDown size={14} className="nav-chevron" />
+            </button>
+
+            <div className="nav-dropdown-menu-wrap" role="menu">
+              <div className="nav-dropdown-panel">
+                <a
+                  href="#about"
+                  role="menuitem"
+                  onClick={(e) => handleLinkClick(e, 'home', '#about')}
+                  className={`nav-dropdown-link ${activeSegment === 'about' ? 'active' : ''}`}
+                >
+                  <span className="nav-dd-icon"><Info size={16} /></span>
+                  <span className="nav-dd-text">
+                    <span className="nav-dd-title">Our Mission</span>
+                    <span className="nav-dd-sub">Vision, civic impact &amp; club story</span>
+                  </span>
+                </a>
+                <a
+                  href="#pillars"
+                  role="menuitem"
+                  onClick={(e) => handleLinkClick(e, 'pillars')}
+                  className={`nav-dropdown-link ${activeSegment === 'pillars' ? 'active' : ''}`}
+                >
+                  <span className="nav-dd-icon"><Crown size={16} /></span>
+                  <span className="nav-dd-text">
+                    <span className="nav-dd-title">Pillars &amp; Leadership</span>
+                    <span className="nav-dd-sub">Office bearers &amp; key mentors</span>
+                  </span>
+                </a>
+                <a
+                  href="#activity"
+                  role="menuitem"
+                  onClick={(e) => handleLinkClick(e, 'activity')}
+                  className={`nav-dropdown-link ${activeSegment === 'activity' ? 'active' : ''}`}
+                >
+                  <span className="nav-dd-icon"><ActivityIcon size={16} /></span>
+                  <span className="nav-dd-text">
+                    <span className="nav-dd-title">Daily Activity</span>
+                    <span className="nav-dd-sub">365-day field schedule &amp; routines</span>
+                  </span>
+                </a>
+              </div>
+            </div>
+          </div>
+
           <a
             href="#projects"
             onClick={(e) => handleLinkClick(e, 'projects')}
@@ -254,41 +343,74 @@ export const Navbar: React.FC<NavbarProps> = ({
           >
             Projects
           </a>
+
           <a
             href="#events"
             onClick={(e) => handleLinkClick(e, 'events')}
             className={`nav-link ${activeSegment === 'events' ? 'active-pill' : ''}`}
           >
-            Events (14+)
+            Events
           </a>
-          <a
-            href="#pillars"
-            onClick={(e) => handleLinkClick(e, 'pillars')}
-            className={`nav-link ${activeSegment === 'pillars' ? 'active-pill' : ''}`}
+
+          {/* Media Dropdown: Impact Videos, Photo Gallery, Stories */}
+          <div
+            className={`nav-dropdown-item ${openDropdown === 'media' ? 'open' : ''}`}
+            onMouseEnter={() => setOpenDropdown('media')}
+            onMouseLeave={() => setOpenDropdown((prev) => (prev === 'media' ? null : prev))}
           >
-            Pillars
-          </a>
-          <a
-            href="#activity"
-            onClick={(e) => handleLinkClick(e, 'activity')}
-            className={`nav-link ${activeSegment === 'activity' ? 'active-pill' : ''}`}
-          >
-            Activity
-          </a>
-          <a
-            href="#stories"
-            onClick={(e) => handleLinkClick(e, 'home', '#stories')}
-            className={`nav-link ${activeSegment === 'stories' ? 'active-pill' : ''}`}
-          >
-            Stories
-          </a>
-          <a
-            href="#gallery"
-            onClick={(e) => handleLinkClick(e, 'home', '#gallery')}
-            className={`nav-link ${activeSegment === 'gallery' ? 'active-pill' : ''}`}
-          >
-            Gallery
-          </a>
+            <button
+              type="button"
+              className={`nav-link nav-dropdown-trigger ${isMediaGroupActive ? 'active-pill' : ''}`}
+              onClick={() => setOpenDropdown((prev) => (prev === 'media' ? null : 'media'))}
+              aria-expanded={openDropdown === 'media'}
+              aria-haspopup="true"
+            >
+              <span>Media</span>
+              <ChevronDown size={14} className="nav-chevron" />
+            </button>
+
+            <div className="nav-dropdown-menu-wrap" role="menu">
+              <div className="nav-dropdown-panel">
+                <a
+                  href="#videos"
+                  role="menuitem"
+                  onClick={(e) => handleLinkClick(e, 'home', '#videos')}
+                  className={`nav-dropdown-link ${activeSegment === 'videos' ? 'active' : ''}`}
+                >
+                  <span className="nav-dd-icon"><Video size={16} /></span>
+                  <span className="nav-dd-text">
+                    <span className="nav-dd-title">Impact Videos</span>
+                    <span className="nav-dd-sub">YouTube documentaries &amp; reels</span>
+                  </span>
+                </a>
+                <a
+                  href="#gallery"
+                  role="menuitem"
+                  onClick={(e) => handleLinkClick(e, 'home', '#gallery')}
+                  className={`nav-dropdown-link ${activeSegment === 'gallery' ? 'active' : ''}`}
+                >
+                  <span className="nav-dd-icon"><ImageIcon size={16} /></span>
+                  <span className="nav-dd-text">
+                    <span className="nav-dd-title">Photo Gallery</span>
+                    <span className="nav-dd-sub">Snapshots from community drives</span>
+                  </span>
+                </a>
+                <a
+                  href="#stories"
+                  role="menuitem"
+                  onClick={(e) => handleLinkClick(e, 'home', '#stories')}
+                  className={`nav-dropdown-link ${activeSegment === 'stories' ? 'active' : ''}`}
+                >
+                  <span className="nav-dd-icon"><Sparkles size={16} /></span>
+                  <span className="nav-dd-text">
+                    <span className="nav-dd-title">Voices of Change</span>
+                    <span className="nav-dd-sub">Volunteer &amp; member testimonials</span>
+                  </span>
+                </a>
+              </div>
+            </div>
+          </div>
+
           <a
             href="#contact"
             onClick={(e) => handleLinkClick(e, 'home', '#contact')}
@@ -379,22 +501,6 @@ export const Navbar: React.FC<NavbarProps> = ({
             <span>Home</span>
           </a>
           <a
-            href="#videos"
-            onClick={(e) => handleLinkClick(e, 'home', '#videos')}
-            className={`mobile-nav-link ${activeSegment === 'videos' ? 'active' : ''}`}
-          >
-            <Video size={18} className="text-blue-600 flex-shrink-0" />
-            <span>Videos</span>
-          </a>
-          <a
-            href="#about"
-            onClick={(e) => handleLinkClick(e, 'home', '#about')}
-            className={`mobile-nav-link ${activeSegment === 'about' ? 'active' : ''}`}
-          >
-            <Info size={18} className="text-blue-600 flex-shrink-0" />
-            <span>About Us</span>
-          </a>
-          <a
             href="#projects"
             onClick={(e) => handleLinkClick(e, 'projects')}
             className={`mobile-nav-link ${activeSegment === 'projects' ? 'active' : ''}`}
@@ -408,7 +514,17 @@ export const Navbar: React.FC<NavbarProps> = ({
             className={`mobile-nav-link ${activeSegment === 'events' ? 'active' : ''}`}
           >
             <Calendar size={18} className="text-blue-600 flex-shrink-0" />
-            <span>Events (14+)</span>
+            <span>Events</span>
+          </a>
+
+          <div className="mobile-nav-group-label">ABOUT RCE</div>
+          <a
+            href="#about"
+            onClick={(e) => handleLinkClick(e, 'home', '#about')}
+            className={`mobile-nav-link ${activeSegment === 'about' ? 'active' : ''}`}
+          >
+            <Info size={18} className="text-blue-600 flex-shrink-0" />
+            <span>Our Mission</span>
           </a>
           <a
             href="#pillars"
@@ -416,7 +532,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             className={`mobile-nav-link ${activeSegment === 'pillars' ? 'active' : ''}`}
           >
             <Crown size={18} className="text-blue-600 flex-shrink-0" />
-            <span>Pillars (Leadership)</span>
+            <span>Pillars &amp; Leadership</span>
           </a>
           <a
             href="#activity"
@@ -424,15 +540,17 @@ export const Navbar: React.FC<NavbarProps> = ({
             className={`mobile-nav-link ${activeSegment === 'activity' ? 'active' : ''}`}
           >
             <ActivityIcon size={18} className="text-blue-600 flex-shrink-0" />
-            <span>Activity (Daily Routine)</span>
+            <span>Daily Activity</span>
           </a>
+
+          <div className="mobile-nav-group-label">MEDIA &amp; IMPACT</div>
           <a
-            href="#stories"
-            onClick={(e) => handleLinkClick(e, 'home', '#stories')}
-            className={`mobile-nav-link ${activeSegment === 'stories' ? 'active' : ''}`}
+            href="#videos"
+            onClick={(e) => handleLinkClick(e, 'home', '#videos')}
+            className={`mobile-nav-link ${activeSegment === 'videos' ? 'active' : ''}`}
           >
-            <Sparkles size={18} className="text-blue-600 flex-shrink-0" />
-            <span>Stories</span>
+            <Video size={18} className="text-blue-600 flex-shrink-0" />
+            <span>Impact Videos</span>
           </a>
           <a
             href="#gallery"
@@ -440,8 +558,18 @@ export const Navbar: React.FC<NavbarProps> = ({
             className={`mobile-nav-link ${activeSegment === 'gallery' ? 'active' : ''}`}
           >
             <ImageIcon size={18} className="text-blue-600 flex-shrink-0" />
-            <span>Gallery</span>
+            <span>Photo Gallery</span>
           </a>
+          <a
+            href="#stories"
+            onClick={(e) => handleLinkClick(e, 'home', '#stories')}
+            className={`mobile-nav-link ${activeSegment === 'stories' ? 'active' : ''}`}
+          >
+            <Sparkles size={18} className="text-blue-600 flex-shrink-0" />
+            <span>Voices of Change</span>
+          </a>
+
+          <div className="mobile-nav-group-label">CONNECT</div>
           <a
             href="#contact"
             onClick={(e) => handleLinkClick(e, 'home', '#contact')}
