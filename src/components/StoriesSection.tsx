@@ -42,11 +42,6 @@ export const StoriesSection: React.FC<StoriesSectionProps> = ({ stories }) => {
                 </>
               )}
             </span>
-            {story.impactTag && (
-              <span className="story-impact-badge">
-                <span>{story.impactTag}</span>
-              </span>
-            )}
           </div>
         </div>
 
@@ -78,14 +73,13 @@ export const StoriesSection: React.FC<StoriesSectionProps> = ({ stories }) => {
         <div className="stories-header text-center">
           <span className="section-tag gold">
             <Sparkles size={14} color="#2563eb" />
-            Testimonials & Voices of Impact
+            Testimonials
           </span>
           <h2 className="section-title">
             Voices from <span className="text-gradient">Members & Guests</span>
           </h2>
           <p className="section-subtitle">
-            Dedicated experiences from our RCE volunteers & educators alongside reflections from our chief guests,
-            principals, and parents.
+            Reflections from our RCE members, volunteers, educators, and chief guests.
           </p>
 
           {/* Filter Pills */}

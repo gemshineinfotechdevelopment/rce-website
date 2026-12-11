@@ -26,13 +26,13 @@ export const GallerySection: React.FC<GallerySectionProps> = ({ items = [] }) =>
         <div className="gallery-header text-center">
           <span className="section-tag gold">
             <Camera size={14} color="#1d4ed8" />
-            Visual Evidence of Impact
+            Impact Gallery
           </span>
           <h2 className="section-title">
             Moments That <span className="text-gradient">Define Our Journey</span>
           </h2>
           <p className="section-subtitle">
-            Smiles on young faces, green canopies rising from barren soil, and communities standing together in solidarity.
+            Highlights from our school drives, student events, and community initiatives.
           </p>
 
           {categories.length > 1 && (

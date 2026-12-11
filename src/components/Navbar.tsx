@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Heart, Users, Menu, X, Home, Video, Info, Layers, Calendar, Sparkles, Image as ImageIcon, Mail, Crown } from 'lucide-react';
+import { Heart, Users, Menu, X, Home, Info, Layers, Calendar, Sparkles, Mail, Crown } from 'lucide-react';
 import type { BrandContent } from '../services/api';
-import { checkBackendHealth } from '../services/api';
 
 interface NavbarProps {
   brand?: BrandContent;
@@ -20,7 +19,6 @@ export const Navbar: React.FC<NavbarProps> = ({
 }) => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [backendOnline, setBackendOnline] = useState<boolean | null>(null);
 
   // Helper to safely close mobile drawer and clear active focus to prevent WAI-ARIA aria-hidden warnings
   const closeMobileMenu = () => {
@@ -68,15 +66,6 @@ export const Navbar: React.FC<NavbarProps> = ({
     };
   }, [mobileMenuOpen]);
 
-  // Ping backend API periodically
-  useEffect(() => {
-    checkBackendHealth().then((status) => setBackendOnline(status));
-    const interval = setInterval(() => {
-      checkBackendHealth().then((status) => setBackendOnline(status));
-    }, 20000);
-    return () => clearInterval(interval);
-  }, []);
-
   // Live ScrollSpy: Updates active segment smoothly as user scrolls through every section
   useEffect(() => {
     if (currentView === 'projects') {
@@ -92,7 +81,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       return;
     }
 
-    const segments = ['contact', 'gallery', 'stories', 'about', 'videos', 'hero'];
+    const segments = ['contact', 'stories', 'about', 'hero'];
 
     const handleScrollSpy = () => {
       const scrollPosition = window.scrollY;
@@ -199,12 +188,6 @@ export const Navbar: React.FC<NavbarProps> = ({
         >
           <div className="brand-logo-frame">
             <img src="/Rce.logo.png" alt="RCE - Right Club for Education" className="brand-logo-img" loading="eager" decoding="async" />
-            {backendOnline && (
-              <span
-                className="brand-online-dot"
-                title="RCE Community Platform Online"
-              />
-            )}
           </div>
           <div className="logo-text-group">
             <span className="brand-title">{brand?.name || 'RCE'}</span>
@@ -222,18 +205,11 @@ export const Navbar: React.FC<NavbarProps> = ({
             Home
           </a>
           <a
-            href="#videos"
-            onClick={(e) => handleLinkClick(e, 'home', '#videos')}
-            className={`nav-link ${activeSegment === 'videos' ? 'active-pill' : ''}`}
-          >
-            Videos
-          </a>
-          <a
             href="#about"
             onClick={(e) => handleLinkClick(e, 'home', '#about')}
             className={`nav-link ${activeSegment === 'about' ? 'active-pill' : ''}`}
           >
-            About Us
+            About
           </a>
           <a
             href="#projects"
@@ -247,7 +223,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={(e) => handleLinkClick(e, 'events')}
             className={`nav-link ${activeSegment === 'events' ? 'active-pill' : ''}`}
           >
-            Events (14+)
+            Events
           </a>
           <a
             href="#pillars"
@@ -261,14 +237,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={(e) => handleLinkClick(e, 'home', '#stories')}
             className={`nav-link ${activeSegment === 'stories' ? 'active-pill' : ''}`}
           >
-            Stories
-          </a>
-          <a
-            href="#gallery"
-            onClick={(e) => handleLinkClick(e, 'home', '#gallery')}
-            className={`nav-link ${activeSegment === 'gallery' ? 'active-pill' : ''}`}
-          >
-            Gallery
+            Testimonials
           </a>
           <a
             href="#contact"
@@ -337,7 +306,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
             <div className="mobile-drawer-titles">
               <span className="mobile-drawer-name">{brand?.name || 'RCE'}</span>
-              <span className="mobile-drawer-tagline">SOCIAL SERVICE CLUB</span>
+              <span className="mobile-drawer-tagline">{brand?.subtitle || 'RIGHT CLUB FOR EDUCATION'}</span>
             </div>
           </div>
           <button
@@ -360,20 +329,12 @@ export const Navbar: React.FC<NavbarProps> = ({
             <span>Home</span>
           </a>
           <a
-            href="#videos"
-            onClick={(e) => handleLinkClick(e, 'home', '#videos')}
-            className={`mobile-nav-link ${activeSegment === 'videos' ? 'active' : ''}`}
-          >
-            <Video size={18} className="text-blue-600 flex-shrink-0" />
-            <span>Videos</span>
-          </a>
-          <a
             href="#about"
             onClick={(e) => handleLinkClick(e, 'home', '#about')}
             className={`mobile-nav-link ${activeSegment === 'about' ? 'active' : ''}`}
           >
             <Info size={18} className="text-blue-600 flex-shrink-0" />
-            <span>About Us</span>
+            <span>About</span>
           </a>
           <a
             href="#projects"
@@ -389,7 +350,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             className={`mobile-nav-link ${activeSegment === 'events' ? 'active' : ''}`}
           >
             <Calendar size={18} className="text-blue-600 flex-shrink-0" />
-            <span>Events (14+)</span>
+            <span>Events</span>
           </a>
           <a
             href="#pillars"
@@ -397,7 +358,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             className={`mobile-nav-link ${activeSegment === 'pillars' ? 'active' : ''}`}
           >
             <Crown size={18} className="text-blue-600 flex-shrink-0" />
-            <span>Pillars (Leadership)</span>
+            <span>Pillars</span>
           </a>
           <a
             href="#stories"
@@ -405,15 +366,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             className={`mobile-nav-link ${activeSegment === 'stories' ? 'active' : ''}`}
           >
             <Sparkles size={18} className="text-blue-600 flex-shrink-0" />
-            <span>Stories</span>
-          </a>
-          <a
-            href="#gallery"
-            onClick={(e) => handleLinkClick(e, 'home', '#gallery')}
-            className={`mobile-nav-link ${activeSegment === 'gallery' ? 'active' : ''}`}
-          >
-            <ImageIcon size={18} className="text-blue-600 flex-shrink-0" />
-            <span>Gallery</span>
+            <span>Testimonials</span>
           </a>
           <a
             href="#contact"

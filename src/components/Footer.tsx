@@ -6,7 +6,7 @@ interface FooterProps {
   projects?: ProjectItem[];
 }
 
-export const Footer: React.FC<FooterProps> = ({ brand, projects = [] }) => {
+export const Footer: React.FC<FooterProps> = ({ brand }) => {
   return (
     <footer className="site-footer">
       <div className="container footer-main-content">
@@ -23,47 +23,24 @@ export const Footer: React.FC<FooterProps> = ({ brand, projects = [] }) => {
               </div>
             </div>
             <p className="footer-mission-text">
-              {brand?.mission || 'A people-driven social movement inspired by compassion and collective civic action. Bridging resources to the vulnerable and fostering responsible young leaders.'}
+              {brand?.mission || 'Empowering students, schools, and communities through accessible education, mentorship, and youth-led social initiatives.'}
             </p>
           </div>
 
-          {/* Column 2: Navigation */}
+          {/* Column 2: Quick Links */}
           <div className="footer-col">
-            <h4 className="footer-heading">Navigation</h4>
+            <h4 className="footer-heading">Quick Links</h4>
             <ul className="footer-nav-list">
               <li><a href="#hero">Home</a></li>
-              <li><a href="#about">About Our Mission</a></li>
-              <li><a href="#projects">Flagship Projects</a></li>
-              <li><a href="#events">Upcoming Drives</a></li>
-              <li><a href="#pillars">Pillars & Leadership</a></li>
-              <li><a href="#stories">Voices of Change</a></li>
-              <li><a href="#gallery">Impact Gallery</a></li>
-              <li><a href="#contact">Contact Us</a></li>
+              <li><a href="#about">About RCE</a></li>
+              <li><a href="#projects">Projects</a></li>
+              <li><a href="#events">Events</a></li>
+              <li><a href="#pillars">Pillars</a></li>
+              <li><a href="#contact">Contact</a></li>
             </ul>
           </div>
 
-          {/* Column 3: Key Causes */}
-          <div className="footer-col">
-            <h4 className="footer-heading">Key Causes</h4>
-            <ul className="footer-nav-list">
-              {projects.length > 0 ? (
-                projects.slice(0, 5).map((p) => (
-                  <li key={p.id}>
-                    <a href="#projects">{p.title}</a>
-                  </li>
-                ))
-              ) : (
-                <>
-                  <li><a href="#projects">Vidhya Connect (Child Tutoring)</a></li>
-                  <li><a href="#projects">Green Earth (Miyawaki Groves)</a></li>
-                  <li><a href="#projects">Arogya Free Health & Eye Camps</a></li>
-                  <li><a href="#projects">Annapoorna Hospital Food Drive</a></li>
-                </>
-              )}
-            </ul>
-          </div>
-
-          {/* Column 4: Trust & Legal */}
+          {/* Column 3: Trust & Legal */}
           <div className="footer-col">
             <h4 className="footer-heading">Trust & Legal</h4>
             <div className="footer-legal-box">

@@ -10,7 +10,7 @@ interface ContactSectionProps {
 export const ContactSection: React.FC<ContactSectionProps> = ({ content }) => {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [subject, setSubject] = useState('Suggest a School / Community in Need');
+  const [subject, setSubject] = useState('School / Student Support');
   const [message, setMessage] = useState('');
 
   const [loading, setLoading] = useState(false);
@@ -19,7 +19,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ content }) => {
   const tag = content?.tag || 'Connect With Us';
   const title = content?.title ?? 'Have Questions or a ';
   const titleGradient = content?.titleGradient || 'Cause to Champion?';
-  const subtitle = content?.subtitle || 'Every great initiative begins with a conversation. Let us know how we can collaborate.';
+  const subtitle = content?.subtitle || 'Reach out to collaborate on school drives, student programs, or volunteering.';
   const officeAddress = content?.officeAddress || 'RCE Youth Movement Hub, 42 Community Avenue, Anna Nagar, Chennai, Tamil Nadu - 600040';
   const emailDesk = content?.email || 'contact@rceclub.org / volunteer@rceclub.org';
   const hours = content?.hours || 'Monday - Saturday: 9:00 AM - 7:00 PM\nSunday: On-Ground Field Drives';
@@ -72,10 +72,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ content }) => {
         <div className="contact-grid">
           {/* Contact Details Card */}
           <div className="contact-info-card card-hover">
-            <h3 className="contact-card-title">Club Headquarters</h3>
-            <p className="contact-card-sub">
-              Visit our central organizing hub or reach out directly to our volunteer desk.
-            </p>
+            <h3 className="contact-card-title">Contact Details</h3>
 
             <div className="contact-items-list">
               <div className="contact-item">
@@ -113,9 +110,6 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ content }) => {
           {/* Contact Form Card */}
           <div className="contact-form-card card-hover">
             <h3 className="contact-card-title">Send a Message</h3>
-            <p className="contact-card-sub">
-              Fill out the form below and our volunteer outreach coordinator will get back to you shortly.
-            </p>
 
             <form onSubmit={handleSubmit} className="contact-form">
               <div className="form-group">
@@ -149,11 +143,11 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ content }) => {
                   onChange={(e) => setSubject(e.target.value)}
                   className="form-input"
                 >
-                  <option value="Suggest a School / Community in Need">Suggest a School / Community in Need</option>
-                  <option value="Corporate CSR Partnership">Corporate CSR Partnership</option>
-                  <option value="Hospital / Medical Camp Collaboration">Hospital / Medical Camp Collaboration</option>
-                  <option value="Volunteer Grievance / Query">Volunteer Grievance / Query</option>
-                  <option value="Donation & Receipt Assistance">Donation & Receipt Assistance</option>
+                  <option value="School / Student Support">School / Student Support</option>
+                  <option value="Volunteer / Member Inquiry">Volunteer / Member Inquiry</option>
+                  <option value="Educational Event Collaboration">Educational Event Collaboration</option>
+                  <option value="CSR & Educational Sponsorship">CSR & Educational Sponsorship</option>
+                  <option value="General Inquiry">General Inquiry</option>
                 </select>
               </div>
 
