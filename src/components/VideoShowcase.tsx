@@ -41,16 +41,15 @@ export const VideoShowcase: React.FC<VideoShowcaseProps> = ({ videos }) => {
         {/* Section Header */}
         <div className="video-section-header">
           <div className="section-tag-gold-pill">
-            <span className="live-dot-pulse"></span>
             <Tv size={14} className="text-sky-400" />
-            <span>CINEMA & GROUND IMPACT MEDIA</span>
+            <span>Impact Highlights</span>
           </div>
 
           <h2 className="video-section-title">
-            Witness Our Ground Drives <span className="title-gradient-gold">In Motion</span>
+            Our Drives <span className="title-gradient-gold">In Action</span>
           </h2>
           <p className="video-section-subtitle">
-            Watch passionate student volunteers transforming communities across environmental drives, school mentorship, and healthcare camps.
+            Highlights from school programs, educational conclaves, and community outreach drives.
           </p>
         </div>
 
@@ -86,10 +85,6 @@ export const VideoShowcase: React.FC<VideoShowcaseProps> = ({ videos }) => {
                       <MapPin size={12} /> {currentVideo.location}
                     </span>
                   )}
-                  <span className="cinema-pill-meta active-pulse">
-                    <span className="status-ping-dot green"></span>
-                    <span>HD 1080p Stream</span>
-                  </span>
                 </div>
 
                 <a
@@ -168,14 +163,9 @@ export const VideoShowcase: React.FC<VideoShowcaseProps> = ({ videos }) => {
 
                     {/* Meta info */}
                     <div className="side-reel-info">
-                      <div className="flex items-center justify-between mb-1">
-                        {video.location ? (
-                          <span className="side-reel-location">📍 {video.location}</span>
-                        ) : (
-                          <span></span>
-                        )}
-                        {isSelected && <span className="now-playing-label">NOW PLAYING</span>}
-                      </div>
+                      {video.location && (
+                        <span className="side-reel-location mb-1 block">{video.location}</span>
+                      )}
                       <h5 className="side-reel-title">{video.title}</h5>
                     </div>
 

@@ -106,6 +106,7 @@ import type {
   SiteContent
 } from '../services/api';
 import { ImageUploadInput } from './ImageUploadInput';
+import { MultiImageUploadInput } from './MultiImageUploadInput';
 import { DonationReceipt } from './DonationReceipt';
 import { downloadTableAsPdf } from '../utils/pdfExport';
 
@@ -359,6 +360,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
   const [heroSecondaryCta, setHeroSecondaryCta] = useState(DEFAULT_SITE_CONTENT.hero.secondaryCta);
   const [heroTertiaryCta, setHeroTertiaryCta] = useState(DEFAULT_SITE_CONTENT.hero.tertiaryCta);
   const [heroImage, setHeroImage] = useState(DEFAULT_SITE_CONTENT.hero.imageUrl);
+  const [heroVipPhotos, setHeroVipPhotos] = useState<string[]>(DEFAULT_SITE_CONTENT.hero.vipGuestPhotos || []);
   const [heroTagline, setHeroTagline] = useState(DEFAULT_SITE_CONTENT.hero.badgeTagline);
 
   // About CMS
@@ -453,6 +455,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
       setHeroSecondaryCta(content.hero.secondaryCta || '');
       setHeroTertiaryCta(content.hero.tertiaryCta || '');
       setHeroImage(content.hero.imageUrl || '');
+      setHeroVipPhotos(content.hero.vipGuestPhotos || DEFAULT_SITE_CONTENT.hero.vipGuestPhotos || []);
       setHeroTagline(content.hero.badgeTagline || '');
     }
     if (content.about) {
@@ -605,6 +608,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
           trustBadge2: DEFAULT_SITE_CONTENT.hero.trustBadge2,
           trustBadge3: DEFAULT_SITE_CONTENT.hero.trustBadge3,
           imageUrl: heroImage,
+          vipGuestPhotos: heroVipPhotos,
           badgeTagline: heroTagline,
         },
         about: {
@@ -3757,6 +3761,15 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                           className="form-input"
                         />
                       </div>
+                    </div>
+
+                    <div className="mt-4 pt-4 border-t border-blue-100">
+                      <MultiImageUploadInput
+                        label="VIP Guest Slideshow Photos (Hero Side-Scroll)"
+                        images={heroVipPhotos}
+                        onChange={(imgs) => setHeroVipPhotos(imgs)}
+                        helpText="Upload multiple photos taken with RCE VIP guests & dignitaries. They glide side-to-side automatically at the start of the homepage."
+                      />
                     </div>
                   </div>
                 )}

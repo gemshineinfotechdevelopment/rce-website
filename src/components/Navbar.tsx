@@ -17,7 +17,6 @@ import {
   ChevronDown,
 } from 'lucide-react';
 import type { BrandContent } from '../services/api';
-import { checkBackendHealth } from '../services/api';
 
 interface NavbarProps {
   brand?: BrandContent;
@@ -36,7 +35,6 @@ export const Navbar: React.FC<NavbarProps> = ({
 }) => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [backendOnline, setBackendOnline] = useState<boolean | null>(null);
   const [openDropdown, setOpenDropdown] = useState<'about' | 'media' | null>(null);
   const navPillRef = useRef<HTMLElement | null>(null);
 
@@ -105,16 +103,6 @@ export const Navbar: React.FC<NavbarProps> = ({
       window.removeEventListener('keydown', handleEsc);
     };
   }, [openDropdown]);
-
-  // Ping backend API periodically
-  useEffect(() => {
-    checkBackendHealth().then((status) => setBackendOnline(status));
-    const interval = setInterval(() => {
-      checkBackendHealth().then((status) => setBackendOnline(status));
-    }, 20000);
-    return () => clearInterval(interval);
-  }, []);
-
   // Live ScrollSpy: Updates active segment smoothly as user scrolls through every section
   useEffect(() => {
     if (currentView === 'projects') {
@@ -254,12 +242,6 @@ export const Navbar: React.FC<NavbarProps> = ({
         >
           <div className="brand-logo-frame">
             <img src="/Rce.logo.png" alt="RCE - Right Club for Education" className="brand-logo-img" loading="eager" decoding="async" />
-            {backendOnline && (
-              <span
-                className="brand-online-dot"
-                title="RCE Community Platform Online"
-              />
-            )}
           </div>
           <div className="logo-text-group">
             <span className="brand-title">{brand?.name || 'RCE'}</span>
@@ -276,7 +258,6 @@ export const Navbar: React.FC<NavbarProps> = ({
           >
             Home
           </a>
-
           {/* About Dropdown: Our Mission, Pillars, Daily Activity */}
           <div
             className={`nav-dropdown-item ${openDropdown === 'about' ? 'open' : ''}`}
@@ -335,7 +316,6 @@ export const Navbar: React.FC<NavbarProps> = ({
               </div>
             </div>
           </div>
-
           <a
             href="#projects"
             onClick={(e) => handleLinkClick(e, 'projects')}
@@ -410,7 +390,6 @@ export const Navbar: React.FC<NavbarProps> = ({
               </div>
             </div>
           </div>
-
           <a
             href="#contact"
             onClick={(e) => handleLinkClick(e, 'home', '#contact')}
@@ -478,7 +457,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
             <div className="mobile-drawer-titles">
               <span className="mobile-drawer-name">{brand?.name || 'RCE'}</span>
-              <span className="mobile-drawer-tagline">SOCIAL SERVICE CLUB</span>
+              <span className="mobile-drawer-tagline">{brand?.subtitle || 'RIGHT CLUB FOR EDUCATION'}</span>
             </div>
           </div>
           <button

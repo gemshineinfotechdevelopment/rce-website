@@ -1,5 +1,5 @@
 import React from 'react';
-import { BookOpen, Leaf, HeartPulse, HandHeart, CheckCircle, ArrowRight } from 'lucide-react';
+import { CheckCircle, ArrowRight } from 'lucide-react';
 import type { AboutContent } from '../services/api';
 
 interface AboutSectionProps {
@@ -8,36 +8,22 @@ interface AboutSectionProps {
 }
 
 export const AboutSection: React.FC<AboutSectionProps> = ({ content, onOpenJoin }) => {
-  const tag = content?.tag || 'About RCE Movement';
-  const title = content?.title ?? 'Empowering Youth to Serve with ';
-  const titleGradient = content?.titleGradient || 'Heart & Integrity';
-  const subtitle = content?.subtitle || 
-    'Just like Kutumb (Family), RCE is founded on the philosophy that true community development begins when we treat every citizen as family.';
-  const storyHeading = content?.storyHeading || 'From a Small Campus Initiative to a Statewide Movement';
-  const storyParagraph1 = content?.storyParagraph1 || 
-    'RCE Social Service Club began with a handful of passionate students who believed that youth energy should not be confined within classrooms. We witnessed rural children struggling with textbooks, seniors suffering without basic eye care, and barren public plots longing for shade.';
-  const storyParagraph2 = content?.storyParagraph2 || 
-    'Today, RCE connects thousands of students, working professionals, doctors, and community elders. We do not just hand out charity; we build self-sustaining educational ecosystems, plant trees that live for decades, and empower families with dignity.';
-  
-  const checklist1 = content?.checklist1 || '100% of public donations go directly into on-ground drive supplies';
-  const checklist2 = content?.checklist2 || 'Full financial transparency with publicly published expenditure audits';
-  const checklist3 = content?.checklist3 || 'Active chapters across universities, colleges, and residential welfare bodies';
-  
-  const yearsExperience = content?.yearsExperience || '5+';
-  const yearsExperienceLabel = content?.yearsExperienceLabel || 'Years of Active Service';
-  const drivesExperience = content?.drivesExperience || '180+ Successful Drives';
+  const tag = content?.tag || 'About RCE';
+  const title = content?.title ?? 'Empowering Youth Through ';
+  const titleGradient = content?.titleGradient || 'Education & Service';
+  const subtitle = content?.subtitle ||
+    'Right Club for Education unites passionate students, teachers, and volunteers to widen learning opportunities across communities.';
+  const storyHeading = content?.storyHeading || 'From a Campus Initiative to a Statewide Educational Movement';
+  const storyParagraph1 = content?.storyParagraph1 ||
+    'RCE began with dedicated students committed to ensuring every child has textbooks, evening coaching, and a supportive learning environment.';
+  const storyParagraph2 = content?.storyParagraph2 ||
+    'Today, we connect volunteers, educators, and communities across chapters to run coaching hubs, school kit drives, and awareness campaigns.';
+
+  const checklist1 = content?.checklist1 || '100% of public contributions support direct on-ground drives';
+  const checklist2 = content?.checklist2 || 'Transparent community reporting across every initiative';
+  const checklist3 = content?.checklist3 || 'Active youth & educator volunteers across chapters';
+
   const imageUrl = content?.imageUrl || 'https://images.unsplash.com/photo-1593113598332-cd288d649433?auto=format&fit=crop&w=800&q=80';
-  const pillarsTitle = content?.pillarsTitle || 'Our 4 Core Pillars of Service';
-
-  // Map pillar icons
-  const pillarIcons = [
-    <BookOpen size={28} color="#1d4ed8" key="p1" />,
-    <Leaf size={28} color="#0284c7" key="p2" />,
-    <HeartPulse size={28} color="#2563eb" key="p3" />,
-    <HandHeart size={28} color="#1e40af" key="p4" />
-  ];
-
-  const pillarsData = content?.pillars || [];
 
   return (
     <section id="about" className="about-section">
@@ -89,9 +75,6 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ content, onOpenJoin 
                 <span>Become A Member</span>
                 <ArrowRight size={16} />
               </button>
-              <a href="#projects" className="btn-outline">
-                <span>View Our Projects</span>
-              </a>
             </div>
           </div>
 
@@ -99,33 +82,12 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ content, onOpenJoin 
             <div className="story-image-wrapper">
               <img 
                 src={imageUrl} 
-                alt="Community volunteers organizing relief supplies"
+                alt="RCE volunteers supporting student learning"
                 className="story-main-img"
                 loading="lazy"
                 decoding="async"
               />
-              <div className="story-experience-card">
-                <div className="experience-num">{yearsExperience}</div>
-                <div className="experience-text">
-                  <strong>{yearsExperienceLabel}</strong>
-                  <span>{drivesExperience}</span>
-                </div>
-              </div>
             </div>
-          </div>
-        </div>
-
-        {/* 4 Pillars Grid */}
-        <div className="pillars-wrapper">
-          <h3 className="pillars-title text-center">{pillarsTitle}</h3>
-          <div className="pillars-grid">
-            {pillarsData.map((pillar, idx) => (
-              <div key={pillar.id || idx} className="pillar-card card-hover">
-                <div className="pillar-icon-box">{pillarIcons[idx % pillarIcons.length]}</div>
-                <h4 className="pillar-name">{pillar.title}</h4>
-                <p className="pillar-desc">{pillar.description}</p>
-              </div>
-            ))}
           </div>
         </div>
       </div>
