@@ -6,7 +6,6 @@ import {
   ArrowRight,
   Target,
   Sparkles,
-  ChevronRight,
   ShieldCheck,
   X,
   CheckCircle2,
@@ -30,38 +29,22 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
   onOpenRegister,
   onBackToHome,
 }) => {
-  const [selectedCategory, setSelectedCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
 
   const orderedProjects = useMemo(() => sortProjectsMarathonFirst(projects), [projects]);
 
-  // Dynamically derive categories
-  const categories = useMemo(() => {
-    const dynamicCategories = Array.from(
-      new Set(orderedProjects.map((p) => p.category?.trim()).filter(Boolean))
-    ) as string[];
-    return ['All', ...dynamicCategories];
-  }, [orderedProjects]);
-
-  // Filter projects by category and search query
   const filteredProjects = useMemo(() => {
-    return orderedProjects.filter((p) => {
-      const matchesCategory =
-        selectedCategory === 'All' ||
-        p.category.toLowerCase() === selectedCategory.toLowerCase();
-
-      const q = searchQuery.toLowerCase().trim();
-      const matchesSearch =
-        !q ||
+    const q = searchQuery.toLowerCase().trim();
+    if (!q) return orderedProjects;
+    return orderedProjects.filter(
+      (p) =>
         p.title.toLowerCase().includes(q) ||
         (p.tagline && p.tagline.toLowerCase().includes(q)) ||
         (p.description && p.description.toLowerCase().includes(q)) ||
-        p.category.toLowerCase().includes(q);
-
-      return matchesCategory && matchesSearch;
-    });
-  }, [orderedProjects, selectedCategory, searchQuery]);
+        p.category.toLowerCase().includes(q)
+    );
+  }, [orderedProjects, searchQuery]);
 
   // Calculate totals
   const totalRaised = useMemo(() => {
@@ -73,26 +56,6 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
       {/* Page Hero Header Banner */}
       <section className="dedicated-page-hero">
         <div className="container">
-          {/* Breadcrumbs & Back Navigation */}
-          <div className="page-breadcrumb-nav">
-            <button
-              type="button"
-              onClick={onBackToHome}
-              className="page-back-btn"
-              title="Return to Home Page"
-            >
-              <ArrowLeft size={16} />
-              <span>Back to Home</span>
-            </button>
-            <div className="page-breadcrumbs">
-              <span className="breadcrumb-link" onClick={onBackToHome}>
-                Home
-              </span>
-              <ChevronRight size={14} className="breadcrumb-separator" />
-              <span className="breadcrumb-current">Projects & Causes</span>
-            </div>
-          </div>
-
           <div className="dedicated-hero-content text-center max-w-3xl mx-auto">
             <span className="section-tag gold inline-flex items-center gap-1.5 mb-3">
               <Sparkles size={14} />
@@ -134,23 +97,8 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
       {/* Main Content Area */}
       <section className="dedicated-content-section">
         <div className="container">
-          {/* Filter & Search Toolbar */}
-          <div className="dedicated-toolbar-wrap">
-            {/* Category Filter Pills */}
-            <div className="category-filter-bar flex-1">
-              {categories.map((cat) => (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => setSelectedCategory(cat)}
-                  className={`category-pill ${selectedCategory === cat ? 'active' : ''}`}
-                >
-                  {cat === 'All' ? 'All Causes' : cat}
-                </button>
-              ))}
-            </div>
-
-            {/* Search Input Box */}
+          {/* Search Bar (No Category Filters) */}
+          <div className="dedicated-toolbar-wrap search-only">
             <div className="dedicated-search-box">
               <Search size={16} className="text-slate-400 flex-shrink-0" />
               <input
@@ -173,26 +121,20 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
             </div>
           </div>
 
-          {/* Results Summary Bar */}
-          <div className="dedicated-results-meta">
-            <span className="results-count-text">
-              Showing <strong>{filteredProjects.length}</strong> of {orderedProjects.length} initiatives
-              {selectedCategory !== 'All' && ` under "${selectedCategory}"`}
-              {searchQuery && ` matching "${searchQuery}"`}
-            </span>
-            {(selectedCategory !== 'All' || searchQuery) && (
+          {searchQuery.trim() && (
+            <div className="dedicated-results-meta">
+              <span className="results-count-text">
+                Showing <strong>{filteredProjects.length}</strong> of {orderedProjects.length} initiatives matching &quot;{searchQuery.trim()}&quot;
+              </span>
               <button
                 type="button"
-                onClick={() => {
-                  setSelectedCategory('All');
-                  setSearchQuery('');
-                }}
+                onClick={() => setSearchQuery('')}
                 className="clear-all-filters-btn"
               >
-                Reset Filters
+                Clear Search
               </button>
-            )}
-          </div>
+            </div>
+          )}
 
           {/* Projects Cards Grid */}
           {filteredProjects.length > 0 ? (
@@ -308,20 +250,23 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
           ) : (
             <div className="empty-state-card text-center py-16">
               <Heart size={44} className="mx-auto text-blue-600 mb-3 opacity-60" />
-              <h3 className="text-lg font-bold text-slate-900 mb-1">No Projects Found</h3>
+              <h3 className="text-lg font-bold text-slate-900 mb-1">
+                {searchQuery.trim() ? 'No Matching Projects' : 'No Projects Available'}
+              </h3>
               <p className="text-sm text-slate-600 max-w-md mx-auto mb-4">
-                We couldn't find any initiatives matching your selected filters. Try searching with different keywords.
+                {searchQuery.trim()
+                  ? `No initiatives matched "${searchQuery.trim()}". Try a different keyword.`
+                  : 'Initiatives and community drives will appear here soon.'}
               </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setSelectedCategory('All');
-                  setSearchQuery('');
-                }}
-                className="btn-primary text-sm px-5 py-2.5"
-              >
-                View All Projects
-              </button>
+              {searchQuery.trim() && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  className="btn-primary text-sm px-5 py-2.5"
+                >
+                  Show All Projects
+                </button>
+              )}
             </div>
           )}
 

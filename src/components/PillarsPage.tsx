@@ -3,7 +3,6 @@ import {
   ArrowLeft,
   ArrowRight,
   Award,
-  ChevronRight,
   Crown,
   MapPin,
   Search,
@@ -75,26 +74,6 @@ export const PillarsPage: React.FC<PillarsPageProps> = ({
       {/* Page Hero Header Banner */}
       <section className="dedicated-page-hero">
         <div className="container">
-          {/* Breadcrumbs & Back Navigation */}
-          <div className="page-breadcrumb-nav">
-            <button
-              type="button"
-              onClick={onBackToHome}
-              className="page-back-btn"
-              title="Return to Home Page"
-            >
-              <ArrowLeft size={16} />
-              <span>Back to Home</span>
-            </button>
-            <div className="page-breadcrumbs">
-              <span className="breadcrumb-link" onClick={onBackToHome}>
-                Home
-              </span>
-              <ChevronRight size={14} className="breadcrumb-separator" />
-              <span className="breadcrumb-current">RCE Pillars & Leadership</span>
-            </div>
-          </div>
-
           <div className="dedicated-hero-content text-center max-w-3xl mx-auto">
             <span className="section-tag gold inline-flex items-center gap-1.5 mb-3">
               <Crown size={14} />

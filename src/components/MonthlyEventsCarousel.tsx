@@ -171,11 +171,7 @@ export const MonthlyEventsCarousel: React.FC<MonthlyEventsCarouselProps> = ({ it
                   </div>
 
                   <div className="monthly-marquee-caption">
-                    <span className="monthly-marquee-cat">{item.category || 'Constant Event'}</span>
                     <h3 className="monthly-marquee-title">{item.title}</h3>
-                    <span className="monthly-marquee-sub">
-                      {item.chiefGuest ? `VIP: ${item.chiefGuest}` : item.schedule}
-                    </span>
                   </div>
                 </button>
               );
