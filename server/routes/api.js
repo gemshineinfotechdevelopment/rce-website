@@ -29,6 +29,10 @@ const {
   createActivity,
   updateActivity,
   deleteActivity,
+  getMonthlyEvents,
+  createMonthlyEvent,
+  updateMonthlyEvent,
+  deleteMonthlyEvent,
   joinClub,
   makeDonation,
   submitContact,
@@ -133,6 +137,13 @@ router.post("/activities", createActivity);
 router.put("/activities/:id", updateActivity);
 router.patch("/activities/:id", updateActivity);
 router.delete("/activities/:id", deleteActivity);
+
+// Monthly Constant Events Carousel Management (CRUD)
+router.get("/monthly-events", getMonthlyEvents);
+router.post("/monthly-events", createMonthlyEvent);
+router.put("/monthly-events/:id", updateMonthlyEvent);
+router.patch("/monthly-events/:id", updateMonthlyEvent);
+router.delete("/monthly-events/:id", deleteMonthlyEvent);
 
 // Gallery Photos Management (CRUD)
 router.post("/gallery", createGalleryItem);

@@ -15,12 +15,15 @@ export interface ClubStats {
   recentDonationsCount?: number;
 }
 
+export type ProjectActionType = 'donate' | 'register';
+
 export interface ProjectItem {
   id: string;
   title: string;
   category: string;
   tagline: string;
   description: string;
+  actionType?: ProjectActionType;
   goal: number;
   raised: number;
   volunteersEnrolled: number;
@@ -31,6 +34,13 @@ export interface ProjectItem {
   image: string;
   highlights: string[];
 }
+
+export const getProjectActionType = (project?: Partial<ProjectItem> | null): ProjectActionType => {
+  if (project?.actionType === 'register' || project?.actionType === 'donate') {
+    return project.actionType;
+  }
+  return project?.formUrl && project.formUrl.trim() ? 'register' : 'donate';
+};
 
 export const DEFAULT_MARATHON_PROJECT: ProjectItem = {
   id: 'proj-white-marathon-2026',
@@ -60,6 +70,7 @@ export const DEFAULT_MARATHON_PROJECT: ProjectItem = {
   beneficiaries: 'All Age Groups (5 to 50+) • 8 Kms',
   badge: 'Oct 25, 2026 • Entry ₹5/-',
   featured: true,
+  actionType: 'register',
   formUrl: 'https://forms.gle/kkk95FK9MJSzjWki7',
   image: 'https://images.unsplash.com/photo-1530549387789-4c1017266635?auto=format&fit=crop&w=800&q=80',
   highlights: [
@@ -962,6 +973,121 @@ export const DEFAULT_ACTIVITIES: ActivityItem[] = [
   },
 ];
 
+export interface MonthlyEventItem {
+  id: string;
+  month: string;
+  title: string;
+  schedule: string;
+  category: string;
+  location: string;
+  chiefGuest?: string;
+  leader?: string;
+  description: string;
+  image: string;
+  status?: string;
+}
+
+export const DEFAULT_MONTHLY_EVENTS: MonthlyEventItem[] = [
+  {
+    id: 'mev-jan-1',
+    month: 'January',
+    title: 'Pongal Harvest Annadanam & Student Kit Drive',
+    schedule: '2nd Week • Every January',
+    category: 'Community & Seva',
+    location: 'Sivakasi & Rural Schools',
+    chiefGuest: 'Dr. M. Sundaram (District Welfare Officer)',
+    leader: 'Aravindhan K. & Annapoorna Wing',
+    description:
+      'Festival meal distribution and ₹5 Paadasaalai study kit gifting to 500+ rural students and senior citizens.',
+    image: 'https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&w=900&q=80',
+    status: 'Constant Monthly',
+  },
+  {
+    id: 'mev-feb-1',
+    month: 'February',
+    title: 'Arogya Free Eye & Cataract Screening Camp',
+    schedule: '1st Sunday • Every February',
+    category: 'Healthcare',
+    location: 'Sivakasi Community Hall',
+    chiefGuest: 'Dr. Rajeshwar Rao (Visiting Ophthalmologist)',
+    leader: 'Priya Dharshini & Medical Wing',
+    description:
+      'Zero-cost vision screening, free spectacles distribution, and sponsored cataract surgeries with medical partners.',
+    image: 'https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=900&q=80',
+    status: 'Constant Monthly',
+  },
+  {
+    id: 'mev-mar-1',
+    month: 'March',
+    title: 'Board Exam Booster & Career Guidance Conclave',
+    schedule: '2nd Saturday • Every March',
+    category: 'Education',
+    location: 'Govt. Hr. Sec. School Campus, Sivakasi',
+    chiefGuest: 'Prof. K. Subramanian (Principal & Career Mentor)',
+    leader: 'Meenakshi Sundaram & Education Wing',
+    description:
+      'Free revision workbooks, exam stationery kits, and subject mentor counseling for Class 10 & 12 students.',
+    image: 'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=900&q=80',
+    status: 'Constant Monthly',
+  },
+  {
+    id: 'mev-jun-1',
+    month: 'June',
+    title: 'Back-to-School Bag & ₹5 Paadasaalai Enrollment',
+    schedule: '1st Week • Every June',
+    category: 'Education',
+    location: 'All RCE Paadasaalai Hubs',
+    chiefGuest: 'Tmt. V. Lakshmi (Block Educational Officer)',
+    leader: 'Divya Bharathi & RCE Academic Mentors',
+    description:
+      'Distributing school bags, notebooks, and uniforms to underprivileged children for the new academic year.',
+    image: 'https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=900&q=80',
+    status: 'Constant Monthly',
+  },
+  {
+    id: 'mev-aug-1',
+    month: 'August',
+    title: 'Independence Green Earth Native Plantation Drive',
+    schedule: 'August 15 • Every Year',
+    category: 'Environment',
+    location: 'Virudhunagar School Yards & Parks',
+    chiefGuest: 'Thiru S. Karthik (Forest Range Officer)',
+    leader: 'Senthil Nathan & RCE Eco-Care Wing',
+    description:
+      'Planting 1,000+ native Miyawaki saplings with students, eco-volunteers, and local civic bodies.',
+    image: 'https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=900&q=80',
+    status: 'Constant Monthly',
+  },
+  {
+    id: 'mev-oct-1',
+    month: 'October',
+    title: 'White Marathon — Run for Better Tomorrow',
+    schedule: 'Last Sunday • Every October',
+    category: 'Youth & Sports',
+    location: 'Tr. N.R.K.R. Arts Club, Sivakasi',
+    chiefGuest: 'Chief Athletic Stewards & Civic Dignitaries',
+    leader: 'Karthikeyan R. & RCE Marathon Committee',
+    description:
+      'Flagship 8 KM community run uniting all age groups for education, fitness, and civic awareness.',
+    image: 'https://images.unsplash.com/photo-1530549387789-4c1017266635?auto=format&fit=crop&w=900&q=80',
+    status: 'Constant Monthly',
+  },
+  {
+    id: 'mev-dec-1',
+    month: 'December',
+    title: 'Winter Warmth Blanket & Night Relief Drive',
+    schedule: '3rd Weekend • Every December',
+    category: 'Relief & Care',
+    location: 'GH Shelters & Bus Terminus',
+    chiefGuest: 'Rtn. P. Natarajan (Community Patron)',
+    leader: 'RCE Relief Volunteers & Night Seva Wing',
+    description:
+      'Night-time distribution of warm blankets, dry rations, and hot meals to homeless elderly and hospital attendants.',
+    image: 'https://images.unsplash.com/photo-1593113598332-cd288d649433?auto=format&fit=crop&w=900&q=80',
+    status: 'Constant Monthly',
+  },
+];
+
 export interface AdminData {
   stats: ClubStats;
   adminUsername?: string;
@@ -974,6 +1100,7 @@ export interface AdminData {
   stories?: StoryItem[];
   leadershipPillars?: LeadershipPillar[];
   activities?: ActivityItem[];
+  monthlyEvents?: MonthlyEventItem[];
   gallery?: GalleryItem[];
   videos?: VideoItem[];
   siteContent?: SiteContent;
@@ -1323,6 +1450,53 @@ export const deleteClubActivityApi = async (id: string) => {
   });
   const data = await res.json();
   if (!res.ok) throw new Error(data.message || 'Failed to delete activity routine');
+  return data;
+};
+
+// ==========================================
+// MONTHLY CONSTANT EVENTS CAROUSEL API CALLS
+// ==========================================
+
+export const fetchMonthlyEvents = async (): Promise<MonthlyEventItem[]> => {
+  try {
+    const res = await fetch(`${API_BASE}/api/monthly-events`);
+    if (!res.ok) throw new Error('Failed to fetch monthly events');
+    const json = await res.json();
+    return Array.isArray(json.data) && json.data.length > 0 ? json.data : DEFAULT_MONTHLY_EVENTS;
+  } catch (error) {
+    console.warn('Backend unavailable, using default monthly events:', error);
+    return DEFAULT_MONTHLY_EVENTS;
+  }
+};
+
+export const createMonthlyEventApi = async (payload: Partial<MonthlyEventItem>) => {
+  const res = await fetch(`${API_BASE}/api/monthly-events`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message || 'Failed to add monthly carousel event');
+  return data;
+};
+
+export const updateMonthlyEventApi = async (id: string, payload: Partial<MonthlyEventItem>) => {
+  const res = await fetch(`${API_BASE}/api/monthly-events/${id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message || 'Failed to update monthly carousel event');
+  return data;
+};
+
+export const deleteMonthlyEventApi = async (id: string) => {
+  const res = await fetch(`${API_BASE}/api/monthly-events/${id}`, {
+    method: 'DELETE',
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message || 'Failed to delete monthly carousel event');
   return data;
 };
 

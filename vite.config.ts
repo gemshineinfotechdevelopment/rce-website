@@ -1,6 +1,6 @@
 import react from '@vitejs/plugin-react'
 import path from 'path'
-import { defineConfig, loadEnv } from 'vite'
+import { createLogger, defineConfig, loadEnv } from 'vite'
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
@@ -16,7 +16,33 @@ export default defineConfig(({ mode }) => {
   // Backend API port (default: http://localhost:5024)
   const apiTarget = env.VITE_API_BACKEND_PORT || env.BACKEND_URL || 'http://localhost:5024'
 
+  // Custom logger to suppress repetitive ECONNREFUSED proxy stack-trace floods
+  const baseLogger = createLogger()
+  let lastOfflineNoticeAt = 0
+  const customLogger = {
+    ...baseLogger,
+    error(msg: string, options?: Parameters<typeof baseLogger.error>[1]) {
+      const errMsg = typeof msg === 'string' ? msg : String(msg)
+      const rawErr = options?.error ? String(options.error) : ''
+      if (
+        errMsg.includes('http proxy error:') &&
+        (errMsg.includes('ECONNREFUSED') || rawErr.includes('ECONNREFUSED'))
+      ) {
+        const now = Date.now()
+        if (now - lastOfflineNoticeAt > 15000) {
+          lastOfflineNoticeAt = now
+          baseLogger.warn(
+            `[vite] Backend server (${apiTarget}) is offline or still starting. Using frontend fallback data until backend is ready (run "npm run dev" or "npm run server").`
+          )
+        }
+        return
+      }
+      baseLogger.error(msg, options)
+    },
+  }
+
   return {
+    customLogger,
     plugins: [react()],
     // Direct Vite to read .env from src folder
     envDir: path.resolve(currentDir, 'src'),

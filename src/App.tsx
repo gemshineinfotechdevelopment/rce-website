@@ -10,6 +10,7 @@ import { PillarsPage } from './components/PillarsPage';
 import { ActivityPage } from './components/ActivityPage';
 import { StoriesSection } from './components/StoriesSection';
 import { VideoShowcase } from './components/VideoShowcase';
+import { MonthlyEventsCarousel } from './components/MonthlyEventsCarousel';
 import { GallerySection } from './components/GallerySection';
 import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
@@ -23,12 +24,14 @@ import {
   fetchClubStories,
   fetchClubPillars,
   fetchClubActivities,
+  fetchMonthlyEvents,
   fetchGallery,
   fetchClubVideos,
   fetchSiteContent,
   DEFAULT_SITE_CONTENT,
   DEFAULT_LEADERSHIP_PILLARS,
   DEFAULT_ACTIVITIES,
+  DEFAULT_MONTHLY_EVENTS,
 } from './services/api';
 import type {
   ClubStats,
@@ -37,6 +40,7 @@ import type {
   StoryItem,
   LeadershipPillar,
   ActivityItem,
+  MonthlyEventItem,
   GalleryItem,
   VideoItem,
   SiteContent,
@@ -62,6 +66,7 @@ function App() {
   const [stories, setStories] = useState<StoryItem[]>([]);
   const [leadershipPillars, setLeadershipPillars] = useState<LeadershipPillar[]>(DEFAULT_LEADERSHIP_PILLARS);
   const [activities, setActivities] = useState<ActivityItem[]>(DEFAULT_ACTIVITIES);
+  const [monthlyEvents, setMonthlyEvents] = useState<MonthlyEventItem[]>(DEFAULT_MONTHLY_EVENTS);
   const [gallery, setGallery] = useState<GalleryItem[]>([]);
   const [videos, setVideos] = useState<VideoItem[]>([]);
   const [siteContent, setSiteContent] = useState<SiteContent>(DEFAULT_SITE_CONTENT);
@@ -121,13 +126,14 @@ function App() {
   const loadAllData = async () => {
     setIsSyncingStats(true);
     try {
-      const [statsData, projectsData, eventsData, storiesData, pillarsData, activitiesData, galleryData, videosData, contentData] = await Promise.all([
+      const [statsData, projectsData, eventsData, storiesData, pillarsData, activitiesData, monthlyEventsData, galleryData, videosData, contentData] = await Promise.all([
         fetchClubStats(),
         fetchClubProjects(),
         fetchClubEvents(),
         fetchClubStories(),
         fetchClubPillars(),
         fetchClubActivities(),
+        fetchMonthlyEvents(),
         fetchGallery(),
         fetchClubVideos(),
         fetchSiteContent(),
@@ -139,6 +145,7 @@ function App() {
       if (storiesData?.length) setStories(storiesData);
       if (pillarsData?.length) setLeadershipPillars(pillarsData);
       if (activitiesData?.length) setActivities(activitiesData);
+      if (monthlyEventsData?.length) setMonthlyEvents(monthlyEventsData);
       if (galleryData?.length) setGallery(galleryData);
       if (videosData?.length) setVideos(videosData);
       if (contentData) setSiteContent(contentData);
@@ -425,6 +432,8 @@ function App() {
           onRefreshStats={handleRefreshStats}
           isLoading={isSyncingStats}
         />
+
+        <MonthlyEventsCarousel items={monthlyEvents} />
 
         <VideoShowcase videos={videos} />
 

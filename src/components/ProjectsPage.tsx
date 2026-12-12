@@ -14,7 +14,7 @@ import {
   Eye,
 } from 'lucide-react';
 import type { ProjectItem } from '../services/api';
-import { getSafeImageUrl, sortProjectsMarathonFirst } from '../services/api';
+import { getSafeImageUrl, getProjectActionType, sortProjectsMarathonFirst } from '../services/api';
 
 interface ProjectsPageProps {
   projects: ProjectItem[];
@@ -197,6 +197,7 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
           {filteredProjects.length > 0 ? (
             <div className="projects-grid">
               {filteredProjects.map((project, index) => {
+                const actionType = getProjectActionType(project);
                 const percent = Math.min(
                   100,
                   Math.round(((project.raised || 0) / (project.goal || 1)) * 100)
@@ -245,20 +246,22 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
                         </ul>
                       )}
 
-                      {/* Fund Progress Bar */}
-                      <div className="project-progress-wrap">
-                        <div className="progress-labels">
-                          <span className="raised-label">
-                            Raised: <strong>₹{(project.raised || 0).toLocaleString('en-IN')}</strong>
-                          </span>
-                          <span className="goal-label">
-                            Goal: ₹{(project.goal || 0).toLocaleString('en-IN')}
-                          </span>
+                      {/* Fundraising Progress Bar (only when project mode is Donate / Fundraise) */}
+                      {actionType === 'donate' && (
+                        <div className="project-progress-wrap">
+                          <div className="progress-labels">
+                            <span className="raised-label">
+                              Raised: <strong>₹{(project.raised || 0).toLocaleString('en-IN')}</strong>
+                            </span>
+                            <span className="goal-label">
+                              Goal: ₹{(project.goal || 0).toLocaleString('en-IN')}
+                            </span>
+                          </div>
+                          <div className="progress-track" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}>
+                            <div className="progress-fill" style={{ width: `${percent}%` }}></div>
+                          </div>
                         </div>
-                        <div className="progress-track" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}>
-                          <div className="progress-fill" style={{ width: `${percent}%` }}></div>
-                        </div>
-                      </div>
+                      )}
 
                       {/* Action Buttons */}
                       <div className="project-card-actions-row">
@@ -271,17 +274,28 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
                           <Eye size={14} />
                           <span>Details</span>
                         </button>
-                        {project.formUrl ? (
-                          <a
-                            href={project.formUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="btn-card-register-now"
-                            title={`Register for ${project.title}`}
-                          >
-                            <span>Register Now</span>
-                            <ExternalLink size={14} />
-                          </a>
+                        {actionType === 'register' ? (
+                          project.formUrl ? (
+                            <a
+                              href={project.formUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="btn-card-register-now"
+                              title={`Register for ${project.title}`}
+                            >
+                              <span>Register Now</span>
+                              <ExternalLink size={14} />
+                            </a>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => setSelectedProject(project)}
+                              className="btn-card-register-now"
+                            >
+                              <span>Register Info</span>
+                              <ArrowRight size={14} />
+                            </button>
+                          )
                         ) : (
                           <button
                             type="button"
@@ -423,7 +437,7 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
                   <X size={18} />
                 </button>
                 <div className="footer-right-actions">
-                  {selectedProject.formUrl && (
+                  {getProjectActionType(selectedProject) === 'register' && selectedProject.formUrl && (
                     <a
                       href={selectedProject.formUrl}
                       target="_blank"
@@ -434,18 +448,20 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
                       <ExternalLink size={15} />
                     </a>
                   )}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const title = selectedProject.title;
-                      setSelectedProject(null);
-                      onOpenDonate(title);
-                    }}
-                    className="btn-modal-connect"
-                  >
-                    <span>Support / Donate</span>
-                    <ArrowRight size={16} />
-                  </button>
+                  {getProjectActionType(selectedProject) === 'donate' && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const title = selectedProject.title;
+                        setSelectedProject(null);
+                        onOpenDonate(title);
+                      }}
+                      className="btn-modal-connect"
+                    >
+                      <span>Support / Donate</span>
+                      <ArrowRight size={16} />
+                    </button>
+                  )}
                 </div>
               </div>
             </div>

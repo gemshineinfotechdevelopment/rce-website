@@ -771,6 +771,100 @@ let activitiesList = [
   },
 ];
 
+let monthlyEventsList = [
+  {
+    id: "mev-jan-1",
+    month: "January",
+    title: "Pongal Harvest Annadanam & Student Kit Drive",
+    schedule: "2nd Week • Every January",
+    category: "Community & Seva",
+    location: "Sivakasi & Rural Schools",
+    chiefGuest: "Dr. M. Sundaram (District Welfare Officer)",
+    leader: "Aravindhan K. & Annapoorna Wing",
+    description: "Festival meal distribution and ₹5 Paadasaalai study kit gifting to 500+ rural students and senior citizens.",
+    image: "https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&w=900&q=80",
+    status: "Constant Monthly",
+  },
+  {
+    id: "mev-feb-1",
+    month: "February",
+    title: "Arogya Free Eye & Cataract Screening Camp",
+    schedule: "1st Sunday • Every February",
+    category: "Healthcare",
+    location: "Sivakasi Community Hall",
+    chiefGuest: "Dr. Rajeshwar Rao (Visiting Ophthalmologist)",
+    leader: "Priya Dharshini & Medical Wing",
+    description: "Zero-cost vision screening, free spectacles distribution, and sponsored cataract surgeries with medical partners.",
+    image: "https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=900&q=80",
+    status: "Constant Monthly",
+  },
+  {
+    id: "mev-mar-1",
+    month: "March",
+    title: "Board Exam Booster & Career Guidance Conclave",
+    schedule: "2nd Saturday • Every March",
+    category: "Education",
+    location: "Govt. Hr. Sec. School Campus, Sivakasi",
+    chiefGuest: "Prof. K. Subramanian (Principal & Career Mentor)",
+    leader: "Meenakshi Sundaram & Education Wing",
+    description: "Free revision workbooks, exam stationery kits, and subject mentor counseling for Class 10 & 12 students.",
+    image: "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=900&q=80",
+    status: "Constant Monthly",
+  },
+  {
+    id: "mev-jun-1",
+    month: "June",
+    title: "Back-to-School Bag & ₹5 Paadasaalai Enrollment",
+    schedule: "1st Week • Every June",
+    category: "Education",
+    location: "All RCE Paadasaalai Hubs",
+    chiefGuest: "Tmt. V. Lakshmi (Block Educational Officer)",
+    leader: "Divya Bharathi & RCE Academic Mentors",
+    description: "Distributing school bags, notebooks, and uniforms to underprivileged children for the new academic year.",
+    image: "https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=900&q=80",
+    status: "Constant Monthly",
+  },
+  {
+    id: "mev-aug-1",
+    month: "August",
+    title: "Independence Green Earth Native Plantation Drive",
+    schedule: "August 15 • Every Year",
+    category: "Environment",
+    location: "Virudhunagar School Yards & Parks",
+    chiefGuest: "Thiru S. Karthik (Forest Range Officer)",
+    leader: "Senthil Nathan & RCE Eco-Care Wing",
+    description: "Planting 1,000+ native Miyawaki saplings with students, eco-volunteers, and local civic bodies.",
+    image: "https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=900&q=80",
+    status: "Constant Monthly",
+  },
+  {
+    id: "mev-oct-1",
+    month: "October",
+    title: "White Marathon — Run for Better Tomorrow",
+    schedule: "Last Sunday • Every October",
+    category: "Youth & Sports",
+    location: "Tr. N.R.K.R. Arts Club, Sivakasi",
+    chiefGuest: "Chief Athletic Stewards & Civic Dignitaries",
+    leader: "Karthikeyan R. & RCE Marathon Committee",
+    description: "Flagship 8 KM community run uniting all age groups for education, fitness, and civic awareness.",
+    image: "https://images.unsplash.com/photo-1530549387789-4c1017266635?auto=format&fit=crop&w=900&q=80",
+    status: "Constant Monthly",
+  },
+  {
+    id: "mev-dec-1",
+    month: "December",
+    title: "Winter Warmth Blanket & Night Relief Drive",
+    schedule: "3rd Weekend • Every December",
+    category: "Relief & Care",
+    location: "GH Shelters & Bus Terminus",
+    chiefGuest: "Rtn. P. Natarajan (Community Patron)",
+    leader: "RCE Relief Volunteers & Night Seva Wing",
+    description: "Night-time distribution of warm blankets, dry rations, and hot meals to homeless elderly and hospital attendants.",
+    image: "https://images.unsplash.com/photo-1593113598332-cd288d649433?auto=format&fit=crop&w=900&q=80",
+    status: "Constant Monthly",
+  },
+];
+
 function extractYoutubeId(url = "") {
   if (!url) return "";
   const match = url.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|shorts\/|watch\?.+&v=))([\w-]{11})/);
@@ -843,6 +937,7 @@ async function saveDataToDB() {
       storiesList,
       leadershipPillarsList,
       activitiesList,
+      monthlyEventsList,
       galleryList,
       videosList,
       volunteerApplications,
@@ -903,6 +998,7 @@ async function syncWithDatabase() {
       if (existing.storiesList?.length) storiesList = existing.storiesList;
       if (existing.leadershipPillarsList?.length) leadershipPillarsList = existing.leadershipPillarsList;
       if (existing.activitiesList?.length) activitiesList = existing.activitiesList;
+      if (existing.monthlyEventsList?.length) monthlyEventsList = existing.monthlyEventsList;
       if (existing.galleryList?.length) galleryList = existing.galleryList;
       if (existing.videosList?.length) videosList = existing.videosList;
       if (existing.volunteerApplications?.length) volunteerApplications = existing.volunteerApplications;
@@ -951,6 +1047,7 @@ function saveDataToFile(syncToDB = true) {
       storiesList,
       leadershipPillarsList,
       activitiesList,
+      monthlyEventsList,
       galleryList,
       videosList,
       volunteerApplications,
@@ -980,6 +1077,7 @@ function loadDataFromFile() {
       if (state.storiesList) storiesList = state.storiesList;
       if (state.leadershipPillarsList) leadershipPillarsList = state.leadershipPillarsList;
       if (state.activitiesList) activitiesList = state.activitiesList;
+      if (state.monthlyEventsList && state.monthlyEventsList.length > 0) monthlyEventsList = state.monthlyEventsList;
       if (state.galleryList) galleryList = state.galleryList;
       if (state.videosList && state.videosList.length > 0) videosList = state.videosList;
       if (state.volunteerApplications) volunteerApplications = state.volunteerApplications;
@@ -1434,6 +1532,84 @@ const deleteActivity = (req, res) => {
 };
 
 // ==========================================
+// Constant Monthly Events Carousel CRUD
+// ==========================================
+
+const getMonthlyEvents = (req, res) => {
+  res.json({
+    success: true,
+    count: monthlyEventsList.length,
+    data: monthlyEventsList
+  });
+};
+
+const createMonthlyEvent = (req, res) => {
+  const { month, title, schedule, category, location, chiefGuest, leader, description, image, status } = req.body;
+  if (!month || !title) {
+    return res.status(400).json({
+      success: false,
+      message: "Month and Event Title are required."
+    });
+  }
+
+  const newItem = {
+    id: "mev-" + Date.now(),
+    month: String(month).trim(),
+    title: String(title).trim(),
+    schedule: schedule ? String(schedule).trim() : `Every ${String(month).trim()}`,
+    category: category ? String(category).trim() : "Community Service",
+    location: location ? String(location).trim() : "RCE Chapter Hub",
+    chiefGuest: chiefGuest ? String(chiefGuest).trim() : "",
+    leader: leader ? String(leader).trim() : "RCE Volunteer Leadership",
+    description: description ? String(description).trim() : "Constant monthly RCE social initiative.",
+    image: image || "",
+    status: status || "Constant Monthly"
+  };
+
+  monthlyEventsList.unshift(newItem);
+  saveDataToFile();
+
+  res.status(201).json({
+    success: true,
+    message: "Monthly carousel event added successfully!",
+    data: newItem
+  });
+};
+
+const updateMonthlyEvent = (req, res) => {
+  const { id } = req.params;
+  const index = monthlyEventsList.findIndex((m) => m.id === id);
+  if (index === -1) {
+    return res.status(404).json({ success: false, message: "Monthly event not found" });
+  }
+
+  monthlyEventsList[index] = {
+    ...monthlyEventsList[index],
+    ...req.body,
+    id: monthlyEventsList[index].id
+  };
+
+  saveDataToFile();
+
+  res.json({
+    success: true,
+    message: "Monthly carousel event updated successfully!",
+    data: monthlyEventsList[index]
+  });
+};
+
+const deleteMonthlyEvent = (req, res) => {
+  const { id } = req.params;
+  monthlyEventsList = monthlyEventsList.filter((m) => m.id !== id);
+  saveDataToFile();
+
+  res.json({
+    success: true,
+    message: "Monthly carousel event removed."
+  });
+};
+
+// ==========================================
 // STATS CONTROLLERS
 // ==========================================
 
@@ -1489,10 +1665,15 @@ const getProjects = (req, res) => {
 };
 
 const createProject = (req, res) => {
-  const { title, category, tagline, description, goal, raised, image, highlights, beneficiaries, badge, formUrl } = req.body;
+  const { title, category, tagline, description, goal, raised, image, highlights, beneficiaries, badge, formUrl, actionType } = req.body;
   if (!title) {
     return res.status(400).json({ success: false, message: "Project title is required." });
   }
+
+  const resolvedActionType =
+    actionType === "register" || actionType === "donate"
+      ? actionType
+      : (formUrl && String(formUrl).trim() ? "register" : "donate");
 
   const newProject = {
     id: "proj-" + Date.now(),
@@ -1500,13 +1681,14 @@ const createProject = (req, res) => {
     category: category || "Education",
     tagline: tagline || "Empowering communities through grassroots action",
     description: description || "Social service initiative organized by RCE Club.",
-    goal: Number(goal) || 100000,
-    raised: Number(raised) || 0,
+    actionType: resolvedActionType,
+    goal: resolvedActionType === "donate" ? (Number(goal) || 100000) : 0,
+    raised: resolvedActionType === "donate" ? (Number(raised) || 0) : 0,
     volunteersEnrolled: 0,
     beneficiaries: beneficiaries || "1,000+ Beneficiaries",
     badge: badge || "Active Initiative",
     featured: false,
-    formUrl: formUrl ? String(formUrl).trim() : "",
+    formUrl: resolvedActionType === "register" && formUrl ? String(formUrl).trim() : "",
     image: image || "https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=800&q=80",
     highlights: Array.isArray(highlights) ? highlights : (highlights ? highlights.split(",").map(s => s.trim()) : ["Volunteer driven", "Community impact"])
   };
@@ -1530,7 +1712,14 @@ const updateProject = (req, res) => {
   }
 
   const existing = projectsList[index];
-  const { title, category, tagline, description, goal, raised, image, highlights, beneficiaries, badge, formUrl } = req.body;
+  const { title, category, tagline, description, goal, raised, image, highlights, beneficiaries, badge, formUrl, actionType } = req.body;
+
+  const resolvedActionType =
+    actionType === "register" || actionType === "donate"
+      ? actionType
+      : (existing.actionType === "register" || existing.actionType === "donate"
+        ? existing.actionType
+        : ((formUrl !== undefined ? formUrl : existing.formUrl) ? "register" : "donate"));
 
   projectsList[index] = {
     ...existing,
@@ -1538,12 +1727,15 @@ const updateProject = (req, res) => {
     category: category !== undefined ? category : existing.category,
     tagline: tagline !== undefined ? tagline : existing.tagline,
     description: description !== undefined ? description : existing.description,
-    goal: goal !== undefined ? Number(goal) : existing.goal,
-    raised: raised !== undefined ? Number(raised) : existing.raised,
+    actionType: resolvedActionType,
+    goal: resolvedActionType === "donate" ? (goal !== undefined ? Number(goal) : existing.goal) : 0,
+    raised: resolvedActionType === "donate" ? (raised !== undefined ? Number(raised) : existing.raised) : 0,
     image: image !== undefined ? image : existing.image,
     beneficiaries: beneficiaries !== undefined ? beneficiaries : existing.beneficiaries,
     badge: badge !== undefined ? badge : existing.badge,
-    formUrl: formUrl !== undefined ? String(formUrl).trim() : existing.formUrl,
+    formUrl: resolvedActionType === "register"
+      ? (formUrl !== undefined ? String(formUrl).trim() : (existing.formUrl || ""))
+      : "",
     highlights: highlights !== undefined
       ? (Array.isArray(highlights) ? highlights : highlights.split(",").map(s => s.trim()))
       : existing.highlights
@@ -1933,6 +2125,7 @@ const getAdminData = (req, res) => {
       stories: storiesList,
       leadershipPillars: leadershipPillarsList,
       activities: activitiesList,
+      monthlyEvents: monthlyEventsList,
       gallery: galleryList,
       videos: videosList,
       siteContent: siteContent
@@ -2111,6 +2304,10 @@ module.exports = {
   createActivity,
   updateActivity,
   deleteActivity,
+  getMonthlyEvents,
+  createMonthlyEvent,
+  updateMonthlyEvent,
+  deleteMonthlyEvent,
   joinClub,
   makeDonation,
   submitContact,

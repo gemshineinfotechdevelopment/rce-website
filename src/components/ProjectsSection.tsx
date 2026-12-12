@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { ArrowRight, CheckCircle2, ExternalLink, Eye, Sparkles, X } from 'lucide-react';
 import type { ProjectItem } from '../services/api';
-import { getSafeImageUrl, sortProjectsMarathonFirst } from '../services/api';
+import { getSafeImageUrl, getProjectActionType, sortProjectsMarathonFirst } from '../services/api';
 
 interface ProjectsSectionProps {
   projects: ProjectItem[];
@@ -62,11 +62,11 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
         {/* Projects Grid */}
         <div className="projects-grid">
           {filteredProjects.map((project, index) => {
+            const actionType = getProjectActionType(project);
             const percentage = Math.min(
               100,
-              Math.round((project.raised / project.goal) * 100)
+              Math.round(((project.raised || 0) / (project.goal || 1)) * 100)
             );
-
             return (
               <div key={project.id} className="project-card card-hover">
                 <div
@@ -106,24 +106,26 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                     </ul>
                   )}
 
-                  {/* Funding / Goal Progress Bar */}
-                  <div className="project-progress-box">
-                    <div className="progress-label-row">
-                      <span className="progress-raised">
-                        Raised: <strong>₹{project.raised.toLocaleString('en-IN')}</strong>
-                      </span>
-                      <span className="progress-goal">
-                        Goal: ₹{project.goal.toLocaleString('en-IN')}
-                      </span>
-                    </div>
+                  {/* Fundraising Progress Bar (only in Donate mode) */}
+                  {actionType === 'donate' && (
+                    <div className="project-progress-box">
+                      <div className="progress-label-row">
+                        <span className="progress-raised">
+                          Raised: <strong>₹{(project.raised || 0).toLocaleString('en-IN')}</strong>
+                        </span>
+                        <span className="progress-goal">
+                          Goal: ₹{(project.goal || 0).toLocaleString('en-IN')}
+                        </span>
+                      </div>
 
-                    <div className="progress-track" role="progressbar" aria-valuenow={percentage} aria-valuemin={0} aria-valuemax={100}>
-                      <div
-                        className="progress-fill"
-                        style={{ width: `${percentage}%` }}
-                      ></div>
+                      <div className="progress-track" role="progressbar" aria-valuenow={percentage} aria-valuemin={0} aria-valuemax={100}>
+                        <div
+                          className="progress-fill"
+                          style={{ width: `${percentage}%` }}
+                        ></div>
+                      </div>
                     </div>
-                  </div>
+                  )}
 
                   {/* Card Action Buttons */}
                   <div className="project-card-actions-row">
@@ -136,17 +138,28 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                       <Eye size={14} />
                       <span>Details</span>
                     </button>
-                    {project.formUrl ? (
-                      <a
-                        href={project.formUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="btn-card-register-now"
-                        title={`Register for ${project.title}`}
-                      >
-                        <span>Register Now</span>
-                        <ExternalLink size={14} />
-                      </a>
+                    {actionType === 'register' ? (
+                      project.formUrl ? (
+                        <a
+                          href={project.formUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="btn-card-register-now"
+                          title={`Register for ${project.title}`}
+                        >
+                          <span>Register Now</span>
+                          <ExternalLink size={14} />
+                        </a>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setSelectedProject(project)}
+                          className="btn-card-register-now"
+                        >
+                          <span>Register Info</span>
+                          <ArrowRight size={14} />
+                        </button>
+                      )
                     ) : (
                       <button
                         type="button"
@@ -261,7 +274,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                   <X size={18} />
                 </button>
                 <div className="footer-right-actions">
-                  {selectedProject.formUrl && (
+                  {getProjectActionType(selectedProject) === 'register' && selectedProject.formUrl && (
                     <a
                       href={selectedProject.formUrl}
                       target="_blank"
@@ -272,18 +285,20 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                       <ExternalLink size={15} />
                     </a>
                   )}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const title = selectedProject.title;
-                      setSelectedProject(null);
-                      onOpenDonate(title);
-                    }}
-                    className="btn-modal-connect"
-                  >
-                    <span>Support / Donate</span>
-                    <ArrowRight size={16} />
-                  </button>
+                  {getProjectActionType(selectedProject) === 'donate' && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const title = selectedProject.title;
+                        setSelectedProject(null);
+                        onOpenDonate(title);
+                      }}
+                      className="btn-modal-connect"
+                    >
+                      <span>Support / Donate</span>
+                      <ArrowRight size={16} />
+                    </button>
+                  )}
                 </div>
               </div>
             </div>

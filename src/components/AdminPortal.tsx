@@ -46,7 +46,8 @@ import {
   MapPin,
   FileText,
   Clock,
-  Activity as ActivityIcon
+  Activity as ActivityIcon,
+  Repeat
 } from 'lucide-react';
 import {
   fetchAdminData,
@@ -79,6 +80,9 @@ import {
   createClubActivityApi,
   updateClubActivityApi,
   deleteClubActivityApi,
+  createMonthlyEventApi,
+  updateMonthlyEventApi,
+  deleteMonthlyEventApi,
   fetchClubVideos,
   createClubVideoApi,
   updateClubVideoApi,
@@ -87,6 +91,7 @@ import {
   getYouTubeThumbnail,
   getStoryCategory,
   getSafeImageUrl,
+  getProjectActionType,
   sortProjectsMarathonFirst,
   DEFAULT_SITE_CONTENT
 } from '../services/api';
@@ -95,11 +100,13 @@ import type {
   VolunteerApplicationRecord,
   DonationRecord,
   ProjectItem,
+  ProjectActionType,
   ClubEvent,
   StoryItem,
   StoryCategory,
   LeadershipPillar,
   ActivityItem,
+  MonthlyEventItem,
   GalleryItem,
   VideoItem,
   PillarItem,
@@ -127,7 +134,8 @@ type AdminTab =
   | 'gallery'
   | 'stories'
   | 'pillars'
-  | 'activity';
+  | 'activity'
+  | 'monthly';
 
 export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDataUpdated }) => {
   // Authentication State
@@ -194,6 +202,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
   const [showAddStory, setShowAddStory] = useState(false);
   const [showAddPillar, setShowAddPillar] = useState(false);
   const [showAddActivity, setShowAddActivity] = useState(false);
+  const [showAddMonthly, setShowAddMonthly] = useState(false);
   const [showAddVideo, setShowAddVideo] = useState(false);
   const [showAddVolunteer, setShowAddVolunteer] = useState(false);
   const [showAddDonation, setShowAddDonation] = useState(false);
@@ -263,6 +272,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
   const [editingStory, setEditingStory] = useState<StoryItem | null>(null);
   const [editingPillar, setEditingPillar] = useState<LeadershipPillar | null>(null);
   const [editingActivity, setEditingActivity] = useState<ActivityItem | null>(null);
+  const [editingMonthlyEvent, setEditingMonthlyEvent] = useState<MonthlyEventItem | null>(null);
   const [editingVideo, setEditingVideo] = useState<VideoItem | null>(null);
 
   // New Video Form State
@@ -293,6 +303,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
   const [projTitle, setProjTitle] = useState('');
   const [projCategory, setProjCategory] = useState('Education');
   const [projTagline, setProjTagline] = useState('');
+  const [projActionType, setProjActionType] = useState<ProjectActionType>('donate');
   const [projGoal, setProjGoal] = useState('300000');
   const [projRaised, setProjRaised] = useState('0');
   const [projBeneficiaries, setProjBeneficiaries] = useState('1,200+ Students');
@@ -339,6 +350,18 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
   const [newActDescription, setNewActDescription] = useState('');
   const [newActImage, setNewActImage] = useState('https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=800&q=80');
   const [newActStatus, setNewActStatus] = useState('Active Daily');
+
+  // Monthly Constant Carousel Create Form State
+  const [newMonthlyMonth, setNewMonthlyMonth] = useState('January');
+  const [newMonthlyTitle, setNewMonthlyTitle] = useState('');
+  const [newMonthlySchedule, setNewMonthlySchedule] = useState('2nd Sunday • Constant Monthly');
+  const [newMonthlyCategory, setNewMonthlyCategory] = useState('Education');
+  const [newMonthlyLocation, setNewMonthlyLocation] = useState('Sivakasi & Rural Hubs');
+  const [newMonthlyChiefGuest, setNewMonthlyChiefGuest] = useState('');
+  const [newMonthlyLeader, setNewMonthlyLeader] = useState('RCE Leadership Wing');
+  const [newMonthlyDescription, setNewMonthlyDescription] = useState('');
+  const [newMonthlyImage, setNewMonthlyImage] = useState('https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=900&q=80');
+  const [newMonthlyStatus, setNewMonthlyStatus] = useState('Constant Monthly');
 
   // Counter Ribbon Edit State
   const [counterLives, setCounterLives] = useState('28450');
@@ -926,6 +949,75 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
     });
   };
 
+  // Monthly Constant Carousel Handlers
+  const handleAddMonthlyEvent = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newMonthlyMonth.trim() || !newMonthlyTitle.trim()) {
+      showNotice('Please select a month and enter event title', true);
+      return;
+    }
+    try {
+      await createMonthlyEventApi({
+        month: newMonthlyMonth.trim(),
+        title: newMonthlyTitle.trim(),
+        schedule: newMonthlySchedule.trim() || `Every ${newMonthlyMonth.trim()}`,
+        category: newMonthlyCategory.trim() || 'Community Service',
+        location: newMonthlyLocation.trim() || 'RCE Chapter Hub',
+        chiefGuest: newMonthlyChiefGuest.trim(),
+        leader: newMonthlyLeader.trim() || 'RCE Leadership Wing',
+        description: newMonthlyDescription.trim() || 'Constant monthly social initiative.',
+        image: newMonthlyImage.trim(),
+        status: newMonthlyStatus || 'Constant Monthly',
+      });
+      showNotice(`${newMonthlyMonth} carousel event added to website!`);
+      setNewMonthlyTitle('');
+      setNewMonthlyChiefGuest('');
+      setNewMonthlyDescription('');
+      setShowAddMonthly(false);
+      await loadData();
+      if (onDataUpdated) onDataUpdated();
+    } catch (err: any) {
+      showNotice(err.message || 'Failed to add monthly event', true);
+    }
+  };
+
+  const handleUpdateMonthlyEvent = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingMonthlyEvent) return;
+    if (!editingMonthlyEvent.month.trim() || !editingMonthlyEvent.title.trim()) {
+      showNotice('Month and event title are required', true);
+      return;
+    }
+    try {
+      await updateMonthlyEventApi(editingMonthlyEvent.id, editingMonthlyEvent);
+      showNotice('Monthly carousel event updated!');
+      setEditingMonthlyEvent(null);
+      await loadData();
+      if (onDataUpdated) onDataUpdated();
+    } catch (err: any) {
+      showNotice(err.message || 'Failed to update monthly event', true);
+    }
+  };
+
+  const handleDeleteMonthlyEvent = (id: string) => {
+    setConfirmDialog({
+      title: 'Delete Monthly Carousel Event',
+      message: 'Remove this recurring event from the monthly carousel above YouTube videos?',
+      confirmLabel: 'Delete Event',
+      isDanger: true,
+      onConfirm: async () => {
+        try {
+          await deleteMonthlyEventApi(id);
+          showNotice('Monthly carousel event removed');
+          await loadData();
+          if (onDataUpdated) onDataUpdated();
+        } catch (err: any) {
+          showNotice(err.message || 'Failed to remove monthly event', true);
+        }
+      },
+    });
+  };
+
   // YouTube Video Handlers
   const handleAddVideo = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -1016,10 +1108,11 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
         title: projTitle,
         category: projCategory,
         tagline: projTagline || 'Grassroots civic and social empowerment project',
-        goal: Number(projGoal) || 100000,
-        raised: Number(projRaised) || 0,
+        actionType: projActionType,
+        goal: projActionType === 'donate' ? (Number(projGoal) || 100000) : 0,
+        raised: projActionType === 'donate' ? (Number(projRaised) || 0) : 0,
         beneficiaries: projBeneficiaries,
-        formUrl: projFormUrl.trim(),
+        formUrl: projActionType === 'register' ? projFormUrl.trim() : '',
         image: projImage,
         description: projDesc || 'Social welfare project organized by RCE Club.',
         highlights: projHighlights.split(',').map((s) => s.trim()),
@@ -1028,6 +1121,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
       setProjTitle('');
       setProjDesc('');
       setProjFormUrl('');
+      setProjActionType('donate');
       setShowAddProject(false);
       await loadData();
       if (onDataUpdated) onDataUpdated();
@@ -1419,14 +1513,18 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
   const pendingVolunteersCount = adminData?.volunteerApplications?.filter((v) => v.status.toLowerCase().includes('pending')).length || 0;
   const newInquiriesCount = adminData?.contactMessages?.filter((m) => m.status.toLowerCase() === 'new').length || 0;
 
-  // Filtered Volunteers List
+  // Filtered Volunteers List (includes Join Us submissions & source)
   const filteredVolunteers = (adminData?.volunteerApplications || []).filter((v) => {
+    const q = volunteerSearch.toLowerCase();
     const matchSearch =
-      v.fullName.toLowerCase().includes(volunteerSearch.toLowerCase()) ||
-      v.email.toLowerCase().includes(volunteerSearch.toLowerCase()) ||
+      v.fullName.toLowerCase().includes(q) ||
+      v.email.toLowerCase().includes(q) ||
       v.phone.includes(volunteerSearch) ||
-      (v.collegeId && v.collegeId.toLowerCase().includes(volunteerSearch.toLowerCase())) ||
-      (v.bloodGroup && v.bloodGroup.toLowerCase().includes(volunteerSearch.toLowerCase()));
+      (v.roleType && v.roleType.toLowerCase().includes(q)) ||
+      (v.city && v.city.toLowerCase().includes(q)) ||
+      (v.heardFrom && v.heardFrom.toLowerCase().includes(q)) ||
+      (v.collegeId && v.collegeId.toLowerCase().includes(q)) ||
+      (v.bloodGroup && v.bloodGroup.toLowerCase().includes(q));
 
     const matchDept = volunteerDeptFilter === 'All' || (v.department && v.department.toLowerCase().includes(volunteerDeptFilter.toLowerCase()));
     const matchStatus = volunteerStatusFilter === 'All' || v.status.toLowerCase().includes(volunteerStatusFilter.toLowerCase());
@@ -1504,14 +1602,15 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
         { label: 'Date Range', value: dateLabel },
       ],
       columns: [
-        { header: 'Ref ID', width: 88, align: 'left' },
-        { header: 'Volunteer Name', width: 118, align: 'left' },
-        { header: 'Dept / Role', width: 124, align: 'left' },
-        { header: 'Blood', width: 54, align: 'center' },
-        { header: 'Contact', width: 104, align: 'left' },
-        { header: 'Domain', width: 118, align: 'left' },
-        { header: 'Status', width: 82, align: 'center' },
-        { header: 'Joined Date', width: 88, align: 'center' },
+        { header: 'Ref ID', width: 82, align: 'left' },
+        { header: 'Volunteer Name', width: 108, align: 'left' },
+        { header: 'Dept / Role', width: 110, align: 'left' },
+        { header: 'Blood', width: 50, align: 'center' },
+        { header: 'Contact', width: 96, align: 'left' },
+        { header: 'Domain', width: 100, align: 'left' },
+        { header: 'How Know Us', width: 96, align: 'left' },
+        { header: 'Status', width: 74, align: 'center' },
+        { header: 'Joined Date', width: 82, align: 'center' },
       ],
       rows: records.map((v) => [
         v.id,
@@ -1520,12 +1619,13 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
         v.bloodGroup || 'O+',
         v.phone,
         v.preferredDomain || 'Field Drives',
+        v.heardFrom || 'Not specified',
         v.status,
         v.joinedAt
           ? new Date(v.joinedAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
           : '-',
       ]),
-      footerTotalRow: ['TOTAL', `${records.length} Volunteers`, `Approved: ${approvedCount}`, '', `Pending: ${pendingCount}`, '', '', ''],
+      footerTotalRow: ['TOTAL', `${records.length} Volunteers`, `Approved: ${approvedCount}`, '', `Pending: ${pendingCount}`, '', '', '', ''],
     });
     showNotice(`Downloaded PDF with ${records.length} volunteer record(s).`);
   };
@@ -1846,7 +1946,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
           >
             <div className="flex items-center gap-3">
               <Users size={18} />
-              <span>Volunteers</span>
+              <span>Join Us / Volunteers</span>
             </div>
             {pendingVolunteersCount > 0 ? (
               <span className="admin-badge-count urgent">{pendingVolunteersCount}</span>
@@ -1986,6 +2086,19 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
             </div>
             <span className="admin-badge-count">{adminData?.activities?.length || 0}</span>
           </button>
+
+          <button
+            type="button"
+            className={`admin-nav-item ${activeTab === 'monthly' ? 'active' : ''}`}
+            onClick={() => { setActiveTab('monthly'); setMobileSidebarOpen(false); }}
+            title={sidebarCollapsed ? `Monthly Carousel (${adminData?.monthlyEvents?.length || 0})` : undefined}
+          >
+            <div className="flex items-center gap-3">
+              <Repeat size={18} />
+              <span>Monthly Carousel</span>
+            </div>
+            <span className="admin-badge-count">{adminData?.monthlyEvents?.length || 0}</span>
+          </button>
         </nav>
 
         {/* Sidebar Footer */}
@@ -2070,6 +2183,12 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                     <span className="admin-title-mobile">Activity</span>
                   </>
                 )}
+                {activeTab === 'monthly' && (
+                  <>
+                    <span className="admin-title-desktop">Monthly Constant Events Carousel</span>
+                    <span className="admin-title-mobile">Monthly Events</span>
+                  </>
+                )}
                 {activeTab === 'events' && (
                   <>
                     <span className="admin-title-desktop">Events</span>
@@ -2084,8 +2203,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                 )}
                 {activeTab === 'volunteers' && (
                   <>
-                    <span className="admin-title-desktop">Volunteer & Member Registry</span>
-                    <span className="admin-title-mobile">Volunteers</span>
+                    <span className="admin-title-desktop">Join Us &amp; Volunteer Registry</span>
+                    <span className="admin-title-mobile">Join Us</span>
                   </>
                 )}
                 {activeTab === 'donations' && (
@@ -2140,7 +2259,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                   <Users size={22} />
                 </div>
                 <div className="kpi-info">
-                  <span className="kpi-label">Volunteers</span>
+                  <span className="kpi-label">Join Us / Volunteers</span>
                   <h3 className="kpi-value">{adminData?.volunteerApplications?.length || 0}</h3>
                   <span className="kpi-subtext text-emerald-600 font-semibold">
                     +{pendingVolunteersCount} Pending Review
@@ -2254,7 +2373,10 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                           <strong>{v.fullName}</strong>
                           <span className="activity-time">{v.department || v.roleType}</span>
                         </div>
-                        <p>{v.roleType} • Blood Group: {v.bloodGroup || 'O+'}</p>
+                        <p>
+                          {v.roleType} • {v.city || 'TN'}
+                          {v.heardFrom ? ` • Source: ${v.heardFrom}` : ''}
+                        </p>
                         <span className={`status-chip ${v.status.toLowerCase().includes('approved') ? 'green' : 'amber'}`}>
                           {v.status}
                         </span>
@@ -2292,7 +2414,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                 <Search size={18} className="text-slate-400" />
                 <input
                   type="text"
-                  placeholder="Search by Name, Dept, Blood Group, Phone..."
+                  placeholder="Search by Name, Phone, Role, How Know Us..."
                   value={volunteerSearch}
                   onChange={(e) => setVolunteerSearch(e.target.value)}
                   className="admin-search-input"
@@ -2408,6 +2530,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                     <th>Blood</th>
                     <th>Contact</th>
                     <th>Domain</th>
+                    <th>How Know Us</th>
                     <th>Status</th>
                     <th className="text-center">Actions</th>
                   </tr>
@@ -2415,7 +2538,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                 <tbody>
                   {filteredVolunteers.length === 0 ? (
                     <tr>
-                      <td colSpan={8} className="text-center py-8 text-slate-500">
+                      <td colSpan={9} className="text-center py-8 text-slate-500">
                         No volunteer records matching current filter.
                       </td>
                     </tr>
@@ -2455,6 +2578,14 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                         <td className="whitespace-nowrap">
                           <span className="text-xs font-bold text-blue-900 whitespace-nowrap" title={vol.skills || vol.preferredDomain}>
                             {vol.preferredDomain || 'Field Drives'}
+                          </span>
+                        </td>
+                        <td className="whitespace-nowrap">
+                          <span
+                            className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 max-w-[180px] truncate"
+                            title={vol.heardFrom || 'Not specified'}
+                          >
+                            {vol.heardFrom || 'Not specified'}
                           </span>
                         </td>
                         <td className="text-center whitespace-nowrap">
@@ -3135,7 +3266,27 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                     />
                   </div>
 
-                  <div className="form-row-3 mb-3">
+                  <div className="form-group mb-3">
+                    <label className="input-sublabel">Live Project Purpose (Choose Mode) *</label>
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setProjActionType('donate')}
+                        className={projActionType === 'donate' ? 'btn-primary text-xs px-4 py-2' : 'btn-outline text-xs px-4 py-2'}
+                      >
+                        💰 Fundraise / Donate for Event
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setProjActionType('register')}
+                        className={projActionType === 'register' ? 'btn-primary text-xs px-4 py-2' : 'btn-outline text-xs px-4 py-2'}
+                      >
+                        📋 Event Registration (Link)
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className={projActionType === 'donate' ? 'form-row-3 mb-3' : 'form-row-2 mb-3'}>
                     <div>
                       <label className="input-sublabel">Category</label>
                       <select
@@ -3151,26 +3302,42 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                         <option value="Culture & Youth">Culture & Youth</option>
                       </select>
                     </div>
-                    <div>
-                      <label className="input-sublabel">Funding Goal (₹)</label>
-                      <input
-                        type="number"
-                        placeholder="300000"
-                        value={projGoal}
-                        onChange={(e) => setProjGoal(e.target.value)}
-                        className="form-input"
-                      />
-                    </div>
-                    <div>
-                      <label className="input-sublabel">Funds Raised So Far (₹)</label>
-                      <input
-                        type="number"
-                        placeholder="0"
-                        value={projRaised}
-                        onChange={(e) => setProjRaised(e.target.value)}
-                        className="form-input"
-                      />
-                    </div>
+                    {projActionType === 'donate' ? (
+                      <>
+                        <div>
+                          <label className="input-sublabel">Funding Goal (₹) *</label>
+                          <input
+                            type="number"
+                            placeholder="300000"
+                            value={projGoal}
+                            onChange={(e) => setProjGoal(e.target.value)}
+                            className="form-input"
+                          />
+                        </div>
+                        <div>
+                          <label className="input-sublabel">Funds Raised So Far (₹)</label>
+                          <input
+                            type="number"
+                            placeholder="0"
+                            value={projRaised}
+                            onChange={(e) => setProjRaised(e.target.value)}
+                            className="form-input"
+                          />
+                        </div>
+                      </>
+                    ) : (
+                      <div>
+                        <label className="input-sublabel">Registration Form URL *</label>
+                        <input
+                          type="url"
+                          required
+                          placeholder="https://forms.gle/..."
+                          value={projFormUrl}
+                          onChange={(e) => setProjFormUrl(e.target.value)}
+                          className="form-input"
+                        />
+                      </div>
+                    )}
                   </div>
 
                   <div className="form-row-2 mb-3">
@@ -3215,17 +3382,6 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                     />
                   </div>
 
-                  <div className="form-group mb-3">
-                    <label className="input-sublabel">Registration Form URL (Optional)</label>
-                    <input
-                      type="url"
-                      placeholder="https://forms.gle/..."
-                      value={projFormUrl}
-                      onChange={(e) => setProjFormUrl(e.target.value)}
-                      className="form-input"
-                    />
-                  </div>
-
                   <div className="form-group mb-4">
                     <label className="input-sublabel">Full Description</label>
                     <textarea
@@ -3257,26 +3413,44 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
             {/* Projects Grid */}
             <div className="admin-cards-grid">
               {sortProjectsMarathonFirst(adminData?.projects || []).map((proj) => {
+                const mode = getProjectActionType(proj);
                 const percent = Math.min(100, Math.round(((proj.raised || 0) / (proj.goal || 1)) * 100));
                 return (
                   <div key={proj.id} className="admin-project-card">
                     <img src={proj.image} alt={proj.title} className="admin-project-thumb" />
                     <div className="admin-project-body">
-                      <div className="flex items-center justify-between mb-1">
+                      <div className="flex items-center justify-between gap-2 mb-1">
                         <span className="event-cat-chip">{proj.category}</span>
+                        <span
+                          className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                            mode === 'register'
+                              ? 'bg-emerald-100 text-emerald-800'
+                              : 'bg-blue-50 text-blue-700'
+                          }`}
+                        >
+                          {mode === 'register' ? '📋 Event Registration' : '💰 Donate / Fundraise'}
+                        </span>
                       </div>
 
                       <h4 className="admin-project-title">{proj.title}</h4>
                       <p className="admin-project-tagline">{proj.tagline}</p>
 
-                      <div className="admin-project-fund-bar">
-                        <div className="fund-bar-fill" style={{ width: `${percent}%` }}></div>
-                      </div>
+                      {mode === 'donate' ? (
+                        <>
+                          <div className="admin-project-fund-bar">
+                            <div className="fund-bar-fill" style={{ width: `${percent}%` }}></div>
+                          </div>
 
-                      <div className="admin-project-stats-row">
-                        <span>₹{(proj.raised || 0).toLocaleString('en-IN')} ({percent}%)</span>
-                        <span>Goal: ₹{(proj.goal || 0).toLocaleString('en-IN')}</span>
-                      </div>
+                          <div className="admin-project-stats-row">
+                            <span>₹{(proj.raised || 0).toLocaleString('en-IN')} ({percent}%)</span>
+                            <span>Goal: ₹{(proj.goal || 0).toLocaleString('en-IN')}</span>
+                          </div>
+                        </>
+                      ) : (
+                        <div className="text-xs text-emerald-700 font-semibold py-2">
+                          {proj.formUrl ? 'Registration Link Attached' : 'Live Event Registration'}
+                        </div>
+                      )}
 
                       <div className="admin-card-footer-corners">
                         <button
@@ -5251,6 +5425,246 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
             </div>
           );
         })()}
+
+        {/* ==============================================================
+            TAB: MONTHLY CONSTANT CAROUSEL MANAGER
+           ============================================================== */}
+        {activeTab === 'monthly' && (() => {
+          const allMonthly = adminData?.monthlyEvents || [];
+          const monthNames = [
+            'January', 'February', 'March', 'April', 'May', 'June',
+            'July', 'August', 'September', 'October', 'November', 'December',
+          ];
+          return (
+            <div className="admin-content-view">
+              <div className="admin-section-header-bar">
+                <div>
+                  <h3 className="admin-section-title">🗓️ Monthly Constant Events Carousel</h3>
+                  <p className="admin-section-subtitle">
+                    Manage recurring monthly events shown in the carousel directly above YouTube Videos on the home page
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowAddMonthly(!showAddMonthly)}
+                  className="btn-primary btn-admin-header-action"
+                >
+                  {showAddMonthly ? <ChevronUp size={15} /> : <Repeat size={15} />}
+                  <span>{showAddMonthly ? 'Close Form' : 'Add Monthly Event'}</span>
+                </button>
+              </div>
+
+              {showAddMonthly && (
+                <div className="admin-box mb-6 border-blue-200 bg-blue-50/40">
+                  <h4 className="font-bold text-slate-900 mb-4 flex items-center gap-2">
+                    <Calendar size={18} className="text-blue-600" />
+                    <span>Add Constant Monthly Carousel Event</span>
+                  </h4>
+                  <form onSubmit={handleAddMonthlyEvent}>
+                    <div className="form-row-3 mb-3">
+                      <div>
+                        <label className="input-sublabel">Month *</label>
+                        <select
+                          value={newMonthlyMonth}
+                          onChange={(e) => {
+                            const m = e.target.value;
+                            setNewMonthlyMonth(m);
+                            setNewMonthlySchedule(`2nd Sunday • Every ${m}`);
+                          }}
+                          className="form-input"
+                        >
+                          {monthNames.map((m) => (
+                            <option key={m} value={m}>{m}</option>
+                          ))}
+                        </select>
+                      </div>
+                      <div>
+                        <label className="input-sublabel">Event Title *</label>
+                        <input
+                          type="text"
+                          required
+                          placeholder="e.g. Arogya Eye Screening Camp"
+                          value={newMonthlyTitle}
+                          onChange={(e) => setNewMonthlyTitle(e.target.value)}
+                          className="form-input"
+                        />
+                      </div>
+                      <div>
+                        <label className="input-sublabel">Recurring Schedule</label>
+                        <input
+                          type="text"
+                          placeholder="e.g. 2nd Sunday • Constant Monthly"
+                          value={newMonthlySchedule}
+                          onChange={(e) => setNewMonthlySchedule(e.target.value)}
+                          className="form-input"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="form-row-3 mb-3">
+                      <div>
+                        <label className="input-sublabel">Category</label>
+                        <input
+                          type="text"
+                          placeholder="e.g. Education, Healthcare, Environment"
+                          value={newMonthlyCategory}
+                          onChange={(e) => setNewMonthlyCategory(e.target.value)}
+                          className="form-input"
+                        />
+                      </div>
+                      <div>
+                        <label className="input-sublabel">Location / Hub</label>
+                        <input
+                          type="text"
+                          placeholder="e.g. Sivakasi Community Center"
+                          value={newMonthlyLocation}
+                          onChange={(e) => setNewMonthlyLocation(e.target.value)}
+                          className="form-input"
+                        />
+                      </div>
+                      <div>
+                        <label className="input-sublabel">Badge Status</label>
+                        <select
+                          value={newMonthlyStatus}
+                          onChange={(e) => setNewMonthlyStatus(e.target.value)}
+                          className="form-input"
+                        >
+                          <option value="Constant Monthly">Constant Monthly</option>
+                          <option value="Annual Signature">Annual Signature</option>
+                          <option value="Active Recurring">Active Recurring</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div className="form-row-2 mb-3">
+                      <div>
+                        <label className="input-sublabel">VIP Guest / Chief Dignitary (Optional)</label>
+                        <input
+                          type="text"
+                          placeholder="e.g. Dr. M. Sundaram (District Officer)"
+                          value={newMonthlyChiefGuest}
+                          onChange={(e) => setNewMonthlyChiefGuest(e.target.value)}
+                          className="form-input"
+                        />
+                      </div>
+                      <div>
+                        <label className="input-sublabel">Lead Coordinator / Wing</label>
+                        <input
+                          type="text"
+                          placeholder="e.g. Aravindhan K. & Education Wing"
+                          value={newMonthlyLeader}
+                          onChange={(e) => setNewMonthlyLeader(e.target.value)}
+                          className="form-input"
+                        />
+                      </div>
+                    </div>
+
+                    <ImageUploadInput
+                      label="Carousel Slide Image"
+                      value={newMonthlyImage}
+                      onChange={setNewMonthlyImage}
+                      helpText="Upload a clear landscape photo for this month's carousel slide"
+                      previewHeight="140px"
+                    />
+
+                    <div className="form-group mb-4">
+                      <label className="input-sublabel">Short Description *</label>
+                      <textarea
+                        rows={2}
+                        required
+                        placeholder="Describe this constant monthly event..."
+                        value={newMonthlyDescription}
+                        onChange={(e) => setNewMonthlyDescription(e.target.value)}
+                        className="form-input textarea"
+                      ></textarea>
+                    </div>
+
+                    <div className="flex justify-end gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setShowAddMonthly(false)}
+                        className="btn-outline"
+                      >
+                        Cancel
+                      </button>
+                      <button type="submit" className="btn-primary">
+                        <Save size={16} />
+                        <span>Add to Monthly Carousel</span>
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              )}
+
+              <div className="admin-stories-grid">
+                {allMonthly.map((item) => (
+                  <div
+                    key={item.id}
+                    className="bg-white border border-blue-100 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col"
+                  >
+                    {item.image && (
+                      <div className="relative h-40 w-full bg-blue-50 overflow-hidden">
+                        <img
+                          src={getSafeImageUrl(item.image)}
+                          alt={`${item.month} - ${item.title}`}
+                          className="w-full h-full object-cover"
+                        />
+                        <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
+                          <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-blue-600 text-white shadow-sm uppercase">
+                            {item.month}
+                          </span>
+                          <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-900/80 text-white shadow-sm">
+                            {item.status || 'Constant Monthly'}
+                          </span>
+                        </div>
+                      </div>
+                    )}
+                    <div className="p-4 flex-1 flex flex-col gap-2">
+                      <div className="flex items-center justify-between gap-2 text-xs font-bold text-blue-700">
+                        <span>{item.category}</span>
+                        <span className="text-slate-500 font-semibold">{item.schedule}</span>
+                      </div>
+                      <h4 className="text-base font-extrabold text-slate-900">{item.title}</h4>
+                      <p className="text-sm text-slate-600 leading-relaxed flex-1">{item.description}</p>
+                      <div className="text-xs text-slate-500 pt-1 space-y-1">
+                        <div>📍 {item.location}</div>
+                        {item.chiefGuest && (
+                          <div className="text-blue-700 font-semibold">🏆 VIP Guest: {item.chiefGuest}</div>
+                        )}
+                      </div>
+                    </div>
+                    <div className="admin-card-footer-corners mt-auto">
+                      <button
+                        type="button"
+                        onClick={() => setEditingMonthlyEvent({ ...item })}
+                        className="admin-corner-btn edit"
+                        title="Edit Monthly Event"
+                      >
+                        <Edit3 size={14} />
+                        <span>Edit</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteMonthlyEvent(item.id)}
+                        className="admin-corner-btn delete"
+                        title="Delete Monthly Event"
+                      >
+                        <Trash2 size={14} />
+                        <span>Delete</span>
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {allMonthly.length === 0 && (
+                <div className="admin-empty-state mt-4">
+                  <p>No monthly carousel events yet. Click "Add Monthly Event" above to publish recurring monthly drives.</p>
+                </div>
+              )}
+            </div>
+          );
+        })()}
       </main>
 
       {/* ==============================================================
@@ -5285,6 +5699,26 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                 />
               </div>
 
+              <div className="form-group mb-3">
+                <label className="input-sublabel">Live Project Purpose (Mode)</label>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setEditingProject({ ...editingProject, actionType: 'donate' })}
+                    className={getProjectActionType(editingProject) === 'donate' ? 'btn-primary text-xs px-4 py-2' : 'btn-outline text-xs px-4 py-2'}
+                  >
+                    💰 Fundraise / Donate
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setEditingProject({ ...editingProject, actionType: 'register' })}
+                    className={getProjectActionType(editingProject) === 'register' ? 'btn-primary text-xs px-4 py-2' : 'btn-outline text-xs px-4 py-2'}
+                  >
+                    📋 Event Registration
+                  </button>
+                </div>
+              </div>
+
               <div className="form-row-2 mb-3">
                 <div>
                   <label className="input-sublabel">Category</label>
@@ -5302,27 +5736,6 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                   </select>
                 </div>
                 <div>
-                  <label className="input-sublabel">Goal (₹)</label>
-                  <input
-                    type="number"
-                    value={editingProject.goal}
-                    onChange={(e) => setEditingProject({ ...editingProject, goal: Number(e.target.value) })}
-                    className="form-input"
-                  />
-                </div>
-              </div>
-
-              <div className="form-row-2 mb-3">
-                <div>
-                  <label className="input-sublabel">Raised (₹)</label>
-                  <input
-                    type="number"
-                    value={editingProject.raised}
-                    onChange={(e) => setEditingProject({ ...editingProject, raised: Number(e.target.value) })}
-                    className="form-input"
-                  />
-                </div>
-                <div>
                   <label className="input-sublabel">Beneficiaries Tag</label>
                   <input
                     type="text"
@@ -5332,6 +5745,41 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                   />
                 </div>
               </div>
+
+              {getProjectActionType(editingProject) === 'donate' ? (
+                <div className="form-row-2 mb-3">
+                  <div>
+                    <label className="input-sublabel">Goal (₹)</label>
+                    <input
+                      type="number"
+                      value={editingProject.goal}
+                      onChange={(e) => setEditingProject({ ...editingProject, goal: Number(e.target.value) })}
+                      className="form-input"
+                    />
+                  </div>
+                  <div>
+                    <label className="input-sublabel">Raised (₹)</label>
+                    <input
+                      type="number"
+                      value={editingProject.raised}
+                      onChange={(e) => setEditingProject({ ...editingProject, raised: Number(e.target.value) })}
+                      className="form-input"
+                    />
+                  </div>
+                </div>
+              ) : (
+                <div className="form-group mb-3">
+                  <label className="input-sublabel">Registration Form URL *</label>
+                  <input
+                    type="url"
+                    required
+                    placeholder="https://forms.gle/..."
+                    value={editingProject.formUrl || ''}
+                    onChange={(e) => setEditingProject({ ...editingProject, formUrl: e.target.value })}
+                    className="form-input"
+                  />
+                </div>
+              )}
 
               <div className="form-group mb-3">
                 <label className="input-sublabel">Tagline</label>
@@ -5350,17 +5798,6 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                 helpText="Upload new banner photo to replace current project image"
                 previewHeight="150px"
               />
-
-              <div className="form-group mb-3">
-                <label className="input-sublabel">Registration Form URL (Optional)</label>
-                <input
-                  type="url"
-                  placeholder="https://forms.gle/..."
-                  value={editingProject.formUrl || ''}
-                  onChange={(e) => setEditingProject({ ...editingProject, formUrl: e.target.value })}
-                  className="form-input"
-                />
-              </div>
 
               <div className="form-group mb-3">
                 <label className="input-sublabel">Description</label>
@@ -6120,6 +6557,156 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                 <button
                   type="button"
                   onClick={() => setEditingActivity(null)}
+                  className="btn-outline"
+                >
+                  Cancel
+                </button>
+                <button type="submit" className="btn-primary">
+                  <Save size={16} /> Save Changes
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ==============================================================
+          MODAL: EDIT MONTHLY CAROUSEL EVENT
+         ============================================================== */}
+      {editingMonthlyEvent && (
+        <div className="modal-overlay" onClick={() => setEditingMonthlyEvent(null)}>
+          <div className="modal-content admin-modal-edit" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <div className="modal-title-group">
+                <span className="admin-edit-badge"><Edit3 size={12} /> EDIT MONTHLY EVENT</span>
+                <h2 className="modal-title">{editingMonthlyEvent.month} — {editingMonthlyEvent.title}</h2>
+              </div>
+              <button
+                type="button"
+                className="modal-close-btn"
+                onClick={() => setEditingMonthlyEvent(null)}
+              >
+                ✕
+              </button>
+            </div>
+
+            <form onSubmit={handleUpdateMonthlyEvent} className="modal-body p-6">
+              <div className="form-row-3 mb-3">
+                <div>
+                  <label className="input-sublabel">Month *</label>
+                  <select
+                    value={editingMonthlyEvent.month}
+                    onChange={(e) => setEditingMonthlyEvent({ ...editingMonthlyEvent, month: e.target.value })}
+                    className="form-input"
+                  >
+                    {[
+                      'January', 'February', 'March', 'April', 'May', 'June',
+                      'July', 'August', 'September', 'October', 'November', 'December',
+                    ].map((m) => (
+                      <option key={m} value={m}>{m}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="input-sublabel">Event Title *</label>
+                  <input
+                    type="text"
+                    required
+                    value={editingMonthlyEvent.title}
+                    onChange={(e) => setEditingMonthlyEvent({ ...editingMonthlyEvent, title: e.target.value })}
+                    className="form-input"
+                  />
+                </div>
+                <div>
+                  <label className="input-sublabel">Recurring Schedule</label>
+                  <input
+                    type="text"
+                    value={editingMonthlyEvent.schedule}
+                    onChange={(e) => setEditingMonthlyEvent({ ...editingMonthlyEvent, schedule: e.target.value })}
+                    className="form-input"
+                  />
+                </div>
+              </div>
+
+              <div className="form-row-3 mb-3">
+                <div>
+                  <label className="input-sublabel">Category</label>
+                  <input
+                    type="text"
+                    value={editingMonthlyEvent.category}
+                    onChange={(e) => setEditingMonthlyEvent({ ...editingMonthlyEvent, category: e.target.value })}
+                    className="form-input"
+                  />
+                </div>
+                <div>
+                  <label className="input-sublabel">Location</label>
+                  <input
+                    type="text"
+                    value={editingMonthlyEvent.location}
+                    onChange={(e) => setEditingMonthlyEvent({ ...editingMonthlyEvent, location: e.target.value })}
+                    className="form-input"
+                  />
+                </div>
+                <div>
+                  <label className="input-sublabel">Badge Status</label>
+                  <select
+                    value={editingMonthlyEvent.status || 'Constant Monthly'}
+                    onChange={(e) => setEditingMonthlyEvent({ ...editingMonthlyEvent, status: e.target.value })}
+                    className="form-input"
+                  >
+                    <option value="Constant Monthly">Constant Monthly</option>
+                    <option value="Annual Signature">Annual Signature</option>
+                    <option value="Active Recurring">Active Recurring</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="form-row-2 mb-3">
+                <div>
+                  <label className="input-sublabel">VIP Guest / Chief Dignitary</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Dr. M. Sundaram"
+                    value={editingMonthlyEvent.chiefGuest || ''}
+                    onChange={(e) => setEditingMonthlyEvent({ ...editingMonthlyEvent, chiefGuest: e.target.value })}
+                    className="form-input"
+                  />
+                </div>
+                <div>
+                  <label className="input-sublabel">Lead Coordinator / Wing</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. RCE Education Wing"
+                    value={editingMonthlyEvent.leader || ''}
+                    onChange={(e) => setEditingMonthlyEvent({ ...editingMonthlyEvent, leader: e.target.value })}
+                    className="form-input"
+                  />
+                </div>
+              </div>
+
+              <ImageUploadInput
+                label="Carousel Slide Image"
+                value={editingMonthlyEvent.image || ''}
+                onChange={(url) => setEditingMonthlyEvent({ ...editingMonthlyEvent, image: url })}
+                helpText="Upload a representative photo for this month's carousel slide"
+                previewHeight="130px"
+              />
+
+              <div className="form-group mb-4">
+                <label className="input-sublabel">Description *</label>
+                <textarea
+                  rows={3}
+                  required
+                  value={editingMonthlyEvent.description}
+                  onChange={(e) => setEditingMonthlyEvent({ ...editingMonthlyEvent, description: e.target.value })}
+                  className="form-input textarea"
+                ></textarea>
+              </div>
+
+              <div className="modal-actions-bar mt-2">
+                <button
+                  type="button"
+                  onClick={() => setEditingMonthlyEvent(null)}
                   className="btn-outline"
                 >
                   Cancel
