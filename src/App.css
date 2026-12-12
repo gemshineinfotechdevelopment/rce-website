@@ -8513,6 +8513,12 @@
   margin-bottom: 22px;
 }
 
+.admin-cms-subnav-wrapper.admin-subnav-standalone {
+  padding: 18px 28px 6px;
+  margin-top: 0;
+  margin-bottom: -10px;
+}
+
 .admin-cms-subnav {
   display: flex;
   align-items: center;
@@ -9213,6 +9219,12 @@
     padding-bottom: 4px;
     margin-top: -6px;
     margin-bottom: 16px;
+  }
+
+  .admin-cms-subnav-wrapper.admin-subnav-standalone {
+    padding: 12px 14px 4px;
+    margin-top: 0;
+    margin-bottom: -6px;
   }
 
   .admin-cms-subnav {

@@ -52,6 +52,10 @@ const ClubDataSchema = new mongoose.Schema(
       type: Array,
       default: [],
     },
+    projectRegistrations: {
+      type: Array,
+      default: [],
+    },
     donationRecords: {
       type: Array,
       default: [],

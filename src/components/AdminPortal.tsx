@@ -47,7 +47,8 @@ import {
   FileText,
   Clock,
   Activity as ActivityIcon,
-  Repeat
+  Repeat,
+  ClipboardCheck
 } from 'lucide-react';
 import {
   fetchAdminData,
@@ -60,6 +61,8 @@ import {
   updateClubStats,
   updateVolunteerStatusApi,
   deleteVolunteerApi,
+  updateProjectRegistrationStatusApi,
+  deleteProjectRegistrationApi,
   updateInquiryStatusApi,
   deleteInquiryApi,
   deleteDonationApi,
@@ -98,6 +101,7 @@ import {
 import type {
   AdminData,
   VolunteerApplicationRecord,
+  ProjectRegistrationRecord,
   DonationRecord,
   ProjectItem,
   ProjectActionType,
@@ -129,13 +133,8 @@ type AdminTab =
   | 'events'
   | 'projects'
   | 'inquiries'
-  | 'settings'
-  | 'videos'
-  | 'gallery'
-  | 'stories'
-  | 'pillars'
-  | 'activity'
-  | 'monthly';
+  | 'media'
+  | 'settings';
 
 export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDataUpdated }) => {
   // Authentication State
@@ -156,6 +155,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
 
   // Active Navigation Tab
   const [activeTab, setActiveTab] = useState<AdminTab>('overview');
+  const [eventsSubTab, setEventsSubTab] = useState<'events' | 'registrations' | 'monthly'>('events');
+  const [mediaSubTab, setMediaSubTab] = useState<'videos' | 'gallery' | 'stories' | 'pillars' | 'activity'>('videos');
 
   // Mobile sidebar drawer state
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
@@ -255,6 +256,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
   const [volunteerStatusFilter, setVolunteerStatusFilter] = useState('All');
   const [volunteerStartDate, setVolunteerStartDate] = useState('');
   const [volunteerEndDate, setVolunteerEndDate] = useState('');
+  const [registrationSearch, setRegistrationSearch] = useState('');
+  const [registrationProjectFilter, setRegistrationProjectFilter] = useState('All');
   const [donationSearch, setDonationSearch] = useState('');
   const [donationStartDate, setDonationStartDate] = useState('');
   const [donationEndDate, setDonationEndDate] = useState('');
@@ -310,7 +313,6 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
   const [projImage, setProjImage] = useState('https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=800&q=80');
   const [projDesc, setProjDesc] = useState('');
   const [projHighlights, setProjHighlights] = useState('Free STEM kits, Weekend coaching, Mentorship');
-  const [projFormUrl, setProjFormUrl] = useState('');
 
   // New Gallery Photo State
   const [newGalTitle, setNewGalTitle] = useState('');
@@ -1112,7 +1114,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
         goal: projActionType === 'donate' ? (Number(projGoal) || 100000) : 0,
         raised: projActionType === 'donate' ? (Number(projRaised) || 0) : 0,
         beneficiaries: projBeneficiaries,
-        formUrl: projActionType === 'register' ? projFormUrl.trim() : '',
+        formUrl: '',
         image: projImage,
         description: projDesc || 'Social welfare project organized by RCE Club.',
         highlights: projHighlights.split(',').map((s) => s.trim()),
@@ -1120,7 +1122,6 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
       showNotice('Project launched and added to the website!');
       setProjTitle('');
       setProjDesc('');
-      setProjFormUrl('');
       setProjActionType('donate');
       setShowAddProject(false);
       await loadData();
@@ -1308,6 +1309,37 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
         try {
           await deleteVolunteerApi(id);
           showNotice('Volunteer record deleted');
+          await loadData();
+          if (onDataUpdated) onDataUpdated();
+        } catch (err: any) {
+          showNotice(err.message || 'Delete failed', true);
+        }
+      },
+    });
+  };
+
+  // Event Registrations Actions
+  const handleUpdateRegistrationStatus = async (id: string, status: string) => {
+    try {
+      await updateProjectRegistrationStatusApi(id, status);
+      showNotice(`Registration ${id} marked as ${status}`);
+      await loadData();
+      if (onDataUpdated) onDataUpdated();
+    } catch (err: any) {
+      showNotice(err.message || 'Failed to update registration status', true);
+    }
+  };
+
+  const handleDeleteRegistration = (id: string) => {
+    setConfirmDialog({
+      title: 'Delete Event Registration',
+      message: `Permanently delete registration ${id}? This action cannot be undone.`,
+      confirmLabel: 'Delete Registration',
+      isDanger: true,
+      onConfirm: async () => {
+        try {
+          await deleteProjectRegistrationApi(id);
+          showNotice('Registration record deleted');
           await loadData();
           if (onDataUpdated) onDataUpdated();
         } catch (err: any) {
@@ -1532,6 +1564,48 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
 
     return matchSearch && matchDept && matchStatus && matchDate;
   });
+
+  // Filtered Event Registrations
+  const filteredRegistrations: ProjectRegistrationRecord[] = (adminData?.projectRegistrations || []).filter((reg) => {
+    const q = registrationSearch.toLowerCase();
+    const matchSearch =
+      !q ||
+      reg.fullName.toLowerCase().includes(q) ||
+      reg.phone.includes(registrationSearch) ||
+      reg.email.toLowerCase().includes(q) ||
+      reg.projectTitle.toLowerCase().includes(q) ||
+      reg.id.toLowerCase().includes(q) ||
+      (reg.city && reg.city.toLowerCase().includes(q));
+    const matchProj =
+      registrationProjectFilter === 'All' || reg.projectTitle === registrationProjectFilter;
+    return matchSearch && matchProj;
+  });
+
+  const exportRegistrationsCSV = () => {
+    if (!filteredRegistrations.length) {
+      showNotice('No registrations found for export.', true);
+      return;
+    }
+    const headers = ['Reg ID', 'Event / Project', 'Participant Name', 'Phone', 'Email', 'Age Category', 'Gender', 'City', 'T-Shirt Size', 'Emergency Contact', 'Notes', 'Status', 'Registered Date'];
+    const rows = filteredRegistrations.map((r) => [
+      r.id,
+      `"${(r.projectTitle || '').replace(/"/g, '""')}"`,
+      `"${(r.fullName || '').replace(/"/g, '""')}"`,
+      r.phone,
+      r.email,
+      r.ageCategory || '',
+      r.gender || '',
+      `"${(r.city || '').replace(/"/g, '""')}"`,
+      r.tshirtSize || '',
+      r.emergencyContact || '',
+      `"${(r.notes || '').replace(/"/g, '""')}"`,
+      r.status,
+      r.registeredAt ? new Date(r.registeredAt).toLocaleDateString('en-IN') : '-'
+    ]);
+    const csvString = [headers.join(','), ...rows.map((e) => e.join(','))].join('\n');
+    downloadCsvBlob(csvString, `RCE_Event_Registrations_${new Date().toISOString().slice(0, 10)}.csv`);
+    showNotice(`Exported ${filteredRegistrations.length} registration(s) to CSV.`);
+  };
 
   // Filtered Donations List
   const filteredDonations = (adminData?.donationRecords || []).filter((d) => {
@@ -1922,7 +1996,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
           </button>
         </div>
 
-        {/* Grouped Sidebar Nav */}
+        {/* Grouped Compact Sidebar Nav */}
         <nav className="admin-sidebar-nav">
           <div className="admin-nav-group-label">MAIN</div>
           <button
@@ -1942,74 +2016,75 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
             type="button"
             className={`admin-nav-item ${activeTab === 'volunteers' ? 'active' : ''}`}
             onClick={() => { setActiveTab('volunteers'); setMobileSidebarOpen(false); }}
-            title={sidebarCollapsed ? `Volunteers (${pendingVolunteersCount > 0 ? `${pendingVolunteersCount} Pending` : adminData?.volunteerApplications?.length || 0})` : undefined}
+            title={sidebarCollapsed ? 'Join Us / Volunteers' : undefined}
           >
             <div className="flex items-center gap-3">
               <Users size={18} />
               <span>Join Us / Volunteers</span>
             </div>
-            {pendingVolunteersCount > 0 ? (
-              <span className="admin-badge-count urgent">{pendingVolunteersCount}</span>
-            ) : (
-              <span className="admin-badge-count">{adminData?.volunteerApplications?.length || 0}</span>
-            )}
           </button>
 
           <button
             type="button"
             className={`admin-nav-item ${activeTab === 'donations' ? 'active' : ''}`}
             onClick={() => { setActiveTab('donations'); setMobileSidebarOpen(false); }}
-            title={sidebarCollapsed ? `Donations (${adminData?.donationRecords?.length || 0})` : undefined}
+            title={sidebarCollapsed ? 'Donations' : undefined}
           >
             <div className="flex items-center gap-3">
               <Heart size={18} />
               <span>Donations</span>
             </div>
-            <span className="admin-badge-count">{adminData?.donationRecords?.length || 0}</span>
           </button>
 
           <button
             type="button"
             className={`admin-nav-item ${activeTab === 'events' ? 'active' : ''}`}
             onClick={() => { setActiveTab('events'); setMobileSidebarOpen(false); }}
-            title={sidebarCollapsed ? `Events (${adminData?.events?.length || 0})` : undefined}
+            title={sidebarCollapsed ? 'Events & Registrations' : undefined}
           >
             <div className="flex items-center gap-3">
               <Calendar size={18} />
               <span>Events</span>
             </div>
-            <span className="admin-badge-count">{adminData?.events?.length || 0}</span>
           </button>
 
           <button
             type="button"
             className={`admin-nav-item ${activeTab === 'projects' ? 'active' : ''}`}
             onClick={() => { setActiveTab('projects'); setMobileSidebarOpen(false); }}
-            title={sidebarCollapsed ? `Projects (${adminData?.projects?.length || 0})` : undefined}
+            title={sidebarCollapsed ? 'Projects' : undefined}
           >
             <div className="flex items-center gap-3">
               <Layers size={18} />
               <span>Projects</span>
             </div>
-            <span className="admin-badge-count">{adminData?.projects?.length || 0}</span>
           </button>
 
           <button
             type="button"
             className={`admin-nav-item ${activeTab === 'inquiries' ? 'active' : ''}`}
             onClick={() => { setActiveTab('inquiries'); setMobileSidebarOpen(false); }}
-            title={sidebarCollapsed ? `Inquiries ${newInquiriesCount > 0 ? `(${newInquiriesCount} New)` : ''}` : undefined}
+            title={sidebarCollapsed ? 'Inquiries' : undefined}
           >
             <div className="flex items-center gap-3">
               <Mail size={18} />
               <span>Inquiries</span>
             </div>
-            {newInquiriesCount > 0 && (
-              <span className="admin-badge-count urgent">{newInquiriesCount} New</span>
-            )}
           </button>
 
-          <div className="admin-nav-group-label">SITE & CONTENT</div>
+          <div className="admin-nav-group-label">SITE &amp; MEDIA</div>
+          <button
+            type="button"
+            className={`admin-nav-item ${activeTab === 'media' ? 'active' : ''}`}
+            onClick={() => { setActiveTab('media'); setMobileSidebarOpen(false); }}
+            title={sidebarCollapsed ? 'Media, Pillars & Daily Activity' : undefined}
+          >
+            <div className="flex items-center gap-3">
+              <Tv size={18} />
+              <span>Media &amp; Club</span>
+            </div>
+          </button>
+
           <button
             type="button"
             className={`admin-nav-item ${activeTab === 'settings' ? 'active' : ''}`}
@@ -2020,84 +2095,6 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
               <Settings size={18} />
               <span>Settings</span>
             </div>
-          </button>
-
-          <button
-            type="button"
-            className={`admin-nav-item ${activeTab === 'videos' ? 'active' : ''}`}
-            onClick={() => { setActiveTab('videos'); setMobileSidebarOpen(false); }}
-            title={sidebarCollapsed ? `YouTube Videos (${videosList.length})` : undefined}
-          >
-            <div className="flex items-center gap-3">
-              <Tv size={18} className="text-red-500" />
-              <span>YouTube Videos</span>
-            </div>
-            <span className="admin-badge-count">{videosList.length}</span>
-          </button>
-
-          <button
-            type="button"
-            className={`admin-nav-item ${activeTab === 'gallery' ? 'active' : ''}`}
-            onClick={() => { setActiveTab('gallery'); setMobileSidebarOpen(false); }}
-            title={sidebarCollapsed ? `Photo Gallery (${adminData?.gallery?.length || 0})` : undefined}
-          >
-            <div className="flex items-center gap-3">
-              <ImageIcon size={18} />
-              <span>Photo Gallery</span>
-            </div>
-            <span className="admin-badge-count">{adminData?.gallery?.length || 0}</span>
-          </button>
-
-          <button
-            type="button"
-            className={`admin-nav-item ${activeTab === 'stories' ? 'active' : ''}`}
-            onClick={() => { setActiveTab('stories'); setMobileSidebarOpen(false); }}
-            title={sidebarCollapsed ? `Testimonials (${adminData?.stories?.length || 0})` : undefined}
-          >
-            <div className="flex items-center gap-3">
-              <Quote size={18} />
-              <span>Testimonials</span>
-            </div>
-            <span className="admin-badge-count">{adminData?.stories?.length || 0}</span>
-          </button>
-
-          <button
-            type="button"
-            className={`admin-nav-item ${activeTab === 'pillars' ? 'active' : ''}`}
-            onClick={() => { setActiveTab('pillars'); setMobileSidebarOpen(false); }}
-            title={sidebarCollapsed ? `RCE Pillars (${adminData?.leadershipPillars?.length || 0})` : undefined}
-          >
-            <div className="flex items-center gap-3">
-              <Crown size={18} />
-              <span>RCE Pillars</span>
-            </div>
-            <span className="admin-badge-count">{adminData?.leadershipPillars?.length || 0}</span>
-          </button>
-
-          <button
-            type="button"
-            className={`admin-nav-item ${activeTab === 'activity' ? 'active' : ''}`}
-            onClick={() => { setActiveTab('activity'); setMobileSidebarOpen(false); }}
-            title={sidebarCollapsed ? `Activity (${adminData?.activities?.length || 0})` : undefined}
-          >
-            <div className="flex items-center gap-3">
-              <ActivityIcon size={18} />
-              <span>Activity</span>
-            </div>
-            <span className="admin-badge-count">{adminData?.activities?.length || 0}</span>
-          </button>
-
-          <button
-            type="button"
-            className={`admin-nav-item ${activeTab === 'monthly' ? 'active' : ''}`}
-            onClick={() => { setActiveTab('monthly'); setMobileSidebarOpen(false); }}
-            title={sidebarCollapsed ? `Monthly Carousel (${adminData?.monthlyEvents?.length || 0})` : undefined}
-          >
-            <div className="flex items-center gap-3">
-              <Repeat size={18} />
-              <span>Monthly Carousel</span>
-            </div>
-            <span className="admin-badge-count">{adminData?.monthlyEvents?.length || 0}</span>
           </button>
         </nav>
 
@@ -2153,46 +2150,52 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                     <span className="admin-title-mobile">Settings</span>
                   </>
                 )}
-                {activeTab === 'videos' && (
+                {activeTab === 'media' && mediaSubTab === 'videos' && (
                   <>
                     <span className="admin-title-desktop">YouTube Videos & Impact Media Showcase</span>
                     <span className="admin-title-mobile">YouTube Videos</span>
                   </>
                 )}
-                {activeTab === 'gallery' && (
+                {activeTab === 'media' && mediaSubTab === 'gallery' && (
                   <>
                     <span className="admin-title-desktop">Public Photo Gallery</span>
                     <span className="admin-title-mobile">Photo Gallery</span>
                   </>
                 )}
-                {activeTab === 'stories' && (
+                {activeTab === 'media' && mediaSubTab === 'stories' && (
                   <>
                     <span className="admin-title-desktop">Voices of Change & Stories</span>
                     <span className="admin-title-mobile">Testimonials</span>
                   </>
                 )}
-                {activeTab === 'pillars' && (
+                {activeTab === 'media' && mediaSubTab === 'pillars' && (
                   <>
                     <span className="admin-title-desktop">RCE Leadership Pillars</span>
                     <span className="admin-title-mobile">RCE Pillars</span>
                   </>
                 )}
-                {activeTab === 'activity' && (
+                {activeTab === 'media' && mediaSubTab === 'activity' && (
                   <>
                     <span className="admin-title-desktop">Daily Activity &amp; Routine Schedule</span>
                     <span className="admin-title-mobile">Activity</span>
                   </>
                 )}
-                {activeTab === 'monthly' && (
+                {activeTab === 'events' && eventsSubTab === 'events' && (
+                  <>
+                    <span className="admin-title-desktop">Events &amp; Drives</span>
+                    <span className="admin-title-mobile">Events</span>
+                  </>
+                )}
+                {activeTab === 'events' && eventsSubTab === 'registrations' && (
+                  <>
+                    <span className="admin-title-desktop">Event &amp; Marathon Registrations</span>
+                    <span className="admin-title-mobile">Registrations</span>
+                  </>
+                )}
+                {activeTab === 'events' && eventsSubTab === 'monthly' && (
                   <>
                     <span className="admin-title-desktop">Monthly Constant Events Carousel</span>
                     <span className="admin-title-mobile">Monthly Events</span>
-                  </>
-                )}
-                {activeTab === 'events' && (
-                  <>
-                    <span className="admin-title-desktop">Events</span>
-                    <span className="admin-title-mobile">Events</span>
                   </>
                 )}
                 {activeTab === 'projects' && (
@@ -2246,6 +2249,76 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
             </button>
           </div>
         </header>
+
+        {activeTab === 'events' && (
+          <div className="admin-cms-subnav-wrapper admin-subnav-standalone">
+            <div className="admin-cms-subnav">
+              <button
+                type="button"
+                className={`cms-subnav-btn ${eventsSubTab === 'events' ? 'active' : ''}`}
+                onClick={() => setEventsSubTab('events')}
+              >
+                <span className="flex items-center gap-2"><Calendar size={15} /> Events</span>
+              </button>
+              <button
+                type="button"
+                className={`cms-subnav-btn ${eventsSubTab === 'registrations' ? 'active' : ''}`}
+                onClick={() => setEventsSubTab('registrations')}
+              >
+                <span className="flex items-center gap-2"><ClipboardCheck size={15} /> Event Registrations</span>
+              </button>
+              <button
+                type="button"
+                className={`cms-subnav-btn ${eventsSubTab === 'monthly' ? 'active' : ''}`}
+                onClick={() => setEventsSubTab('monthly')}
+              >
+                <span className="flex items-center gap-2"><Repeat size={15} /> Monthly Carousel</span>
+              </button>
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'media' && (
+          <div className="admin-cms-subnav-wrapper admin-subnav-standalone">
+            <div className="admin-cms-subnav">
+              <button
+                type="button"
+                className={`cms-subnav-btn ${mediaSubTab === 'videos' ? 'active' : ''}`}
+                onClick={() => setMediaSubTab('videos')}
+              >
+                <span className="flex items-center gap-2"><Tv size={15} /> YouTube Videos</span>
+              </button>
+              <button
+                type="button"
+                className={`cms-subnav-btn ${mediaSubTab === 'gallery' ? 'active' : ''}`}
+                onClick={() => setMediaSubTab('gallery')}
+              >
+                <span className="flex items-center gap-2"><ImageIcon size={15} /> Photo Gallery</span>
+              </button>
+              <button
+                type="button"
+                className={`cms-subnav-btn ${mediaSubTab === 'stories' ? 'active' : ''}`}
+                onClick={() => setMediaSubTab('stories')}
+              >
+                <span className="flex items-center gap-2"><Quote size={15} /> Testimonials</span>
+              </button>
+              <button
+                type="button"
+                className={`cms-subnav-btn ${mediaSubTab === 'pillars' ? 'active' : ''}`}
+                onClick={() => setMediaSubTab('pillars')}
+              >
+                <span className="flex items-center gap-2"><Crown size={15} /> RCE Pillars</span>
+              </button>
+              <button
+                type="button"
+                className={`cms-subnav-btn ${mediaSubTab === 'activity' ? 'active' : ''}`}
+                onClick={() => setMediaSubTab('activity')}
+              >
+                <span className="flex items-center gap-2"><ActivityIcon size={15} /> Daily Activity</span>
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* ==============================================================
             TAB: OVERVIEW
@@ -2833,7 +2906,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
         {/* ==============================================================
             TAB: EVENTS & INITIATIVES
            ============================================================== */}
-        {activeTab === 'events' && (
+        {activeTab === 'events' && eventsSubTab === 'events' && (
           <div className="admin-content-view">
             {/* Header + Add Toggle Button */}
             <div className="admin-section-header-bar">
@@ -3326,16 +3399,9 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                         </div>
                       </>
                     ) : (
-                      <div>
-                        <label className="input-sublabel">Registration Form URL *</label>
-                        <input
-                          type="url"
-                          required
-                          placeholder="https://forms.gle/..."
-                          value={projFormUrl}
-                          onChange={(e) => setProjFormUrl(e.target.value)}
-                          className="form-input"
-                        />
+                      <div className="flex items-center gap-2 px-3 py-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800">
+                        <ClipboardCheck size={15} className="flex-shrink-0" />
+                        <span>Uses built-in RCE Registration Form — participants are saved in Event Registrations tab.</span>
                       </div>
                     )}
                   </div>
@@ -3448,7 +3514,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                         </>
                       ) : (
                         <div className="text-xs text-emerald-700 font-semibold py-2">
-                          {proj.formUrl ? 'Registration Link Attached' : 'Live Event Registration'}
+                          📋 Built-in RCE Registration Form Active
                         </div>
                       )}
 
@@ -3567,6 +3633,162 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                               onClick={() => handleDeleteInquiry(msg.id)}
                               className="admin-icon-btn red"
                               title="Delete Message"
+                            >
+                              <Trash2 size={15} />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
+        {/* ==============================================================
+            TAB: EVENT & PROJECT REGISTRATIONS
+           ============================================================== */}
+        {activeTab === 'events' && eventsSubTab === 'registrations' && (
+          <div className="admin-content-view">
+            <div className="admin-toolbar">
+              <div className="admin-search-wrapper">
+                <Search size={18} className="text-slate-400" />
+                <input
+                  type="text"
+                  placeholder="Search by Name, Phone, Event, Reg ID, City..."
+                  value={registrationSearch}
+                  onChange={(e) => setRegistrationSearch(e.target.value)}
+                  className="admin-search-input"
+                />
+              </div>
+
+              <div className="admin-filter-group">
+                <select
+                  value={registrationProjectFilter}
+                  onChange={(e) => setRegistrationProjectFilter(e.target.value)}
+                  className="admin-select"
+                >
+                  <option value="All">All Registration Events</option>
+                  {Array.from(
+                    new Set(
+                      (adminData?.projectRegistrations || [])
+                        .map((r) => r.projectTitle)
+                        .filter(Boolean)
+                    )
+                  ).map((title) => (
+                    <option key={title} value={title}>{title}</option>
+                  ))}
+                </select>
+
+                <button
+                  type="button"
+                  onClick={exportRegistrationsCSV}
+                  className="btn-outline btn-admin-top"
+                >
+                  <Download size={14} />
+                  <span>Export CSV</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="admin-card-table-wrap">
+              <table className="admin-data-table">
+                <thead>
+                  <tr>
+                    <th>Reg ID</th>
+                    <th>Participant Name</th>
+                    <th>Event / Project</th>
+                    <th>Age &amp; Gender</th>
+                    <th>Contact</th>
+                    <th>City / T-Shirt</th>
+                    <th>Status</th>
+                    <th className="text-center">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredRegistrations.length === 0 ? (
+                    <tr>
+                      <td colSpan={8} className="text-center py-8 text-slate-500">
+                        No live event registrations yet. When visitors click "Register Now" and submit the form, their details appear here.
+                      </td>
+                    </tr>
+                  ) : (
+                    filteredRegistrations.map((reg) => (
+                      <tr key={reg.id}>
+                        <td className="whitespace-nowrap">
+                          <span className="admin-code-badge">{reg.id}</span>
+                          {reg.registeredAt && (
+                            <span className="text-[10px] text-stone-500 block mt-0.5 whitespace-nowrap">
+                              {new Date(reg.registeredAt).toLocaleDateString('en-IN', {
+                                day: '2-digit',
+                                month: 'short',
+                                year: 'numeric',
+                              })}
+                            </span>
+                          )}
+                        </td>
+                        <td className="whitespace-nowrap">
+                          <div className="font-bold text-slate-900 text-xs whitespace-nowrap">{reg.fullName}</div>
+                          <div className="text-[11px] text-slate-500 whitespace-nowrap">{reg.email}</div>
+                        </td>
+                        <td className="whitespace-nowrap">
+                          <div className="text-xs font-bold text-blue-900 whitespace-nowrap">{reg.projectTitle}</div>
+                          {reg.notes && (
+                            <div className="text-[11px] text-slate-500 truncate max-w-[180px]" title={reg.notes}>
+                              {reg.notes}
+                            </div>
+                          )}
+                        </td>
+                        <td className="whitespace-nowrap">
+                          <div className="text-xs font-semibold text-slate-800 whitespace-nowrap">{reg.ageCategory || 'General'}</div>
+                          <div className="text-[11px] text-slate-500 whitespace-nowrap">{reg.gender || '-'}</div>
+                        </td>
+                        <td className="whitespace-nowrap">
+                          <div className="text-xs font-semibold text-slate-900 whitespace-nowrap">{reg.phone}</div>
+                          {reg.emergencyContact && (
+                            <div className="text-[10px] text-slate-500 whitespace-nowrap">SOS: {reg.emergencyContact}</div>
+                          )}
+                        </td>
+                        <td className="whitespace-nowrap">
+                          <div className="text-xs font-medium text-slate-800 whitespace-nowrap">{reg.city || 'Sivakasi'}</div>
+                          {reg.tshirtSize && reg.tshirtSize !== 'Not Applicable' && (
+                            <span className="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700">
+                              Tee: {reg.tshirtSize}
+                            </span>
+                          )}
+                        </td>
+                        <td className="text-center whitespace-nowrap">
+                          <span
+                            className={`status-chip ${
+                              reg.status === 'Attended'
+                                ? 'green'
+                                : reg.status === 'Cancelled'
+                                ? 'red'
+                                : 'blue'
+                            }`}
+                          >
+                            {reg.status}
+                          </span>
+                        </td>
+                        <td className="whitespace-nowrap">
+                          <div className="admin-action-row justify-center">
+                            {reg.status !== 'Attended' && (
+                              <button
+                                type="button"
+                                onClick={() => handleUpdateRegistrationStatus(reg.id, 'Attended')}
+                                className="admin-icon-btn green"
+                                title="Mark Attended / Checked-In"
+                              >
+                                <CheckCircle2 size={15} />
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteRegistration(reg.id)}
+                              className="admin-icon-btn red"
+                              title="Delete Registration"
                             >
                               <Trash2 size={15} />
                             </button>
@@ -4284,7 +4506,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
         {/* ==============================================================
             TAB: YOUTUBE VIDEOS SHOWCASE
            ============================================================== */}
-        {activeTab === 'videos' && (
+        {activeTab === 'media' && mediaSubTab === 'videos' && (
           <div className="admin-content-view">
             <div className="admin-section-header-bar">
               <div>
@@ -4529,7 +4751,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
         {/* ==============================================================
             TAB: PHOTO GALLERY
            ============================================================== */}
-        {activeTab === 'gallery' && (
+        {activeTab === 'media' && mediaSubTab === 'gallery' && (
           <div className="admin-content-view">
             <div className="admin-section-header-bar">
               <div>
@@ -4670,7 +4892,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
         {/* ==============================================================
             TAB: TESTIMONIAL STORIES
            ============================================================== */}
-        {activeTab === 'stories' && (() => {
+        {activeTab === 'media' && mediaSubTab === 'stories' && (() => {
           const allStories = adminData?.stories || [];
           const memberStoriesCount = allStories.filter((s) => getStoryCategory(s) === 'member').length;
           const guestStoriesCount = allStories.filter((s) => getStoryCategory(s) === 'guest').length;
@@ -4963,7 +5185,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
         {/* ==============================================================
             TAB: RCE LEADERSHIP PILLARS MANAGER
            ============================================================== */}
-        {activeTab === 'pillars' && (() => {
+        {activeTab === 'media' && mediaSubTab === 'pillars' && (() => {
           const allPillars = adminData?.leadershipPillars || [];
           const fallbackPhoto = 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=600&q=80';
 
@@ -5191,7 +5413,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
         {/* ==============================================================
             TAB: DAILY ACTIVITY / ROUTINE MANAGER
            ============================================================== */}
-        {activeTab === 'activity' && (() => {
+        {activeTab === 'media' && mediaSubTab === 'activity' && (() => {
           const allActivities = adminData?.activities || [];
           return (
             <div className="admin-content-view">
@@ -5429,7 +5651,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
         {/* ==============================================================
             TAB: MONTHLY CONSTANT CAROUSEL MANAGER
            ============================================================== */}
-        {activeTab === 'monthly' && (() => {
+        {activeTab === 'events' && eventsSubTab === 'monthly' && (() => {
           const allMonthly = adminData?.monthlyEvents || [];
           const monthNames = [
             'January', 'February', 'March', 'April', 'May', 'June',
@@ -5768,16 +5990,9 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                   </div>
                 </div>
               ) : (
-                <div className="form-group mb-3">
-                  <label className="input-sublabel">Registration Form URL *</label>
-                  <input
-                    type="url"
-                    required
-                    placeholder="https://forms.gle/..."
-                    value={editingProject.formUrl || ''}
-                    onChange={(e) => setEditingProject({ ...editingProject, formUrl: e.target.value })}
-                    className="form-input"
-                  />
+                <div className="flex items-center gap-2 px-3 py-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800 mb-3">
+                  <ClipboardCheck size={15} className="flex-shrink-0" />
+                  <span>Uses built-in RCE Registration Form — participants appear in Admin Event Registrations.</span>
                 </div>
               )}
 

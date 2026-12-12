@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { ArrowRight, CheckCircle2, ExternalLink, Eye, Sparkles, X } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Eye, Sparkles, X } from 'lucide-react';
 import type { ProjectItem } from '../services/api';
 import { getSafeImageUrl, getProjectActionType, sortProjectsMarathonFirst } from '../services/api';
 
@@ -7,12 +7,14 @@ interface ProjectsSectionProps {
   projects: ProjectItem[];
   onOpenDonate: (cause?: string) => void;
   onOpenJoin?: (role?: string) => void;
+  onOpenRegister?: (project: ProjectItem) => void;
 }
 
 export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
   projects,
   onOpenDonate,
   onOpenJoin: _onOpenJoin,
+  onOpenRegister,
 }) => {
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
@@ -139,27 +141,18 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                       <span>Details</span>
                     </button>
                     {actionType === 'register' ? (
-                      project.formUrl ? (
-                        <a
-                          href={project.formUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="btn-card-register-now"
-                          title={`Register for ${project.title}`}
-                        >
-                          <span>Register Now</span>
-                          <ExternalLink size={14} />
-                        </a>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => setSelectedProject(project)}
-                          className="btn-card-register-now"
-                        >
-                          <span>Register Info</span>
-                          <ArrowRight size={14} />
-                        </button>
-                      )
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (onOpenRegister) onOpenRegister(project);
+                          else setSelectedProject(project);
+                        }}
+                        className="btn-card-register-now"
+                        title={`Register for ${project.title}`}
+                      >
+                        <span>Register Now</span>
+                        <ArrowRight size={14} />
+                      </button>
                     ) : (
                       <button
                         type="button"
@@ -274,16 +267,19 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                   <X size={18} />
                 </button>
                 <div className="footer-right-actions">
-                  {getProjectActionType(selectedProject) === 'register' && selectedProject.formUrl && (
-                    <a
-                      href={selectedProject.formUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                  {getProjectActionType(selectedProject) === 'register' && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const proj = selectedProject;
+                        setSelectedProject(null);
+                        if (onOpenRegister) onOpenRegister(proj);
+                      }}
                       className="btn-card-register-now px-5 py-2.5"
                     >
                       <span>Register Now</span>
-                      <ExternalLink size={15} />
-                    </a>
+                      <ArrowRight size={15} />
+                    </button>
                   )}
                   {getProjectActionType(selectedProject) === 'donate' && (
                     <button

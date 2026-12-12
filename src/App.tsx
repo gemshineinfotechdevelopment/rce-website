@@ -16,6 +16,7 @@ import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
 import { JoinModal } from './components/JoinModal';
 import { DonateModal } from './components/DonateModal';
+import { ProjectRegisterModal } from './components/ProjectRegisterModal';
 import { AdminPortal } from './components/AdminPortal';
 import {
   fetchClubStats,
@@ -89,6 +90,7 @@ function App() {
   const [defaultJoinRole, setDefaultJoinRole] = useState('Volunteer');
   const [isDonateOpen, setIsDonateOpen] = useState(false);
   const [defaultDonateCause, setDefaultDonateCause] = useState('Child Education & Vidhya Connect');
+  const [registerProject, setRegisterProject] = useState<ProjectItem | null>(null);
 
   // Listen to browser URL changes
   useEffect(() => {
@@ -248,6 +250,7 @@ function App() {
             projects={projects}
             onOpenDonate={handleOpenDonate}
             onOpenJoin={handleOpenJoin}
+            onOpenRegister={(proj) => setRegisterProject(proj)}
             onBackToHome={() => handleNavigate('home')}
           />
         </main>
@@ -270,6 +273,11 @@ function App() {
           brand={siteContent.brand}
           contact={siteContent.contact}
           onSuccessDonated={handleRefreshStats}
+        />
+        <ProjectRegisterModal
+          project={registerProject}
+          onClose={() => setRegisterProject(null)}
+          onSuccessRegistered={handleRefreshStats}
         />
       </div>
     );
@@ -480,6 +488,13 @@ function App() {
         brand={siteContent.brand}
         contact={siteContent.contact}
         onSuccessDonated={handleRefreshStats}
+      />
+
+      {/* Built-in Event / Project Registration Modal */}
+      <ProjectRegisterModal
+        project={registerProject}
+        onClose={() => setRegisterProject(null)}
+        onSuccessRegistered={handleRefreshStats}
       />
     </div>
   );

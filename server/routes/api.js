@@ -34,6 +34,9 @@ const {
   updateMonthlyEvent,
   deleteMonthlyEvent,
   joinClub,
+  registerForProject,
+  updateProjectRegistrationStatus,
+  deleteProjectRegistration,
   makeDonation,
   submitContact,
   subscribeNewsletter,
@@ -84,6 +87,8 @@ router.delete("/videos/:id", deleteVideo);
 
 // Public User Form Submissions
 router.post("/join", joinClub);
+router.post("/registrations", registerForProject);
+router.post("/projects/:id/register", registerForProject);
 router.post("/donate", makeDonation);
 router.post("/contact", submitContact);
 router.post("/newsletter", subscribeNewsletter);
@@ -99,6 +104,10 @@ router.get("/admin/submissions", getAdminData);
 // Volunteer Records
 router.patch("/admin/volunteers/:id", updateVolunteerStatus);
 router.delete("/admin/volunteers/:id", deleteVolunteer);
+
+// Project / Event Registrations
+router.patch("/admin/registrations/:id", updateProjectRegistrationStatus);
+router.delete("/admin/registrations/:id", deleteProjectRegistration);
 
 // Inquiries & Messages
 router.patch("/admin/inquiries/:id", updateInquiryStatus);

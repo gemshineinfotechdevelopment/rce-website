@@ -162,6 +162,8 @@ let volunteerApplications = [
   }
 ];
 
+let projectRegistrations = [];
+
 let donationRecords = [
   {
     receiptNo: "RCE-REC-2026-00412",
@@ -941,6 +943,7 @@ async function saveDataToDB() {
       galleryList,
       videosList,
       volunteerApplications,
+      projectRegistrations,
       donationRecords,
       contactMessages,
       newsletterSubscribers: Array.from(newsletterSubscribers),
@@ -1002,6 +1005,7 @@ async function syncWithDatabase() {
       if (existing.galleryList?.length) galleryList = existing.galleryList;
       if (existing.videosList?.length) videosList = existing.videosList;
       if (existing.volunteerApplications?.length) volunteerApplications = existing.volunteerApplications;
+      if (existing.projectRegistrations?.length) projectRegistrations = existing.projectRegistrations;
       if (existing.donationRecords?.length) donationRecords = existing.donationRecords;
       if (existing.contactMessages?.length) contactMessages = existing.contactMessages;
       if (existing.newsletterSubscribers?.length) {
@@ -1051,6 +1055,7 @@ function saveDataToFile(syncToDB = true) {
       galleryList,
       videosList,
       volunteerApplications,
+      projectRegistrations,
       donationRecords,
       contactMessages,
       newsletterSubscribers: Array.from(newsletterSubscribers),
@@ -1081,6 +1086,7 @@ function loadDataFromFile() {
       if (state.galleryList) galleryList = state.galleryList;
       if (state.videosList && state.videosList.length > 0) videosList = state.videosList;
       if (state.volunteerApplications) volunteerApplications = state.volunteerApplications;
+      if (state.projectRegistrations) projectRegistrations = state.projectRegistrations;
       if (state.donationRecords) donationRecords = state.donationRecords;
       if (state.contactMessages) contactMessages = state.contactMessages;
       if (state.newsletterSubscribers) {
@@ -2013,6 +2019,88 @@ const joinClub = (req, res) => {
   });
 };
 
+// In-App Live Project / Event Registration
+const registerForProject = (req, res) => {
+  const {
+    projectId,
+    projectTitle,
+    fullName,
+    email,
+    phone,
+    ageCategory,
+    gender,
+    city,
+    tshirtSize,
+    emergencyContact,
+    notes
+  } = req.body;
+
+  if (!fullName || !phone || !email) {
+    return res.status(400).json({
+      success: false,
+      message: "Please provide Full Name, Phone number, and Email."
+    });
+  }
+
+  const targetProjId = projectId || req.params.id || "general-event";
+  const matchedProj = projectsList.find((p) => p.id === targetProjId);
+  const resolvedTitle = (projectTitle || matchedProj?.title || "RCE Live Event").trim();
+
+  const registrationId = "RCE-REG-" + Math.floor(100000 + Math.random() * 900000);
+  const record = {
+    id: registrationId,
+    projectId: targetProjId,
+    projectTitle: resolvedTitle,
+    fullName: String(fullName).trim(),
+    email: String(email).trim().toLowerCase(),
+    phone: String(phone).trim(),
+    ageCategory: ageCategory ? String(ageCategory).trim() : "18–25",
+    gender: gender ? String(gender).trim() : "Prefer not to say",
+    city: city ? String(city).trim() : "Sivakasi",
+    tshirtSize: tshirtSize ? String(tshirtSize).trim() : "Not Applicable",
+    emergencyContact: emergencyContact ? String(emergencyContact).trim() : "",
+    notes: notes ? String(notes).trim() : "",
+    status: "Confirmed",
+    registeredAt: new Date().toISOString()
+  };
+
+  projectRegistrations.unshift(record);
+  if (matchedProj) {
+    matchedProj.volunteersEnrolled = (Number(matchedProj.volunteersEnrolled) || 0) + 1;
+  }
+  saveDataToFile();
+
+  res.status(201).json({
+    success: true,
+    message: `Registration confirmed for ${resolvedTitle}!`,
+    registrationId,
+    data: record
+  });
+};
+
+const updateProjectRegistrationStatus = (req, res) => {
+  const { id } = req.params;
+  const { status } = req.body;
+  const reg = projectRegistrations.find((r) => r.id === id);
+  if (!reg) {
+    return res.status(404).json({ success: false, message: "Registration not found" });
+  }
+  reg.status = status || reg.status;
+  saveDataToFile();
+
+  res.json({ success: true, message: `Registration status updated to ${reg.status}`, data: reg });
+};
+
+const deleteProjectRegistration = (req, res) => {
+  const { id } = req.params;
+  const index = projectRegistrations.findIndex((r) => r.id === id);
+  if (index !== -1) {
+    projectRegistrations.splice(index, 1);
+    saveDataToFile();
+  }
+  res.json({ success: true, message: "Registration record deleted." });
+};
+
 const makeDonation = (req, res) => {
   const { donorName, email, phone, pan, amount, cause, paymentMethod, transactionId, city } = req.body;
 
@@ -2117,6 +2205,7 @@ const getAdminData = (req, res) => {
       },
       adminUsername: adminCredentials.username || "admin",
       volunteerApplications,
+      projectRegistrations,
       donationRecords,
       contactMessages,
       newsletterSubscribers: Array.from(newsletterSubscribers),
@@ -2309,6 +2398,9 @@ module.exports = {
   updateMonthlyEvent,
   deleteMonthlyEvent,
   joinClub,
+  registerForProject,
+  updateProjectRegistrationStatus,
+  deleteProjectRegistration,
   makeDonation,
   submitContact,
   subscribeNewsletter,

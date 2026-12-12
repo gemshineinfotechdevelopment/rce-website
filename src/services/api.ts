@@ -1088,10 +1088,28 @@ export const DEFAULT_MONTHLY_EVENTS: MonthlyEventItem[] = [
   },
 ];
 
+export interface ProjectRegistrationRecord {
+  id: string;
+  projectId: string;
+  projectTitle: string;
+  fullName: string;
+  email: string;
+  phone: string;
+  ageCategory?: string;
+  gender?: string;
+  city?: string;
+  tshirtSize?: string;
+  emergencyContact?: string;
+  notes?: string;
+  status: string;
+  registeredAt: string;
+}
+
 export interface AdminData {
   stats: ClubStats;
   adminUsername?: string;
   volunteerApplications: VolunteerApplicationRecord[];
+  projectRegistrations?: ProjectRegistrationRecord[];
   donationRecords: DonationRecord[];
   contactMessages: ContactMessageRecord[];
   newsletterSubscribers: string[];
@@ -1657,6 +1675,51 @@ export const submitNewsletter = async (email: string) => {
   });
   const data = await res.json();
   if (!res.ok) throw new Error(data.message || 'Subscription failed');
+  return data;
+};
+
+export interface ProjectRegistrationPayload {
+  projectId: string;
+  projectTitle: string;
+  fullName: string;
+  email: string;
+  phone: string;
+  ageCategory?: string;
+  gender?: string;
+  city?: string;
+  tshirtSize?: string;
+  emergencyContact?: string;
+  notes?: string;
+}
+
+export const submitProjectRegistration = async (payload: ProjectRegistrationPayload) => {
+  const res = await fetch(`${API_BASE}/api/registrations`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message || 'Registration failed');
+  return data;
+};
+
+export const updateProjectRegistrationStatusApi = async (id: string, status: string) => {
+  const res = await fetch(`${API_BASE}/api/admin/registrations/${id}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status }),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message || 'Failed to update registration status');
+  return data;
+};
+
+export const deleteProjectRegistrationApi = async (id: string) => {
+  const res = await fetch(`${API_BASE}/api/admin/registrations/${id}`, {
+    method: 'DELETE',
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message || 'Failed to delete registration');
   return data;
 };
 
