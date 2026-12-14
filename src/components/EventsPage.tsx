@@ -27,33 +27,42 @@ import {
   Play,
   Filter,
   RotateCcw,
-  ClipboardCheck,
 } from 'lucide-react';
 import type { ClubEvent } from '../services/api';
 import { getSafeImageUrl, getEventImages, extractYouTubeId } from '../services/api';
-import { EventRegisterModal } from './EventRegisterModal';
 
 interface EventsPageProps {
   events: ClubEvent[];
   onOpenJoin: (role?: string) => void;
   onBackToHome: () => void;
-  onRegistrationSuccess?: () => void;
 }
 
 export const EventsPage: React.FC<EventsPageProps> = ({
   events,
   onOpenJoin,
   onBackToHome,
-  onRegistrationSuccess,
 }) => {
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedYear, setSelectedYear] = useState<string>('All');
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [selectedEvent, setSelectedEvent] = useState<ClubEvent | null>(null);
-  const [registeringEvent, setRegisteringEvent] = useState<ClubEvent | null>(null);
   const [modalPhotoIndex, setModalPhotoIndex] = useState(0);
   const [lightboxPhoto, setLightboxPhoto] = useState<string | null>(null);
+  const [systemYear, setSystemYear] = useState<number>(() => new Date().getFullYear());
   const modalContainerRef = React.useRef<HTMLDivElement>(null);
+
+  React.useEffect(() => {
+    const syncYear = () => {
+      const nowYear = new Date().getFullYear();
+      setSystemYear((prev) => (prev !== nowYear ? nowYear : prev));
+    };
+    window.addEventListener('focus', syncYear);
+    const timer = window.setInterval(syncYear, 60 * 1000);
+    return () => {
+      window.removeEventListener('focus', syncYear);
+      window.clearInterval(timer);
+    };
+  }, []);
 
   const extractEventYear = (dateStr?: string): string => {
     if (!dateStr) return 'Other';
@@ -69,12 +78,22 @@ export const EventsPage: React.FC<EventsPageProps> = ({
   };
 
   // Derive available years sorted newest -> oldest with event counts
+  // Automatically adds past completed years (starting 2026 -> 2027 -> ...) on every New Year rollover
   const yearsWithCounts = useMemo(() => {
     const counts = new Map<string, number>();
     events.forEach((ev) => {
       const y = extractEventYear(ev.date);
       counts.set(y, (counts.get(y) || 0) + 1);
     });
+
+    const startArchiveYear = 2026;
+    for (let y = startArchiveYear; y < systemYear; y++) {
+      const yStr = String(y);
+      if (!counts.has(yStr)) {
+        counts.set(yStr, 0);
+      }
+    }
+
     return Array.from(counts.entries())
       .sort((a, b) => {
         if (a[0] === 'Other') return 1;
@@ -82,7 +101,7 @@ export const EventsPage: React.FC<EventsPageProps> = ({
         return Number(b[0]) - Number(a[0]);
       })
       .map(([year, count]) => ({ year, count }));
-  }, [events]);
+  }, [events, systemYear]);
 
   // Derive available categories dynamically (filtered by active year when selected)
   const categoriesWithCounts = useMemo(() => {
@@ -466,42 +485,17 @@ export const EventsPage: React.FC<EventsPageProps> = ({
                         )}
 
                         <div className="event-card-actions">
-                          {(lead.registrationEnabled || (lead.formFields && lead.formFields.length > 0)) ? (
-                            isScheduleOver(lead) || ((lead.slotsTotal || 0) > 0 && (lead.slotsBooked || 0) >= (lead.slotsTotal || 0)) ? (
-                              <button
-                                type="button"
-                                disabled
-                                className="btn-event-form-closed"
-                              >
-                                <Lock size={12} />
-                                <span>{isScheduleOver(lead) ? 'Closed' : 'Full'}</span>
-                              </button>
-                            ) : (
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setRegisteringEvent(lead);
-                                }}
-                                className="btn-event-form"
-                              >
-                                <ClipboardCheck size={13} />
-                                <span>Register Now</span>
-                              </button>
-                            )
-                          ) : (
-                            lead.formUrl && lead.formUrl.trim() && !isScheduleOver(lead) && (
-                              <a
-                                href={lead.formUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="btn-event-form"
-                                onClick={(e) => e.stopPropagation()}
-                              >
-                                <FileText size={13} />
-                                <span>Online Form</span>
-                              </a>
-                            )
+                          {lead.formUrl && lead.formUrl.trim() && !isScheduleOver(lead) && (
+                            <a
+                              href={lead.formUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="btn-event-form"
+                              onClick={(e) => e.stopPropagation()}
+                            >
+                              <FileText size={13} />
+                              <span>Online Form</span>
+                            </a>
                           )}
                           <button
                             type="button"
@@ -635,8 +629,8 @@ export const EventsPage: React.FC<EventsPageProps> = ({
                             )}
 
                             <div className="event-card-actions">
-                              {(ev.registrationEnabled || (ev.formFields && ev.formFields.length > 0)) ? (
-                                isScheduleOver(ev) || ((ev.slotsTotal || 0) > 0 && (ev.slotsBooked || 0) >= (ev.slotsTotal || 0)) ? (
+                              {ev.formUrl && ev.formUrl.trim() && (
+                                isScheduleOver(ev) ? (
                                   <button
                                     type="button"
                                     disabled
@@ -644,45 +638,19 @@ export const EventsPage: React.FC<EventsPageProps> = ({
                                     title="Registration closed"
                                   >
                                     <Lock size={12} />
-                                    <span>{isScheduleOver(ev) ? 'Closed' : 'Full'}</span>
+                                    <span>Closed</span>
                                   </button>
                                 ) : (
-                                  <button
-                                    type="button"
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      setRegisteringEvent(ev);
-                                    }}
+                                  <a
+                                    href={ev.formUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
                                     className="btn-event-form"
+                                    onClick={(e) => e.stopPropagation()}
                                   >
-                                    <ClipboardCheck size={13} />
-                                    <span>Register Now</span>
-                                  </button>
-                                )
-                              ) : (
-                                ev.formUrl && ev.formUrl.trim() && (
-                                  isScheduleOver(ev) ? (
-                                    <button
-                                      type="button"
-                                      disabled
-                                      className="btn-event-form-closed"
-                                      title="Registration closed"
-                                    >
-                                      <Lock size={12} />
-                                      <span>Closed</span>
-                                    </button>
-                                  ) : (
-                                    <a
-                                      href={ev.formUrl}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      className="btn-event-form"
-                                      onClick={(e) => e.stopPropagation()}
-                                    >
-                                      <FileText size={13} />
-                                      <span>Online Form</span>
-                                    </a>
-                                  )
+                                    <FileText size={13} />
+                                    <span>Online Form</span>
+                                  </a>
                                 )
                               )}
 
@@ -1122,35 +1090,18 @@ export const EventsPage: React.FC<EventsPageProps> = ({
                 >
                   <X size={18} />
                 </button>
-                {(selectedEvent.registrationEnabled || (selectedEvent.formFields && selectedEvent.formFields.length > 0)) &&
-                !isScheduleOver(selectedEvent) &&
-                !((selectedEvent.slotsTotal || 0) > 0 && (selectedEvent.slotsBooked || 0) >= (selectedEvent.slotsTotal || 0)) ? (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const target = selectedEvent;
-                      setSelectedEvent(null);
-                      setRegisteringEvent(target);
-                    }}
-                    className="btn-modal-connect"
-                  >
-                    <ClipboardCheck size={16} />
-                    <span>Register Now for This Event</span>
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const title = selectedEvent.title;
-                      setSelectedEvent(null);
-                      onOpenJoin(`Regarding Conclave: ${title}`);
-                    }}
-                    className="btn-modal-connect"
-                  >
-                    <span>Connect Regarding This Initiative</span>
-                    <ExternalLink size={16} />
-                  </button>
-                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    const title = selectedEvent.title;
+                    setSelectedEvent(null);
+                    onOpenJoin(`Regarding Conclave: ${title}`);
+                  }}
+                  className="btn-modal-connect"
+                >
+                  <span>Connect Regarding This Initiative</span>
+                  <ExternalLink size={16} />
+                </button>
               </div>
             </div>
           </div>
@@ -1182,12 +1133,6 @@ export const EventsPage: React.FC<EventsPageProps> = ({
           </div>
         </div>
       )}
-      {/* In-Website Dynamic Event Registration Modal */}
-      <EventRegisterModal
-        event={registeringEvent}
-        onClose={() => setRegisteringEvent(null)}
-        onSuccessRegistered={onRegistrationSuccess}
-      />
     </div>
   );
 };

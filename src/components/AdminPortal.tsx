@@ -32,7 +32,6 @@ import {
   FileSpreadsheet,
   ChevronUp,
   TreePine,
-  Building2,
   Award,
   Tv,
   Play,
@@ -162,7 +161,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
 
   // Active Navigation Tab
   const [activeTab, setActiveTab] = useState<AdminTab>('overview');
-  const [eventsSubTab, setEventsSubTab] = useState<'events' | 'registrations' | 'monthly'>('events');
+  const [eventsSubTab, setEventsSubTab] = useState<'events' | 'monthly'>('events');
+  const [projectsSubTab, setProjectsSubTab] = useState<'projects' | 'registrations'>('projects');
   const [mediaSubTab, setMediaSubTab] = useState<'videos' | 'gallery' | 'stories' | 'pillars' | 'activity' | 'achievements'>('videos');
 
   // Mobile sidebar drawer state
@@ -310,10 +310,6 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
   const [eventDesc, setEventDesc] = useState('');
   const [eventFormUrl, setEventFormUrl] = useState('');
   const [eventYoutubeUrl, setEventYoutubeUrl] = useState('');
-  const [eventRegistrationEnabled, setEventRegistrationEnabled] = useState(false);
-  const [eventAllowGroupCount, setEventAllowGroupCount] = useState(false);
-  const [eventSlotsTotal, setEventSlotsTotal] = useState(100);
-  const [eventFormFields, setEventFormFields] = useState<EventFormField[]>([]);
 
   // New Project Form State
   const [projTitle, setProjTitle] = useState('');
@@ -326,6 +322,10 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
   const [projImage, setProjImage] = useState('https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=800&q=80');
   const [projDesc, setProjDesc] = useState('');
   const [projHighlights, setProjHighlights] = useState('Free STEM kits, Weekend coaching, Mentorship');
+  const [projRegistrationEnabled, setProjRegistrationEnabled] = useState(true);
+  const [projAllowGroupCount, setProjAllowGroupCount] = useState(false);
+  const [projSlotsTotal, setProjSlotsTotal] = useState(100);
+  const [projFormFields, setProjFormFields] = useState<EventFormField[]>([]);
 
   // New Gallery Photo State
   const [newGalTitle, setNewGalTitle] = useState('');
@@ -1206,6 +1206,10 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
         raised: projActionType === 'donate' ? (Number(projRaised) || 0) : 0,
         beneficiaries: projBeneficiaries,
         formUrl: '',
+        registrationEnabled: projActionType === 'register' ? projRegistrationEnabled : false,
+        allowGroupCount: projActionType === 'register' ? projAllowGroupCount : false,
+        slotsTotal: projActionType === 'register' ? projSlotsTotal : 0,
+        formFields: projActionType === 'register' ? projFormFields : [],
         image: projImage,
         description: projDesc || 'Social welfare project organized by RCE Club.',
         highlights: projHighlights.split(',').map((s) => s.trim()),
@@ -1214,6 +1218,10 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
       setProjTitle('');
       setProjDesc('');
       setProjActionType('donate');
+      setProjRegistrationEnabled(true);
+      setProjAllowGroupCount(false);
+      setProjSlotsTotal(100);
+      setProjFormFields([]);
       setShowAddProject(false);
       await loadData();
       if (onDataUpdated) onDataUpdated();
@@ -1302,12 +1310,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
           : ['Educational initiative', 'Volunteer led'],
         leader: eventLeader || 'RCE Educational Team',
         chiefGuest: eventChiefGuest,
-        slotsTotal: eventSlotsTotal || 100,
         description: eventDesc || 'Educational program conducted by Right Club for Education.',
         formUrl: eventFormUrl.trim(),
-        registrationEnabled: eventRegistrationEnabled,
-        allowGroupCount: eventAllowGroupCount,
-        formFields: eventFormFields,
         youtubeUrl: eventYoutubeUrl.trim(),
       });
       showNotice('Event uploaded and published to the live website!');
@@ -1316,10 +1320,6 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
       setEventDesc('');
       setEventFormUrl('');
       setEventYoutubeUrl('');
-      setEventRegistrationEnabled(false);
-      setEventAllowGroupCount(false);
-      setEventSlotsTotal(100);
-      setEventFormFields([]);
       setEventChiefGuest('');
       setEventImage('');
       setShowAddEvent(false);
@@ -1936,13 +1936,11 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
     return matchSearch && matchCategory;
   });
 
-  // Counters configuration for clean grid
+  // Counters configuration for clean grid (matches the 3 live counters shown on the public website)
   const counterFields = [
     { label: 'Active Volunteers', val: counterVolunteers, setVal: setCounterVolunteers, icon: <Users size={20} className="text-blue-600" /> },
-    { label: 'Completed Drives', val: counterProjects, setVal: setCounterProjects, icon: <Layers size={20} className="text-emerald-600" /> },
+    { label: 'Educational & Social Drives', val: counterProjects, setVal: setCounterProjects, icon: <Layers size={20} className="text-emerald-600" /> },
     { label: 'Saplings Planted', val: counterTrees, setVal: setCounterTrees, icon: <TreePine size={20} className="text-green-700" /> },
-    { label: 'Cities & Regions Covered', val: counterCities, setVal: setCounterCities, icon: <Building2 size={20} className="text-purple-600" /> },
-    { label: 'Satisfaction Rate (%)', val: counterSatisfaction, setVal: setCounterSatisfaction, icon: <Award size={20} className="text-blue-600" /> },
   ];
 
   // ==============================================================
@@ -2319,22 +2317,22 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                     <span className="admin-title-mobile">Events</span>
                   </>
                 )}
-                {activeTab === 'events' && eventsSubTab === 'registrations' && (
-                  <>
-                    <span className="admin-title-desktop">Event &amp; Marathon Registrations</span>
-                    <span className="admin-title-mobile">Registrations</span>
-                  </>
-                )}
                 {activeTab === 'events' && eventsSubTab === 'monthly' && (
                   <>
                     <span className="admin-title-desktop">Monthly Constant Events Carousel</span>
                     <span className="admin-title-mobile">Monthly Events</span>
                   </>
                 )}
-                {activeTab === 'projects' && (
+                {activeTab === 'projects' && projectsSubTab === 'projects' && (
                   <>
-                    <span className="admin-title-desktop">Flagship Causes & Projects</span>
+                    <span className="admin-title-desktop">Flagship Causes &amp; Projects</span>
                     <span className="admin-title-mobile">Projects</span>
+                  </>
+                )}
+                {activeTab === 'projects' && projectsSubTab === 'registrations' && (
+                  <>
+                    <span className="admin-title-desktop">Project &amp; Marathon Registrations</span>
+                    <span className="admin-title-mobile">Registrations</span>
                   </>
                 )}
                 {activeTab === 'volunteers' && (
@@ -2395,17 +2393,31 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
               </button>
               <button
                 type="button"
-                className={`cms-subnav-btn ${eventsSubTab === 'registrations' ? 'active' : ''}`}
-                onClick={() => setEventsSubTab('registrations')}
-              >
-                <span className="flex items-center gap-2"><ClipboardCheck size={15} /> Event Registrations</span>
-              </button>
-              <button
-                type="button"
                 className={`cms-subnav-btn ${eventsSubTab === 'monthly' ? 'active' : ''}`}
                 onClick={() => setEventsSubTab('monthly')}
               >
                 <span className="flex items-center gap-2"><Repeat size={15} /> Monthly Carousel</span>
+              </button>
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'projects' && (
+          <div className="admin-cms-subnav-wrapper admin-subnav-standalone">
+            <div className="admin-cms-subnav">
+              <button
+                type="button"
+                className={`cms-subnav-btn ${projectsSubTab === 'projects' ? 'active' : ''}`}
+                onClick={() => setProjectsSubTab('projects')}
+              >
+                <span className="flex items-center gap-2"><Layers size={15} /> Projects</span>
+              </button>
+              <button
+                type="button"
+                className={`cms-subnav-btn ${projectsSubTab === 'registrations' ? 'active' : ''}`}
+                onClick={() => setProjectsSubTab('registrations')}
+              >
+                <span className="flex items-center gap-2"><ClipboardCheck size={15} /> Registrations</span>
               </button>
             </div>
           </div>
@@ -3227,17 +3239,6 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                     </div>
                   </div>
 
-                  <EventFormBuilder
-                    registrationEnabled={eventRegistrationEnabled}
-                    onToggleRegistration={setEventRegistrationEnabled}
-                    allowGroupCount={eventAllowGroupCount}
-                    onToggleAllowGroupCount={setEventAllowGroupCount}
-                    slotsTotal={eventSlotsTotal}
-                    onChangeSlotsTotal={setEventSlotsTotal}
-                    fields={eventFormFields}
-                    onChangeFields={setEventFormFields}
-                  />
-
                   <div className="form-group mb-3">
                     <label className="input-sublabel flex items-center justify-between">
                       <span className="flex items-center gap-1.5 font-semibold text-slate-800">
@@ -3452,7 +3453,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
         {/* ==============================================================
             TAB: PROJECTS & CAUSES
            ============================================================== */}
-        {activeTab === 'projects' && (
+        {activeTab === 'projects' && projectsSubTab === 'projects' && (
           <div className="admin-content-view">
             {/* Header + Add Toggle Button */}
             <div className="admin-section-header-bar">
@@ -3610,6 +3611,19 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                     ></textarea>
                   </div>
 
+                  {projActionType === 'register' && (
+                    <EventFormBuilder
+                      registrationEnabled={projRegistrationEnabled}
+                      onToggleRegistration={setProjRegistrationEnabled}
+                      allowGroupCount={projAllowGroupCount}
+                      onToggleAllowGroupCount={setProjAllowGroupCount}
+                      slotsTotal={projSlotsTotal}
+                      onChangeSlotsTotal={setProjSlotsTotal}
+                      fields={projFormFields}
+                      onChangeFields={setProjFormFields}
+                    />
+                  )}
+
                   <div className="flex justify-end gap-2">
                     <button
                       type="button"
@@ -3664,8 +3678,29 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                           </div>
                         </>
                       ) : (
-                        <div className="text-xs text-emerald-700 font-semibold py-2">
-                          📋 Built-in RCE Registration Form Active
+                        <div className="py-2 space-y-1.5">
+                          <div className="text-xs text-emerald-700 font-semibold flex flex-wrap items-center gap-2">
+                            <span>
+                              📋 {Array.isArray(proj.formFields) && proj.formFields.length > 0
+                                ? `${proj.formFields.length} Custom Form Fields`
+                                : 'Built-in RCE Registration Form Active'}
+                            </span>
+                            {(proj.slotsTotal || 0) > 0 && (
+                              <span className="px-2 py-0.5 rounded-full bg-blue-50 text-blue-800 text-[11px] font-bold">
+                                🎟️ {proj.slotsBooked || 0} / {proj.slotsTotal} Slots
+                              </span>
+                            )}
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setRegistrationProjectFilter(proj.title);
+                              setProjectsSubTab('registrations');
+                            }}
+                            className="text-[11px] font-bold text-blue-700 hover:underline"
+                          >
+                            View Registered Details →
+                          </button>
                         </div>
                       )}
 
@@ -3801,7 +3836,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
         {/* ==============================================================
             TAB: EVENT & PROJECT REGISTRATIONS
            ============================================================== */}
-        {activeTab === 'events' && eventsSubTab === 'registrations' && (
+        {activeTab === 'projects' && projectsSubTab === 'registrations' && (
           <div className="admin-content-view">
             <div className="admin-toolbar">
               <div className="admin-search-wrapper">
@@ -3821,13 +3856,16 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                   onChange={(e) => setRegistrationProjectFilter(e.target.value)}
                   className="admin-select"
                 >
-                  <option value="All">All Registration Events</option>
+                  <option value="All">All Registration Projects</option>
                   {Array.from(
-                    new Set(
-                      (adminData?.projectRegistrations || [])
+                    new Set([
+                      ...(adminData?.projects || [])
+                        .filter((p) => getProjectActionType(p) === 'register')
+                        .map((p) => p.title),
+                      ...(adminData?.projectRegistrations || [])
                         .map((r) => r.projectTitle)
-                        .filter(Boolean)
-                    )
+                        .filter(Boolean),
+                    ])
                   ).map((title) => (
                     <option key={title} value={title}>{title}</option>
                   ))}
@@ -3855,14 +3893,15 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                 .filter((r) => r.status === 'Attended')
                 .reduce((sum, r) => sum + Math.max(1, Number(r.membersCount) || 1), 0);
 
-              const selectedEventObj =
+              const selectedTargetObj =
                 registrationProjectFilter !== 'All'
-                  ? (adminData?.events || []).find((ev) => ev.title === registrationProjectFilter)
+                  ? (adminData?.projects || []).find((p) => p.title === registrationProjectFilter) ||
+                    (adminData?.events || []).find((ev) => ev.title === registrationProjectFilter)
                   : undefined;
 
               const selectBreakdowns: { label: string; counts: [string, number][] }[] = [];
-              if (selectedEventObj && Array.isArray(selectedEventObj.formFields)) {
-                selectedEventObj.formFields
+              if (selectedTargetObj && Array.isArray(selectedTargetObj.formFields)) {
+                selectedTargetObj.formFields
                   .filter((f) => f.type === 'select')
                   .slice(0, 2)
                   .forEach((f) => {
@@ -3895,11 +3934,11 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                       <span>Attended Headcount:</span>
                       <strong>{attendedMembers}</strong>
                     </div>
-                    {selectedEventObj && (selectedEventObj.slotsTotal || 0) > 0 && (
+                    {selectedTargetObj && (selectedTargetObj.slotsTotal || 0) > 0 && (
                       <div className="admin-reg-kpi-card">
                         <span>Slot Capacity:</span>
                         <strong style={{ color: '#1d4ed8' }}>
-                          {selectedEventObj.slotsBooked || totalMembers} / {selectedEventObj.slotsTotal}
+                          {selectedTargetObj.slotsBooked || totalMembers} / {selectedTargetObj.slotsTotal}
                         </strong>
                       </div>
                     )}
@@ -6460,9 +6499,29 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                   </div>
                 </div>
               ) : (
-                <div className="flex items-center gap-2 px-3 py-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800 mb-3">
-                  <ClipboardCheck size={15} className="flex-shrink-0" />
-                  <span>Uses built-in RCE Registration Form — participants appear in Admin Event Registrations.</span>
+                <div className="mb-3">
+                  <div className="flex items-center gap-2 px-3 py-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800 mb-3">
+                    <ClipboardCheck size={15} className="flex-shrink-0" />
+                    <span>Uses built-in RCE Registration Form — participants appear in Projects → Registrations tab.</span>
+                  </div>
+                  <EventFormBuilder
+                    registrationEnabled={editingProject.registrationEnabled ?? true}
+                    onToggleRegistration={(enabled) =>
+                      setEditingProject({ ...editingProject, registrationEnabled: enabled })
+                    }
+                    allowGroupCount={Boolean(editingProject.allowGroupCount)}
+                    onToggleAllowGroupCount={(allow) =>
+                      setEditingProject({ ...editingProject, allowGroupCount: allow })
+                    }
+                    slotsTotal={editingProject.slotsTotal ?? 100}
+                    onChangeSlotsTotal={(slots) =>
+                      setEditingProject({ ...editingProject, slotsTotal: slots })
+                    }
+                    fields={editingProject.formFields || []}
+                    onChangeFields={(fields) =>
+                      setEditingProject({ ...editingProject, formFields: fields })
+                    }
+                  />
                 </div>
               )}
 
@@ -6675,25 +6734,6 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                   )}
                 </div>
               </div>
-
-              <EventFormBuilder
-                registrationEnabled={Boolean(editingEvent.registrationEnabled)}
-                onToggleRegistration={(enabled) =>
-                  setEditingEvent({ ...editingEvent, registrationEnabled: enabled })
-                }
-                allowGroupCount={Boolean(editingEvent.allowGroupCount)}
-                onToggleAllowGroupCount={(allow) =>
-                  setEditingEvent({ ...editingEvent, allowGroupCount: allow })
-                }
-                slotsTotal={editingEvent.slotsTotal ?? 100}
-                onChangeSlotsTotal={(slots) =>
-                  setEditingEvent({ ...editingEvent, slotsTotal: slots })
-                }
-                fields={editingEvent.formFields || []}
-                onChangeFields={(fields) =>
-                  setEditingEvent({ ...editingEvent, formFields: fields })
-                }
-              />
 
               <div className="form-group mb-3">
                 <label className="input-sublabel flex items-center justify-between">

@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
-import { Camera, X, ZoomIn } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
+import { Camera, MapPin, X, ZoomIn } from 'lucide-react';
 import type { GalleryItem } from '../services/api';
 import { getSafeImageUrl } from '../services/api';
 
@@ -10,6 +11,24 @@ interface GallerySectionProps {
 export const GallerySection: React.FC<GallerySectionProps> = ({ items = [] }) => {
   const [activeTab, setActiveTab] = useState('All');
   const [lightboxImg, setLightboxImg] = useState<GalleryItem | null>(null);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && lightboxImg) {
+        setLightboxImg(null);
+      }
+    };
+    if (lightboxImg) {
+      document.body.style.overflow = 'hidden';
+      window.addEventListener('keydown', handleKeyDown);
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [lightboxImg]);
 
   // Extract unique categories directly from backend items
   const uniqueCats = Array.from(new Set(items.map((i) => i.category))).filter(Boolean);
@@ -87,34 +106,54 @@ export const GallerySection: React.FC<GallerySectionProps> = ({ items = [] }) =>
           </div>
         )}
 
-        {/* Lightbox Modal */}
-        {lightboxImg && (
-          <div className="modal-overlay" onClick={() => setLightboxImg(null)}>
+        {/* Gallery Lightbox Modal (Portal for proper viewport centering) */}
+        {lightboxImg &&
+          typeof document !== 'undefined' &&
+          createPortal(
             <div
-              className="lightbox-box"
-              onClick={(e) => e.stopPropagation()}
+              className="modal-overlay gallery-dossier-overlay"
+              onClick={() => setLightboxImg(null)}
+              role="dialog"
+              aria-modal="true"
+              aria-label={lightboxImg.title}
             >
-              <button
-                type="button"
-                className="lightbox-close"
-                onClick={() => setLightboxImg(null)}
-                aria-label="Close photo view"
+              <div
+                className="lightbox-box gallery-dossier-box"
+                onClick={(e) => e.stopPropagation()}
               >
-                <X size={24} />
-              </button>
-              <img
-                src={getSafeImageUrl(lightboxImg.image, '/hero-banner.jpeg')}
-                alt={lightboxImg.title}
-                className="lightbox-img"
-              />
-              <div className="lightbox-caption">
-                <span className="section-tag gold">{lightboxImg.category}</span>
-                <h3>{lightboxImg.title}</h3>
-                <p>{lightboxImg.location} &bull; {lightboxImg.year}</p>
+                <div className="lightbox-media">
+                  <button
+                    type="button"
+                    className="lightbox-close"
+                    onClick={() => setLightboxImg(null)}
+                    aria-label="Close photo view"
+                  >
+                    <X size={20} />
+                  </button>
+                  <img
+                    src={getSafeImageUrl(lightboxImg.image, '/hero-banner.jpeg')}
+                    alt={lightboxImg.title}
+                    className="lightbox-img"
+                  />
+                </div>
+                <div className="lightbox-caption">
+                  {lightboxImg.category && (
+                    <span className="section-tag gold">{lightboxImg.category}</span>
+                  )}
+                  <h3>{lightboxImg.title}</h3>
+                  {(lightboxImg.location || lightboxImg.year) && (
+                    <p className="lightbox-meta-row">
+                      <MapPin size={14} className="text-blue-600 flex-shrink-0" />
+                      <span>
+                        {[lightboxImg.location, lightboxImg.year].filter(Boolean).join(' • ')}
+                      </span>
+                    </p>
+                  )}
+                </div>
               </div>
-            </div>
-          </div>
-        )}
+            </div>,
+            document.body
+          )}
       </div>
     </section>
   );

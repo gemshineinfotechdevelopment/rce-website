@@ -1819,8 +1819,55 @@ const getProjects = (req, res) => {
   res.json({ success: true, count: filtered.length, data: filtered });
 };
 
+const sanitizeFormFields = (fields) => {
+  if (!Array.isArray(fields)) return [];
+  return fields
+    .filter((f) => f && typeof f === "object" && String(f.label || "").trim())
+    .map((f, idx) => {
+      const cleanLabel = String(f.label).trim();
+      const cleanKey = String(f.key || cleanLabel)
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "_")
+        .replace(/^_+|_+$/g, "") || `field_${idx + 1}`;
+      const cleanType = ["text", "number", "tel", "email", "select", "textarea", "checkbox"].includes(f.type)
+        ? f.type
+        : "text";
+      const cleanOptions = Array.isArray(f.options)
+        ? f.options.map((o) => String(o).trim()).filter(Boolean)
+        : typeof f.options === "string"
+        ? f.options.split(",").map((o) => o.trim()).filter(Boolean)
+        : [];
+      return {
+        id: String(f.id || `fld-${Date.now()}-${idx}`),
+        key: cleanKey,
+        label: cleanLabel,
+        type: cleanType,
+        required: Boolean(f.required),
+        placeholder: f.placeholder ? String(f.placeholder).trim() : "",
+        options: cleanOptions,
+      };
+    });
+};
+
 const createProject = (req, res) => {
-  const { title, category, tagline, description, goal, raised, image, highlights, beneficiaries, badge, formUrl, actionType } = req.body;
+  const {
+    title,
+    category,
+    tagline,
+    description,
+    goal,
+    raised,
+    image,
+    highlights,
+    beneficiaries,
+    badge,
+    formUrl,
+    actionType,
+    registrationEnabled,
+    allowGroupCount,
+    slotsTotal,
+    formFields,
+  } = req.body;
   if (!title) {
     return res.status(400).json({ success: false, message: "Project title is required." });
   }
@@ -1829,6 +1876,8 @@ const createProject = (req, res) => {
     actionType === "register" || actionType === "donate"
       ? actionType
       : (formUrl && String(formUrl).trim() ? "register" : "donate");
+
+  const isRegMode = resolvedActionType === "register";
 
   const newProject = {
     id: "proj-" + Date.now(),
@@ -1843,7 +1892,12 @@ const createProject = (req, res) => {
     beneficiaries: beneficiaries || "1,000+ Beneficiaries",
     badge: badge || "Active Initiative",
     featured: false,
-    formUrl: resolvedActionType === "register" && formUrl ? String(formUrl).trim() : "",
+    formUrl: isRegMode && formUrl ? String(formUrl).trim() : "",
+    registrationEnabled: isRegMode ? (registrationEnabled === undefined ? true : Boolean(registrationEnabled)) : false,
+    allowGroupCount: isRegMode ? Boolean(allowGroupCount) : false,
+    slotsTotal: isRegMode ? (slotsTotal !== undefined ? Math.max(0, Number(slotsTotal) || 0) : 100) : 0,
+    slotsBooked: 0,
+    formFields: isRegMode ? sanitizeFormFields(formFields) : [],
     image: image || "https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=800&q=80",
     highlights: Array.isArray(highlights) ? highlights : (highlights ? highlights.split(",").map(s => s.trim()) : ["Volunteer driven", "Community impact"])
   };
@@ -1867,7 +1921,25 @@ const updateProject = (req, res) => {
   }
 
   const existing = projectsList[index];
-  const { title, category, tagline, description, goal, raised, image, highlights, beneficiaries, badge, formUrl, actionType } = req.body;
+  const {
+    title,
+    category,
+    tagline,
+    description,
+    goal,
+    raised,
+    image,
+    highlights,
+    beneficiaries,
+    badge,
+    formUrl,
+    actionType,
+    registrationEnabled,
+    allowGroupCount,
+    slotsTotal,
+    slotsBooked,
+    formFields,
+  } = req.body;
 
   const resolvedActionType =
     actionType === "register" || actionType === "donate"
@@ -1875,6 +1947,8 @@ const updateProject = (req, res) => {
       : (existing.actionType === "register" || existing.actionType === "donate"
         ? existing.actionType
         : ((formUrl !== undefined ? formUrl : existing.formUrl) ? "register" : "donate"));
+
+  const isRegMode = resolvedActionType === "register";
 
   projectsList[index] = {
     ...existing,
@@ -1888,9 +1962,24 @@ const updateProject = (req, res) => {
     image: image !== undefined ? image : existing.image,
     beneficiaries: beneficiaries !== undefined ? beneficiaries : existing.beneficiaries,
     badge: badge !== undefined ? badge : existing.badge,
-    formUrl: resolvedActionType === "register"
+    formUrl: isRegMode
       ? (formUrl !== undefined ? String(formUrl).trim() : (existing.formUrl || ""))
       : "",
+    registrationEnabled: isRegMode
+      ? (registrationEnabled !== undefined
+        ? Boolean(registrationEnabled)
+        : (existing.registrationEnabled !== undefined ? Boolean(existing.registrationEnabled) : true))
+      : false,
+    allowGroupCount: isRegMode
+      ? (allowGroupCount !== undefined ? Boolean(allowGroupCount) : Boolean(existing.allowGroupCount))
+      : false,
+    slotsTotal: isRegMode
+      ? (slotsTotal !== undefined ? Math.max(0, Number(slotsTotal) || 0) : (existing.slotsTotal ?? 100))
+      : 0,
+    slotsBooked: slotsBooked !== undefined ? Math.max(0, Number(slotsBooked) || 0) : (existing.slotsBooked || 0),
+    formFields: isRegMode
+      ? (formFields !== undefined ? sanitizeFormFields(formFields) : (Array.isArray(existing.formFields) ? existing.formFields : []))
+      : [],
     highlights: highlights !== undefined
       ? (Array.isArray(highlights) ? highlights : highlights.split(",").map(s => s.trim()))
       : existing.highlights
@@ -2269,23 +2358,24 @@ const registerForProject = (req, res) => {
     });
   }
 
-  const targetId = eventId || projectId || req.params.id || "general-event";
-  const matchedEvent = eventsList.find((ev) => ev.id === targetId);
-  const matchedProj = matchedEvent ? null : projectsList.find((p) => p.id === targetId);
-  const resolvedTitle = (eventTitle || projectTitle || matchedEvent?.title || matchedProj?.title || "RCE Live Event").trim();
+  const targetId = projectId || eventId || req.params.id || "general-event";
+  const matchedProj = projectsList.find((p) => p.id === targetId);
+  const matchedEvent = matchedProj ? null : eventsList.find((ev) => ev.id === targetId);
+  const resolvedTitle = (projectTitle || eventTitle || matchedProj?.title || matchedEvent?.title || "RCE Live Event").trim();
 
   const parsedMembersCount = Math.max(1, Math.min(50, parseInt(membersCount, 10) || 1));
 
-  if (matchedEvent) {
-    const totalSlots = Number(matchedEvent.slotsTotal) || 0;
-    const currentBooked = Number(matchedEvent.slotsBooked) || 0;
+  const targetItem = matchedProj || matchedEvent;
+  if (targetItem) {
+    const totalSlots = Number(targetItem.slotsTotal) || 0;
+    const currentBooked = Number(targetItem.slotsBooked) || 0;
     if (totalSlots > 0 && currentBooked + parsedMembersCount > totalSlots) {
       const remaining = Math.max(0, totalSlots - currentBooked);
       return res.status(400).json({
         success: false,
         message: remaining === 0
-          ? "Sorry, registrations for this event are currently full."
-          : `Only ${remaining} slot(s) remaining for this event.`
+          ? "Sorry, registrations for this initiative are currently full."
+          : `Only ${remaining} slot(s) remaining for this initiative.`
       });
     }
   }
@@ -2302,7 +2392,7 @@ const registerForProject = (req, res) => {
   const registrationId = "RCE-REG-" + Math.floor(100000 + Math.random() * 900000);
   const record = {
     id: registrationId,
-    registrationType: matchedEvent ? "event" : (registrationType || "project"),
+    registrationType: matchedProj ? "project" : (matchedEvent ? "event" : (registrationType || "project")),
     projectId: targetId,
     eventId: matchedEvent ? matchedEvent.id : (eventId || ""),
     projectTitle: resolvedTitle,
@@ -2322,10 +2412,11 @@ const registerForProject = (req, res) => {
   };
 
   projectRegistrations.unshift(record);
-  if (matchedEvent) {
-    matchedEvent.slotsBooked = (Number(matchedEvent.slotsBooked) || 0) + parsedMembersCount;
-  } else if (matchedProj) {
+  if (matchedProj) {
+    matchedProj.slotsBooked = (Number(matchedProj.slotsBooked) || 0) + parsedMembersCount;
     matchedProj.volunteersEnrolled = (Number(matchedProj.volunteersEnrolled) || 0) + parsedMembersCount;
+  } else if (matchedEvent) {
+    matchedEvent.slotsBooked = (Number(matchedEvent.slotsBooked) || 0) + parsedMembersCount;
   }
   saveDataToFile();
 
@@ -2334,7 +2425,7 @@ const registerForProject = (req, res) => {
     message: `Registration confirmed for ${resolvedTitle}!`,
     registrationId,
     data: record,
-    slotsBooked: matchedEvent ? matchedEvent.slotsBooked : undefined
+    slotsBooked: targetItem ? targetItem.slotsBooked : undefined
   });
 };
 
@@ -2357,13 +2448,14 @@ const deleteProjectRegistration = (req, res) => {
   if (index !== -1) {
     const removed = projectRegistrations[index];
     const decCount = Math.max(1, Number(removed.membersCount) || 1);
-    const matchedEvent = eventsList.find((ev) => ev.id === (removed.eventId || removed.projectId));
-    if (matchedEvent) {
-      matchedEvent.slotsBooked = Math.max(0, (Number(matchedEvent.slotsBooked) || 0) - decCount);
+    const matchedProj = projectsList.find((p) => p.id === removed.projectId);
+    if (matchedProj) {
+      matchedProj.slotsBooked = Math.max(0, (Number(matchedProj.slotsBooked) || 0) - decCount);
+      matchedProj.volunteersEnrolled = Math.max(0, (Number(matchedProj.volunteersEnrolled) || 0) - decCount);
     } else {
-      const matchedProj = projectsList.find((p) => p.id === removed.projectId);
-      if (matchedProj) {
-        matchedProj.volunteersEnrolled = Math.max(0, (Number(matchedProj.volunteersEnrolled) || 0) - decCount);
+      const matchedEvent = eventsList.find((ev) => ev.id === (removed.eventId || removed.projectId));
+      if (matchedEvent) {
+        matchedEvent.slotsBooked = Math.max(0, (Number(matchedEvent.slotsBooked) || 0) - decCount);
       }
     }
     projectRegistrations.splice(index, 1);

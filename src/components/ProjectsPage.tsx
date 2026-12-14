@@ -194,8 +194,8 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
                         </ul>
                       )}
 
-                      {/* Fundraising Progress Bar (only when project mode is Donate / Fundraise) */}
-                      {actionType === 'donate' && (
+                      {/* Fundraising Progress Bar OR Registration Slots Info */}
+                      {actionType === 'donate' ? (
                         <div className="project-progress-wrap">
                           <div className="progress-labels">
                             <span className="raised-label">
@@ -209,6 +209,14 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
                             <div className="progress-fill" style={{ width: `${percent}%` }}></div>
                           </div>
                         </div>
+                      ) : (
+                        (project.slotsTotal || 0) > 0 && (
+                          <div className="text-xs font-semibold text-blue-800 bg-blue-50 border border-blue-100 rounded-lg px-3 py-2">
+                            {Math.max(0, (project.slotsTotal || 0) - (project.slotsBooked || 0)) === 0
+                              ? 'Registrations currently full'
+                              : `${Math.max(0, (project.slotsTotal || 0) - (project.slotsBooked || 0))} / ${project.slotsTotal} Slots Available`}
+                          </div>
+                        )
                       )}
 
                       {/* Action Buttons */}
@@ -223,18 +231,27 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
                           <span>Details</span>
                         </button>
                         {actionType === 'register' ? (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              if (onOpenRegister) onOpenRegister(project);
-                              else setSelectedProject(project);
-                            }}
-                            className="btn-card-register-now"
-                            title={`Register for ${project.title}`}
-                          >
-                            <span>Register Now</span>
-                            <ArrowRight size={14} />
-                          </button>
+                          (() => {
+                            const isFull =
+                              (project.slotsTotal || 0) > 0 &&
+                              (project.slotsBooked || 0) >= (project.slotsTotal || 0);
+                            return (
+                              <button
+                                type="button"
+                                disabled={isFull}
+                                onClick={() => {
+                                  if (onOpenRegister) onOpenRegister(project);
+                                  else setSelectedProject(project);
+                                }}
+                                className="btn-card-register-now"
+                                style={isFull ? { opacity: 0.6, cursor: 'not-allowed' } : undefined}
+                                title={isFull ? 'Registrations full' : `Register for ${project.title}`}
+                              >
+                                <span>{isFull ? 'Registration Full' : 'Register Now'}</span>
+                                <ArrowRight size={14} />
+                              </button>
+                            );
+                          })()
                         ) : (
                           <button
                             type="button"

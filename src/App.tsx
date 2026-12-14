@@ -417,7 +417,6 @@ function App() {
             events={events}
             onOpenJoin={(role?: string) => handleOpenJoin(role)}
             onBackToHome={() => handleNavigate('home')}
-            onRegistrationSuccess={handleRefreshStats}
           />
         </main>
         <Footer

@@ -31,6 +31,11 @@ export interface ProjectItem {
   badge: string;
   featured: boolean;
   formUrl?: string;
+  registrationEnabled?: boolean;
+  allowGroupCount?: boolean;
+  slotsTotal?: number;
+  slotsBooked?: number;
+  formFields?: EventFormField[];
   image: string;
   highlights: string[];
 }
