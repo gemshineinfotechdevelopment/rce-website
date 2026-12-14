@@ -32,10 +32,6 @@ import {
   fetchClubVideos,
   fetchSiteContent,
   DEFAULT_SITE_CONTENT,
-  DEFAULT_LEADERSHIP_PILLARS,
-  DEFAULT_ACTIVITIES,
-  DEFAULT_ACHIEVEMENTS,
-  DEFAULT_MONTHLY_EVENTS,
 } from './services/api';
 import type {
   ClubStats,
@@ -56,23 +52,23 @@ type AppView = 'home' | 'projects' | 'events' | 'pillars' | 'activity' | 'achiev
 
 function App() {
   const [stats, setStats] = useState<ClubStats>({
-    livesImpacted: 28450,
-    activeVolunteers: 1420,
-    projectsCompleted: 185,
-    treesPlanted: 12400,
-    mealsServed: 45200,
-    medicalCamps: 68,
-    citiesCovered: 14,
-    satisfactionRate: 98,
+    livesImpacted: 0,
+    activeVolunteers: 0,
+    projectsCompleted: 0,
+    treesPlanted: 0,
+    mealsServed: 0,
+    medicalCamps: 0,
+    citiesCovered: 0,
+    satisfactionRate: 0,
   });
 
   const [projects, setProjects] = useState<ProjectItem[]>([]);
   const [events, setEvents] = useState<ClubEvent[]>([]);
   const [stories, setStories] = useState<StoryItem[]>([]);
-  const [leadershipPillars, setLeadershipPillars] = useState<LeadershipPillar[]>(DEFAULT_LEADERSHIP_PILLARS);
-  const [activities, setActivities] = useState<ActivityItem[]>(DEFAULT_ACTIVITIES);
-  const [achievements, setAchievements] = useState<AchievementItem[]>(DEFAULT_ACHIEVEMENTS);
-  const [monthlyEvents, setMonthlyEvents] = useState<MonthlyEventItem[]>(DEFAULT_MONTHLY_EVENTS);
+  const [leadershipPillars, setLeadershipPillars] = useState<LeadershipPillar[]>([]);
+  const [activities, setActivities] = useState<ActivityItem[]>([]);
+  const [achievements, setAchievements] = useState<AchievementItem[]>([]);
+  const [monthlyEvents, setMonthlyEvents] = useState<MonthlyEventItem[]>([]);
   const [gallery, setGallery] = useState<GalleryItem[]>([]);
   const [videos, setVideos] = useState<VideoItem[]>([]);
   const [siteContent, setSiteContent] = useState<SiteContent>(DEFAULT_SITE_CONTENT);
@@ -247,15 +243,15 @@ function App() {
       ]);
 
       if (statsData) setStats(statsData);
-      if (projectsData?.length) setProjects(projectsData);
-      if (eventsData?.length) setEvents(eventsData);
-      if (storiesData?.length) setStories(storiesData);
-      if (pillarsData?.length) setLeadershipPillars(pillarsData);
-      if (activitiesData?.length) setActivities(activitiesData);
-      if (achievementsData?.length) setAchievements(achievementsData);
-      if (monthlyEventsData?.length) setMonthlyEvents(monthlyEventsData);
-      if (galleryData?.length) setGallery(galleryData);
-      if (videosData?.length) setVideos(videosData);
+      setProjects(Array.isArray(projectsData) ? projectsData : []);
+      setEvents(Array.isArray(eventsData) ? eventsData : []);
+      setStories(Array.isArray(storiesData) ? storiesData : []);
+      setLeadershipPillars(Array.isArray(pillarsData) ? pillarsData : []);
+      setActivities(Array.isArray(activitiesData) ? activitiesData : []);
+      setAchievements(Array.isArray(achievementsData) ? achievementsData : []);
+      setMonthlyEvents(Array.isArray(monthlyEventsData) ? monthlyEventsData : []);
+      setGallery(Array.isArray(galleryData) ? galleryData : []);
+      setVideos(Array.isArray(videosData) ? videosData : []);
       if (contentData) setSiteContent(contentData);
     } catch (err) {
       console.warn('Error loading club data from backend:', err);
@@ -267,12 +263,14 @@ function App() {
   const handleRefreshStats = async () => {
     setIsSyncingStats(true);
     try {
-      const [updatedStats, updatedProjects] = await Promise.all([
+      const [updatedStats, updatedProjects, updatedEvents] = await Promise.all([
         fetchClubStats(),
         fetchClubProjects(),
+        fetchClubEvents(),
       ]);
       setStats(updatedStats);
       if (updatedProjects?.length) setProjects(updatedProjects);
+      if (updatedEvents?.length) setEvents(updatedEvents);
     } finally {
       setIsSyncingStats(false);
     }
@@ -419,6 +417,7 @@ function App() {
             events={events}
             onOpenJoin={(role?: string) => handleOpenJoin(role)}
             onBackToHome={() => handleNavigate('home')}
+            onRegistrationSuccess={handleRefreshStats}
           />
         </main>
         <Footer

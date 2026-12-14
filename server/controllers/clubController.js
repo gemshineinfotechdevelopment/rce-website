@@ -1942,9 +1942,42 @@ const createEvent = (req, res) => {
     slotsTotal,
     formUrl,
     registrationUrl,
+    registrationEnabled,
+    allowGroupCount,
+    formFields,
     youtubeUrl,
     youtubeId,
   } = req.body;
+
+  const sanitizeFormFields = (fields) => {
+    if (!Array.isArray(fields)) return [];
+    return fields
+      .filter((f) => f && typeof f === "object" && String(f.label || "").trim())
+      .map((f, idx) => {
+        const cleanLabel = String(f.label).trim();
+        const cleanKey = String(f.key || cleanLabel)
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "_")
+          .replace(/^_+|_+$/g, "") || `field_${idx + 1}`;
+        const cleanType = ["text", "number", "tel", "email", "select", "textarea", "checkbox"].includes(f.type)
+          ? f.type
+          : "text";
+        const cleanOptions = Array.isArray(f.options)
+          ? f.options.map((o) => String(o).trim()).filter(Boolean)
+          : typeof f.options === "string"
+          ? f.options.split(",").map((o) => o.trim()).filter(Boolean)
+          : [];
+        return {
+          id: String(f.id || `fld-${Date.now()}-${idx}`),
+          key: cleanKey,
+          label: cleanLabel,
+          type: cleanType,
+          required: Boolean(f.required),
+          placeholder: f.placeholder ? String(f.placeholder).trim() : "",
+          options: cleanOptions,
+        };
+      });
+  };
 
   const cleanYoutubeUrl = (youtubeUrl || "").trim();
   const cleanYoutubeId = (youtubeId || extractYoutubeId(cleanYoutubeUrl) || "").trim();
@@ -1986,6 +2019,9 @@ const createEvent = (req, res) => {
     slotsTotal: Number(slotsTotal) || 100,
     slotsBooked: 0,
     formUrl: (formUrl || registrationUrl || "").trim(),
+    registrationEnabled: Boolean(registrationEnabled),
+    allowGroupCount: Boolean(allowGroupCount),
+    formFields: sanitizeFormFields(formFields),
     youtubeUrl: cleanYoutubeUrl,
     youtubeId: cleanYoutubeId,
   };
@@ -2027,6 +2063,9 @@ const updateEvent = (req, res) => {
     slotsBooked,
     formUrl,
     registrationUrl,
+    registrationEnabled,
+    allowGroupCount,
+    formFields,
     youtubeUrl,
     youtubeId,
   } = req.body;
@@ -2080,6 +2119,40 @@ const updateEvent = (req, res) => {
         : registrationUrl !== undefined
         ? String(registrationUrl).trim()
         : existing.formUrl || existing.registrationUrl || "",
+    registrationEnabled:
+      registrationEnabled !== undefined
+        ? Boolean(registrationEnabled)
+        : Boolean(existing.registrationEnabled),
+    allowGroupCount:
+      allowGroupCount !== undefined
+        ? Boolean(allowGroupCount)
+        : Boolean(existing.allowGroupCount),
+    formFields:
+      formFields !== undefined
+        ? (Array.isArray(formFields)
+            ? formFields
+                .filter((f) => f && typeof f === "object" && String(f.label || "").trim())
+                .map((f, idx) => ({
+                  id: String(f.id || `fld-${Date.now()}-${idx}`),
+                  key:
+                    String(f.key || f.label)
+                      .toLowerCase()
+                      .replace(/[^a-z0-9]+/g, "_")
+                      .replace(/^_+|_+$/g, "") || `field_${idx + 1}`,
+                  label: String(f.label).trim(),
+                  type: ["text", "number", "tel", "email", "select", "textarea", "checkbox"].includes(f.type)
+                    ? f.type
+                    : "text",
+                  required: Boolean(f.required),
+                  placeholder: f.placeholder ? String(f.placeholder).trim() : "",
+                  options: Array.isArray(f.options)
+                    ? f.options.map((o) => String(o).trim()).filter(Boolean)
+                    : typeof f.options === "string"
+                    ? f.options.split(",").map((o) => o.trim()).filter(Boolean)
+                    : [],
+                }))
+            : [])
+        : (existing.formFields || []),
     youtubeUrl: cleanYoutubeUrl,
     youtubeId: cleanYoutubeId,
   };
@@ -2171,8 +2244,11 @@ const joinClub = (req, res) => {
 // In-App Live Project / Event Registration
 const registerForProject = (req, res) => {
   const {
+    registrationType,
     projectId,
     projectTitle,
+    eventId,
+    eventTitle,
     fullName,
     email,
     phone,
@@ -2181,7 +2257,9 @@ const registerForProject = (req, res) => {
     city,
     tshirtSize,
     emergencyContact,
-    notes
+    notes,
+    membersCount,
+    customResponses
   } = req.body;
 
   if (!fullName || !phone || !email) {
@@ -2191,14 +2269,42 @@ const registerForProject = (req, res) => {
     });
   }
 
-  const targetProjId = projectId || req.params.id || "general-event";
-  const matchedProj = projectsList.find((p) => p.id === targetProjId);
-  const resolvedTitle = (projectTitle || matchedProj?.title || "RCE Live Event").trim();
+  const targetId = eventId || projectId || req.params.id || "general-event";
+  const matchedEvent = eventsList.find((ev) => ev.id === targetId);
+  const matchedProj = matchedEvent ? null : projectsList.find((p) => p.id === targetId);
+  const resolvedTitle = (eventTitle || projectTitle || matchedEvent?.title || matchedProj?.title || "RCE Live Event").trim();
+
+  const parsedMembersCount = Math.max(1, Math.min(50, parseInt(membersCount, 10) || 1));
+
+  if (matchedEvent) {
+    const totalSlots = Number(matchedEvent.slotsTotal) || 0;
+    const currentBooked = Number(matchedEvent.slotsBooked) || 0;
+    if (totalSlots > 0 && currentBooked + parsedMembersCount > totalSlots) {
+      const remaining = Math.max(0, totalSlots - currentBooked);
+      return res.status(400).json({
+        success: false,
+        message: remaining === 0
+          ? "Sorry, registrations for this event are currently full."
+          : `Only ${remaining} slot(s) remaining for this event.`
+      });
+    }
+  }
+
+  const cleanCustomResponses = {};
+  if (customResponses && typeof customResponses === "object" && !Array.isArray(customResponses)) {
+    Object.entries(customResponses).forEach(([k, v]) => {
+      if (k && v !== undefined && v !== null && String(v).trim() !== "") {
+        cleanCustomResponses[String(k)] = typeof v === "boolean" ? v : String(v).trim();
+      }
+    });
+  }
 
   const registrationId = "RCE-REG-" + Math.floor(100000 + Math.random() * 900000);
   const record = {
     id: registrationId,
-    projectId: targetProjId,
+    registrationType: matchedEvent ? "event" : (registrationType || "project"),
+    projectId: targetId,
+    eventId: matchedEvent ? matchedEvent.id : (eventId || ""),
     projectTitle: resolvedTitle,
     fullName: String(fullName).trim(),
     email: String(email).trim().toLowerCase(),
@@ -2209,13 +2315,17 @@ const registerForProject = (req, res) => {
     tshirtSize: tshirtSize ? String(tshirtSize).trim() : "Not Applicable",
     emergencyContact: emergencyContact ? String(emergencyContact).trim() : "",
     notes: notes ? String(notes).trim() : "",
+    membersCount: parsedMembersCount,
+    customResponses: cleanCustomResponses,
     status: "Confirmed",
     registeredAt: new Date().toISOString()
   };
 
   projectRegistrations.unshift(record);
-  if (matchedProj) {
-    matchedProj.volunteersEnrolled = (Number(matchedProj.volunteersEnrolled) || 0) + 1;
+  if (matchedEvent) {
+    matchedEvent.slotsBooked = (Number(matchedEvent.slotsBooked) || 0) + parsedMembersCount;
+  } else if (matchedProj) {
+    matchedProj.volunteersEnrolled = (Number(matchedProj.volunteersEnrolled) || 0) + parsedMembersCount;
   }
   saveDataToFile();
 
@@ -2223,7 +2333,8 @@ const registerForProject = (req, res) => {
     success: true,
     message: `Registration confirmed for ${resolvedTitle}!`,
     registrationId,
-    data: record
+    data: record,
+    slotsBooked: matchedEvent ? matchedEvent.slotsBooked : undefined
   });
 };
 
@@ -2244,6 +2355,17 @@ const deleteProjectRegistration = (req, res) => {
   const { id } = req.params;
   const index = projectRegistrations.findIndex((r) => r.id === id);
   if (index !== -1) {
+    const removed = projectRegistrations[index];
+    const decCount = Math.max(1, Number(removed.membersCount) || 1);
+    const matchedEvent = eventsList.find((ev) => ev.id === (removed.eventId || removed.projectId));
+    if (matchedEvent) {
+      matchedEvent.slotsBooked = Math.max(0, (Number(matchedEvent.slotsBooked) || 0) - decCount);
+    } else {
+      const matchedProj = projectsList.find((p) => p.id === removed.projectId);
+      if (matchedProj) {
+        matchedProj.volunteersEnrolled = Math.max(0, (Number(matchedProj.volunteersEnrolled) || 0) - decCount);
+      }
+    }
     projectRegistrations.splice(index, 1);
     saveDataToFile();
   }

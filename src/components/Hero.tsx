@@ -12,14 +12,6 @@ interface HeroProps {
   onOpenDonate: () => void;
 }
 
-const DEFAULT_VIP_PHOTOS: string[] = [
-  'https://res.cloudinary.com/kkbtbhkk/image/upload/v1794548091/dizmvrj7i3tl6cz7dt7a.jpg',
-  'https://res.cloudinary.com/kkbtbhkk/image/upload/v1794548030/lcxagzoezemlnfdgkp2t.jpg',
-  'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=900&q=80',
-  'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=900&q=80',
-  'https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=900&q=80',
-];
-
 type LightboxState = { type: 'banner' } | { type: 'vip'; index: number } | null;
 
 export const Hero: React.FC<HeroProps> = ({ content, onOpenJoin, onOpenDonate }) => {
@@ -66,12 +58,9 @@ export const Hero: React.FC<HeroProps> = ({ content, onOpenJoin, onOpenDonate })
     }
   };
 
-  // Resolve VIP Guest slideshow images cleanly
+  // Resolve VIP Guest slideshow images cleanly from backend Hero CMS
   const vipPhotos = useMemo(() => {
-    const raw =
-      Array.isArray(content?.vipGuestPhotos) && content.vipGuestPhotos.length > 0
-        ? content.vipGuestPhotos
-        : DEFAULT_VIP_PHOTOS;
+    const raw = Array.isArray(content?.vipGuestPhotos) ? content.vipGuestPhotos : [];
     return raw
       .map((url) => getSafeImageUrl(url, defaultHeroBanner))
       .filter(Boolean);
@@ -172,7 +161,7 @@ export const Hero: React.FC<HeroProps> = ({ content, onOpenJoin, onOpenDonate })
               width: '100%',
               marginTop: '10px',
               marginBottom: '22px',
-              overflow: 'visible',
+              overflow: 'hidden',
               boxSizing: 'border-box',
             }}
           >

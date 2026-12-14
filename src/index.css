@@ -187,10 +187,18 @@ body {
 .container {
   width: 100%;
   max-width: 100%;
-  margin-left: 0;
-  margin-right: 0;
+  margin-left: auto;
+  margin-right: auto;
   padding-left: clamp(16px, 3.5vw, 48px);
   padding-right: clamp(16px, 3.5vw, 48px);
+  box-sizing: border-box;
+}
+
+section,
+main,
+footer {
+  max-width: 100%;
+  overflow-x: clip;
 }
 
 h1, h2, h3, h4, h5, h6 {
@@ -605,9 +613,11 @@ img {
 .max-w-sm { max-width: 384px; }
 .max-w-md { max-width: 448px; }
 .max-w-xl { max-width: 576px; }
+.max-w-2xl { max-width: 672px; }
 .max-w-3xl { max-width: 768px; }
 .max-w-\[150px\] { max-width: 150px; }
 .max-w-\[160px\] { max-width: 160px; }
+.max-w-\[180px\] { max-width: 180px; }
 .max-w-\[220px\] { max-width: 220px; }
 
 /* Margin & Padding */
@@ -619,6 +629,7 @@ img {
 .mt-0\.5 { margin-top: 2px; }
 .mt-1\.5 { margin-top: 6px; }
 .mt-2\.5 { margin-top: 10px; }
+.mt-3 { margin-top: 12px; }
 .mt-12 { margin-top: 48px; }
 .mt-14 { margin-top: 56px; }
 .mt-auto { margin-top: auto; }
@@ -626,6 +637,7 @@ img {
 .\!mb-0 { margin-bottom: 0 !important; }
 .mb-1\.5 { margin-bottom: 6px; }
 .mb-2\.5 { margin-bottom: 10px; }
+.mb-10 { margin-bottom: 40px; }
 .mb-12 { margin-bottom: 48px; }
 .ml-0\.5 { margin-left: 2px; }
 .ml-2 { margin-left: 8px; }
@@ -706,16 +718,19 @@ img {
 .text-slate-800 { color: #1e293b; }
 .text-slate-900 { color: #0f172a; }
 .text-stone-500 { color: #64748b; }
+.text-blue-500 { color: #3b82f6; }
 .text-blue-600 { color: #2563eb; }
 .text-blue-600\/60 { color: rgba(37, 99, 235, 0.6); }
 .text-blue-700 { color: #1d4ed8; }
 .hover\:text-blue-700:hover { color: #1d4ed8; }
+.text-blue-800 { color: #1e40af; }
 .text-blue-900 { color: #1e3a8a; }
 .hover\:text-blue-900:hover { color: #1e3a8a; }
 .text-blue-950 { color: #172554; }
 .hover\:text-blue-950:hover { color: #172554; }
 .text-sky-300 { color: #7dd3fc; }
 .text-sky-400 { color: #38bdf8; }
+.text-sky-600 { color: #0284c7; }
 .text-sky-700 { color: #0369a1; }
 .text-emerald-400 { color: #34d399; }
 .text-emerald-600 { color: #059669; }
@@ -751,7 +766,9 @@ img {
 .\!bg-blue-600 { background-color: #2563eb !important; }
 .\!bg-blue-700 { background-color: #1d4ed8 !important; }
 .hover\:\!bg-blue-800:hover { background-color: #1e40af !important; }
+.bg-emerald-50 { background-color: #ecfdf5; }
 .bg-emerald-100 { background-color: #d1fae5; }
+.border-emerald-200 { border-color: #a7f3d0; }
 .bg-emerald-600 { background-color: #059669; }
 .bg-emerald-700 { background-color: #047857; }
 .hover\:bg-emerald-800:hover { background-color: #065f46; }

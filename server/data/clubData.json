@@ -1,4 +1,8 @@
 {
+  "adminCredentials": {
+    "username": "admin",
+    "passcode": "rce@admin"
+  },
   "siteContent": {
     "brand": {
       "name": "RCE",
@@ -103,7 +107,7 @@
       "description": "Organized by Right Club for Education (RCE) — Run for a Better Tomorrow!\n\n📅 Date: October 25, 2026\n📍 Venue: Tr. N.R.K.R. Arts Club, Sivakasi\n🏃 Distance: 8 Kms  |  🎟️ Entry Fee: Just ₹5/-\n\n🏆 Exciting Cash Prizes:\n🥇 1st Prize – ₹2,000  |  🥈 2nd Prize – ₹1,000  |  🥉 3rd Prize – ₹500\n\n👥 Age Categories: 5–10 | 11–17 | 18–25 | 26–35 | 36–50 | Above 50\n👕 Participants will receive a T-shirt, Certificate & Gifts!\n\n💚 Run for Health • Run for Change • Run for Humanity!\n📞 Register Now: 90033 27019 | 80567 23946\n#WhiteMarathon2026 #RCE #Sivakasi #RunForChange #Marathon #RunForHumanity #FitnessForAll",
       "goal": 200000,
       "raised": 85000,
-      "volunteersEnrolled": 150,
+      "volunteersEnrolled": 151,
       "beneficiaries": "All Age Groups (5 to 50+) • 8 Kms",
       "badge": "Oct 25, 2026 • Entry ₹5/-",
       "featured": true,
@@ -614,6 +618,289 @@
       "impactTag": "Education Mentor"
     }
   ],
+  "leadershipPillarsList": [
+    {
+      "id": "pillar-leader-1",
+      "name": "Aravindhan K.",
+      "position": "Founder & President",
+      "wing": "Core Executive",
+      "photo": "https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=600&q=80",
+      "shortWork": "Spearheads RCE's statewide educational mission, school partnerships, and flagship Kalvi Mela & Paadasaalai initiatives.",
+      "location": "Sivakasi & Chennai",
+      "since": "2021",
+      "featured": true
+    },
+    {
+      "id": "pillar-leader-2",
+      "name": "Priya Dharshini",
+      "position": "General Secretary",
+      "wing": "Core Executive",
+      "photo": "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=600&q=80",
+      "shortWork": "Coordinates chapter operations, volunteer mobilization, and inter-school academic competitions across rural clusters.",
+      "location": "Sivakasi Chapter",
+      "since": "2021",
+      "featured": true
+    },
+    {
+      "id": "pillar-leader-3",
+      "name": "Senthil Nathan",
+      "position": "Treasurer & Audit Lead",
+      "wing": "Core Executive",
+      "photo": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80",
+      "shortWork": "Manages public trust funds, zero-leakage stationery procurement, scholarship disbursals, and annual financial transparency.",
+      "location": "Chennai Hub",
+      "since": "2022",
+      "featured": true
+    },
+    {
+      "id": "pillar-leader-4",
+      "name": "Meenakshi Sundaram",
+      "position": "Education Wing Director",
+      "wing": "Education Wing",
+      "photo": "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=600&q=80",
+      "shortWork": "Designs ₹5 Paadasaalai evening coaching curriculum, spoken English modules, and exam preparation kits for government school students.",
+      "location": "Virudhunagar District",
+      "since": "2022",
+      "featured": false
+    },
+    {
+      "id": "pillar-leader-5",
+      "name": "Karthikeyan R.",
+      "position": "Event & Conclave Coordinator",
+      "wing": "Program Leadership",
+      "photo": "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=600&q=80",
+      "shortWork": "Executes district-wide White Marathon rallies, science expos, and career guidance workshops reaching thousands of learners.",
+      "location": "Sivakasi Hub",
+      "since": "2023",
+      "featured": false
+    },
+    {
+      "id": "pillar-leader-6",
+      "name": "Divya Bharathi",
+      "position": "Student & Youth Wing Lead",
+      "wing": "Student Leadership",
+      "photo": "https://images.unsplash.com/photo-1594744803329-e58b31de8bf5?auto=format&fit=crop&w=600&q=80",
+      "shortWork": "Mentors college student volunteers, organizes weekend classroom teaching drives, and coordinates library setup projects.",
+      "location": "Madurai & Sivakasi",
+      "since": "2023",
+      "featured": false
+    }
+  ],
+  "activitiesList": [
+    {
+      "id": "act-1",
+      "title": "Green Earth: Morning Sapling Watering & Nurture",
+      "timeSlot": "06:00 AM - 07:15 AM",
+      "period": "Morning",
+      "schedule": "Daily (Every Morning)",
+      "category": "Environment",
+      "location": "Sivakasi Eco-Groves & School Campuses",
+      "coordinator": "RCE Eco-Care Volunteers",
+      "description": "Morning drip-irrigation check, organic mulching, and nurturing newly planted native saplings across community parks and rural school yards.",
+      "image": "https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=800&q=80",
+      "status": "Active Daily"
+    },
+    {
+      "id": "act-2",
+      "title": "Annapoorna Morning Breakfast & Care Drive",
+      "timeSlot": "07:30 AM - 09:00 AM",
+      "period": "Morning",
+      "schedule": "Daily (Mon – Sun)",
+      "category": "Food Drive",
+      "location": "Government Hospital Attendant Shelters",
+      "coordinator": "Annapoorna Service Wing",
+      "description": "Preparing and distributing fresh, hygienic warm breakfast packets to patient attendants, elderly citizens, and daily-wage families.",
+      "image": "https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&w=800&q=80",
+      "status": "Active Daily"
+    },
+    {
+      "id": "act-3",
+      "title": "₹5 Paadasaalai Daily Evening Coaching Hub",
+      "timeSlot": "05:30 PM - 07:30 PM",
+      "period": "Evening",
+      "schedule": "Daily (Mon – Sat)",
+      "category": "Education",
+      "location": "RCE Community Study Centers",
+      "coordinator": "RCE Academic Mentors",
+      "description": "Daily evening after-school tutoring in Mathematics, Science, Spoken English, homework support, and moral mentorship for government school students.",
+      "image": "https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=800&q=80",
+      "status": "Active Daily"
+    },
+    {
+      "id": "act-4",
+      "title": "Weekend Youth Fitness, Marathon Prep & Study Circle",
+      "timeSlot": "06:30 AM - 10:00 AM",
+      "period": "Weekend",
+      "schedule": "Every Saturday & Sunday",
+      "category": "Youth & Sports",
+      "location": "Tr. N.R.K.R. Arts Club & Grounds, Sivakasi",
+      "coordinator": "RCE Youth & Marathon Wing",
+      "description": "Community fitness warm-ups, White Marathon practice runs, volunteer orientation, and weekly planning for upcoming social service drives.",
+      "image": "https://images.unsplash.com/photo-1530549387789-4c1017266635?auto=format&fit=crop&w=800&q=80",
+      "status": "Weekend Routine"
+    }
+  ],
+  "achievementsList": [
+    {
+      "id": "ach-1",
+      "title": "Tamil Nadu Govt. Environmental & Green Forest Recognition",
+      "category": "Government Honor",
+      "year": "2024",
+      "awardedBy": "Govt. of Tamil Nadu & Virudhunagar District Administration",
+      "impactStat": "1,200+ Students & Eco-Hub",
+      "description": "Honored with a special state and district appreciation award for creating the Pazhavam Kurungadu Miyawaki dense urban forest with RCE student volunteers.",
+      "photo": "https://res.cloudinary.com/kkbtbhkk/image/upload/v1794548030/lcxagzoezemlnfdgkp2t.jpg",
+      "featured": true
+    },
+    {
+      "id": "ach-2",
+      "title": "₹5 Paadasaalai — 12+ Rural Evening Study Centers Milestone",
+      "category": "Education Milestone",
+      "year": "2025",
+      "awardedBy": "RCE Academic & Village Education Committees",
+      "impactStat": "1,200+ Daily Learners",
+      "description": "Expanded affordable daily evening coaching hubs providing structured mathematics, science, and spoken English mentorship for government school students.",
+      "photo": "https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=900&q=80",
+      "featured": true
+    },
+    {
+      "id": "ach-3",
+      "title": "5th Annual White Marathon & Clean Sivakasi Record",
+      "category": "Community Award",
+      "year": "2025",
+      "awardedBy": "District Police Leadership & Civic Partners",
+      "impactStat": "2,500+ Runners & 3,000 Bottles Recycled",
+      "description": "Flagged off by the District Superintendent of Police, uniting 2,500+ school and college students while executing a zero-litter Clean Sivakasi recycling drive.",
+      "photo": "https://images.unsplash.com/photo-1530549387789-4c1017266635?auto=format&fit=crop&w=900&q=80",
+      "featured": true
+    },
+    {
+      "id": "ach-4",
+      "title": "Corporate Social Responsibility MoU with PSR Engineering College",
+      "category": "Institutional MoU",
+      "year": "2024",
+      "awardedBy": "PSR Engineering College (PSREC), Sivakasi",
+      "impactStat": "Joint Youth & CSR Initiatives",
+      "description": "Formalized an institutional MoU empowering college faculty and student volunteers to jointly drive education, drug-free rallies, and sustainability projects.",
+      "photo": "https://res.cloudinary.com/kkbtbhkk/image/upload/v1794548091/dizmvrj7i3tl6cz7dt7a.jpg",
+      "featured": false
+    },
+    {
+      "id": "ach-5",
+      "title": "3,200+ Free School Reopening Kits Distributed",
+      "category": "Education Milestone",
+      "year": "2025",
+      "awardedBy": "18 Rural Govt. Schools & Panchayat Leaders",
+      "impactStat": "3,200+ Student Kits",
+      "description": "Equipped underprivileged students across 18 rural government schools with durable backpacks, geometry sets, full-year notebooks, and study supplies.",
+      "photo": "https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=900&q=80",
+      "featured": false
+    },
+    {
+      "id": "ach-6",
+      "title": "State-Level Kalvi Mela & Higher Education Guidance Conclave",
+      "category": "Community Award",
+      "year": "2025",
+      "awardedBy": "Educators, Professors & Career Counselors",
+      "impactStat": "950+ 12th Grade Students Guided",
+      "description": "Conducted dedicated 7.5% government quota counseling, college admission workshops, and student talent competitions empowering rural 12th standard learners.",
+      "photo": "https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=900&q=80",
+      "featured": false
+    }
+  ],
+  "monthlyEventsList": [
+    {
+      "id": "mev-jan-1",
+      "month": "January",
+      "title": "Pongal Harvest Annadanam & Student Kit Drive",
+      "schedule": "2nd Week • Every January",
+      "category": "Community & Seva",
+      "location": "Sivakasi & Rural Schools",
+      "chiefGuest": "Dr. M. Sundaram (District Welfare Officer)",
+      "leader": "Aravindhan K. & Annapoorna Wing",
+      "description": "Festival meal distribution and ₹5 Paadasaalai study kit gifting to 500+ rural students and senior citizens.",
+      "image": "https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&w=900&q=80",
+      "status": "Constant Monthly"
+    },
+    {
+      "id": "mev-feb-1",
+      "month": "February",
+      "title": "Arogya Free Eye & Cataract Screening Camp",
+      "schedule": "1st Sunday • Every February",
+      "category": "Healthcare",
+      "location": "Sivakasi Community Hall",
+      "chiefGuest": "Dr. Rajeshwar Rao (Visiting Ophthalmologist)",
+      "leader": "Priya Dharshini & Medical Wing",
+      "description": "Zero-cost vision screening, free spectacles distribution, and sponsored cataract surgeries with medical partners.",
+      "image": "https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=900&q=80",
+      "status": "Constant Monthly"
+    },
+    {
+      "id": "mev-mar-1",
+      "month": "March",
+      "title": "Board Exam Booster & Career Guidance Conclave",
+      "schedule": "2nd Saturday • Every March",
+      "category": "Education",
+      "location": "Govt. Hr. Sec. School Campus, Sivakasi",
+      "chiefGuest": "Prof. K. Subramanian (Principal & Career Mentor)",
+      "leader": "Meenakshi Sundaram & Education Wing",
+      "description": "Free revision workbooks, exam stationery kits, and subject mentor counseling for Class 10 & 12 students.",
+      "image": "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=900&q=80",
+      "status": "Constant Monthly"
+    },
+    {
+      "id": "mev-jun-1",
+      "month": "June",
+      "title": "Back-to-School Bag & ₹5 Paadasaalai Enrollment",
+      "schedule": "1st Week • Every June",
+      "category": "Education",
+      "location": "All RCE Paadasaalai Hubs",
+      "chiefGuest": "Tmt. V. Lakshmi (Block Educational Officer)",
+      "leader": "Divya Bharathi & RCE Academic Mentors",
+      "description": "Distributing school bags, notebooks, and uniforms to underprivileged children for the new academic year.",
+      "image": "https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=900&q=80",
+      "status": "Constant Monthly"
+    },
+    {
+      "id": "mev-aug-1",
+      "month": "August",
+      "title": "Independence Green Earth Native Plantation Drive",
+      "schedule": "August 15 • Every Year",
+      "category": "Environment",
+      "location": "Virudhunagar School Yards & Parks",
+      "chiefGuest": "Thiru S. Karthik (Forest Range Officer)",
+      "leader": "Senthil Nathan & RCE Eco-Care Wing",
+      "description": "Planting 1,000+ native Miyawaki saplings with students, eco-volunteers, and local civic bodies.",
+      "image": "https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=900&q=80",
+      "status": "Constant Monthly"
+    },
+    {
+      "id": "mev-oct-1",
+      "month": "October",
+      "title": "White Marathon — Run for Better Tomorrow",
+      "schedule": "Last Sunday • Every October",
+      "category": "Youth & Sports",
+      "location": "Tr. N.R.K.R. Arts Club, Sivakasi",
+      "chiefGuest": "Chief Athletic Stewards & Civic Dignitaries",
+      "leader": "Karthikeyan R. & RCE Marathon Committee",
+      "description": "Flagship 8 KM community run uniting all age groups for education, fitness, and civic awareness.",
+      "image": "https://images.unsplash.com/photo-1530549387789-4c1017266635?auto=format&fit=crop&w=900&q=80",
+      "status": "Constant Monthly"
+    },
+    {
+      "id": "mev-dec-1",
+      "month": "December",
+      "title": "Winter Warmth Blanket & Night Relief Drive",
+      "schedule": "3rd Weekend • Every December",
+      "category": "Relief & Care",
+      "location": "GH Shelters & Bus Terminus",
+      "chiefGuest": "Rtn. P. Natarajan (Community Patron)",
+      "leader": "RCE Relief Volunteers & Night Seva Wing",
+      "description": "Night-time distribution of warm blankets, dry rations, and hot meals to homeless elderly and hospital attendants.",
+      "image": "https://images.unsplash.com/photo-1593113598332-cd288d649433?auto=format&fit=crop&w=900&q=80",
+      "status": "Constant Monthly"
+    }
+  ],
   "galleryList": [
     {
       "id": "g-1",
@@ -840,6 +1127,24 @@
       "joinedAt": "2026-10-21T09:40:00.000Z"
     }
   ],
+  "projectRegistrations": [
+    {
+      "id": "RCE-REG-313374",
+      "projectId": "proj-white-marathon-2026",
+      "projectTitle": "WHITE MARATHON 2026",
+      "fullName": "heamanth",
+      "email": "heamanthprabhu59@gmail.com",
+      "phone": "7868049841",
+      "ageCategory": "18–25",
+      "gender": "Male",
+      "city": "Sivakasi",
+      "tshirtSize": "M",
+      "emergencyContact": "",
+      "notes": "Skc",
+      "status": "Attended",
+      "registeredAt": "2026-12-14T08:04:23.845Z"
+    }
+  ],
   "donationRecords": [
     {
       "receiptNo": "RCE-REC-071912922",
@@ -932,199 +1237,5 @@
     "alumni.rce18@gmail.com",
     "volunteer@mykutumb.com",
     "heamanthprabhu59@gmail.com"
-  ],
-  "leadershipPillarsList": [
-    {
-      "id": "pillar-leader-1",
-      "name": "Aravindhan K.",
-      "position": "Founder & President",
-      "wing": "Core Executive",
-      "photo": "https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=600&q=80",
-      "shortWork": "Spearheads RCE's statewide educational mission, school partnerships, and flagship Kalvi Mela & Paadasaalai initiatives.",
-      "location": "Sivakasi & Chennai",
-      "since": "2021",
-      "featured": true
-    },
-    {
-      "id": "pillar-leader-2",
-      "name": "Priya Dharshini",
-      "position": "General Secretary",
-      "wing": "Core Executive",
-      "photo": "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=600&q=80",
-      "shortWork": "Coordinates chapter operations, volunteer mobilization, and inter-school academic competitions across rural clusters.",
-      "location": "Sivakasi Chapter",
-      "since": "2021",
-      "featured": true
-    },
-    {
-      "id": "pillar-leader-3",
-      "name": "Senthil Nathan",
-      "position": "Treasurer & Audit Lead",
-      "wing": "Core Executive",
-      "photo": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80",
-      "shortWork": "Manages public trust funds, zero-leakage stationery procurement, scholarship disbursals, and annual financial transparency.",
-      "location": "Chennai Hub",
-      "since": "2022",
-      "featured": true
-    },
-    {
-      "id": "pillar-leader-4",
-      "name": "Meenakshi Sundaram",
-      "position": "Education Wing Director",
-      "wing": "Education Wing",
-      "photo": "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=600&q=80",
-      "shortWork": "Designs ₹5 Paadasaalai evening coaching curriculum, spoken English modules, and exam preparation kits for government school students.",
-      "location": "Virudhunagar District",
-      "since": "2022",
-      "featured": false
-    },
-    {
-      "id": "pillar-leader-5",
-      "name": "Karthikeyan R.",
-      "position": "Event & Conclave Coordinator",
-      "wing": "Program Leadership",
-      "photo": "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=600&q=80",
-      "shortWork": "Executes district-wide White Marathon rallies, science expos, and career guidance workshops reaching thousands of learners.",
-      "location": "Sivakasi Hub",
-      "since": "2023",
-      "featured": false
-    },
-    {
-      "id": "pillar-leader-6",
-      "name": "Divya Bharathi",
-      "position": "Student & Youth Wing Lead",
-      "wing": "Student Leadership",
-      "photo": "https://images.unsplash.com/photo-1594744803329-e58b31de8bf5?auto=format&fit=crop&w=600&q=80",
-      "shortWork": "Mentors college student volunteers, organizes weekend classroom teaching drives, and coordinates library setup projects.",
-      "location": "Madurai & Sivakasi",
-      "since": "2023",
-      "featured": false
-    }
-  ],
-  "adminCredentials": {
-    "username": "admin",
-    "passcode": "rce@admin"
-  },
-  "activitiesList": [
-    {
-      "id": "act-1",
-      "title": "Green Earth: Morning Sapling Watering & Nurture",
-      "timeSlot": "06:00 AM - 07:15 AM",
-      "period": "Morning",
-      "schedule": "Daily (Every Morning)",
-      "category": "Environment",
-      "location": "Sivakasi Eco-Groves & School Campuses",
-      "coordinator": "RCE Eco-Care Volunteers",
-      "description": "Morning drip-irrigation check, organic mulching, and nurturing newly planted native saplings across community parks and rural school yards.",
-      "image": "https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=800&q=80",
-      "status": "Active Daily"
-    },
-    {
-      "id": "act-2",
-      "title": "Annapoorna Morning Breakfast & Care Drive",
-      "timeSlot": "07:30 AM - 09:00 AM",
-      "period": "Morning",
-      "schedule": "Daily (Mon – Sun)",
-      "category": "Food Drive",
-      "location": "Government Hospital Attendant Shelters",
-      "coordinator": "Annapoorna Service Wing",
-      "description": "Preparing and distributing fresh, hygienic warm breakfast packets to patient attendants, elderly citizens, and daily-wage families.",
-      "image": "https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&w=800&q=80",
-      "status": "Active Daily"
-    },
-    {
-      "id": "act-3",
-      "title": "₹5 Paadasaalai Daily Evening Coaching Hub",
-      "timeSlot": "05:30 PM - 07:30 PM",
-      "period": "Evening",
-      "schedule": "Daily (Mon – Sat)",
-      "category": "Education",
-      "location": "RCE Community Study Centers",
-      "coordinator": "RCE Academic Mentors",
-      "description": "Daily evening after-school tutoring in Mathematics, Science, Spoken English, homework support, and moral mentorship for government school students.",
-      "image": "https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=800&q=80",
-      "status": "Active Daily"
-    },
-    {
-      "id": "act-4",
-      "title": "Weekend Youth Fitness, Marathon Prep & Study Circle",
-      "timeSlot": "06:30 AM - 10:00 AM",
-      "period": "Weekend",
-      "schedule": "Every Saturday & Sunday",
-      "category": "Youth & Sports",
-      "location": "Tr. N.R.K.R. Arts Club & Grounds, Sivakasi",
-      "coordinator": "RCE Youth & Marathon Wing",
-      "description": "Community fitness warm-ups, White Marathon practice runs, volunteer orientation, and weekly planning for upcoming social service drives.",
-      "image": "https://images.unsplash.com/photo-1530549387789-4c1017266635?auto=format&fit=crop&w=800&q=80",
-      "status": "Weekend Routine"
-    }
-  ],
-  "achievementsList": [
-    {
-      "id": "ach-1",
-      "title": "Tamil Nadu Govt. Environmental & Green Forest Recognition",
-      "category": "Government Honor",
-      "year": "2024",
-      "awardedBy": "Govt. of Tamil Nadu & Virudhunagar District Administration",
-      "impactStat": "1,200+ Students & Eco-Hub",
-      "description": "Honored with a special state and district appreciation award for creating the Pazhavam Kurungadu Miyawaki dense urban forest with RCE student volunteers.",
-      "photo": "https://res.cloudinary.com/kkbtbhkk/image/upload/v1794548030/lcxagzoezemlnfdgkp2t.jpg",
-      "featured": true
-    },
-    {
-      "id": "ach-2",
-      "title": "₹5 Paadasaalai — 12+ Rural Evening Study Centers Milestone",
-      "category": "Education Milestone",
-      "year": "2025",
-      "awardedBy": "RCE Academic & Village Education Committees",
-      "impactStat": "1,200+ Daily Learners",
-      "description": "Expanded affordable daily evening coaching hubs providing structured mathematics, science, and spoken English mentorship for government school students.",
-      "photo": "https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=900&q=80",
-      "featured": true
-    },
-    {
-      "id": "ach-3",
-      "title": "5th Annual White Marathon & Clean Sivakasi Record",
-      "category": "Community Award",
-      "year": "2025",
-      "awardedBy": "District Police Leadership & Civic Partners",
-      "impactStat": "2,500+ Runners & 3,000 Bottles Recycled",
-      "description": "Flagged off by the District Superintendent of Police, uniting 2,500+ school and college students while executing a zero-litter Clean Sivakasi recycling drive.",
-      "photo": "https://images.unsplash.com/photo-1530549387789-4c1017266635?auto=format&fit=crop&w=900&q=80",
-      "featured": true
-    },
-    {
-      "id": "ach-4",
-      "title": "Corporate Social Responsibility MoU with PSR Engineering College",
-      "category": "Institutional MoU",
-      "year": "2024",
-      "awardedBy": "PSR Engineering College (PSREC), Sivakasi",
-      "impactStat": "Joint Youth & CSR Initiatives",
-      "description": "Formalized an institutional MoU empowering college faculty and student volunteers to jointly drive education, drug-free rallies, and sustainability projects.",
-      "photo": "https://res.cloudinary.com/kkbtbhkk/image/upload/v1794548091/dizmvrj7i3tl6cz7dt7a.jpg",
-      "featured": false
-    },
-    {
-      "id": "ach-5",
-      "title": "3,200+ Free School Reopening Kits Distributed",
-      "category": "Education Milestone",
-      "year": "2025",
-      "awardedBy": "18 Rural Govt. Schools & Panchayat Leaders",
-      "impactStat": "3,200+ Student Kits",
-      "description": "Equipped underprivileged students across 18 rural government schools with durable backpacks, geometry sets, full-year notebooks, and study supplies.",
-      "photo": "https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=900&q=80",
-      "featured": false
-    },
-    {
-      "id": "ach-6",
-      "title": "State-Level Kalvi Mela & Higher Education Guidance Conclave",
-      "category": "Community Award",
-      "year": "2025",
-      "awardedBy": "Educators, Professors & Career Counselors",
-      "impactStat": "950+ 12th Grade Students Guided",
-      "description": "Conducted dedicated 7.5% government quota counseling, college admission workshops, and student talent competitions empowering rural 12th standard learners.",
-      "photo": "https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=900&q=80",
-      "featured": false
-    }
   ]
 }

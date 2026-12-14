@@ -76,7 +76,7 @@ export const InitiativesSpotlight: React.FC<InitiativesSpotlightProps> = ({
                 <div className="spotlight-img-placeholder" />
               )}
               <div className="spotlight-overlay-stat">
-                <strong>{projects.length || 6}+</strong>
+                <strong>{projects.length}</strong>
                 <span>Projects</span>
               </div>
             </div>
@@ -115,7 +115,7 @@ export const InitiativesSpotlight: React.FC<InitiativesSpotlightProps> = ({
                 <div className="spotlight-img-placeholder" />
               )}
               <div className="spotlight-overlay-stat emerald">
-                <strong>{events.length || 14}+</strong>
+                <strong>{events.length}</strong>
                 <span>Events</span>
               </div>
             </div>

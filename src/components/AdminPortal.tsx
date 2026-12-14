@@ -110,6 +110,7 @@ import type {
   ProjectItem,
   ProjectActionType,
   ClubEvent,
+  EventFormField,
   StoryItem,
   StoryCategory,
   LeadershipPillar,
@@ -122,6 +123,7 @@ import type {
   SiteContent
 } from '../services/api';
 import { ImageUploadInput } from './ImageUploadInput';
+import { EventFormBuilder } from './EventFormBuilder';
 import { MultiImageUploadInput } from './MultiImageUploadInput';
 import { DonationReceipt } from './DonationReceipt';
 import { downloadTableAsPdf } from '../utils/pdfExport';
@@ -308,6 +310,10 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
   const [eventDesc, setEventDesc] = useState('');
   const [eventFormUrl, setEventFormUrl] = useState('');
   const [eventYoutubeUrl, setEventYoutubeUrl] = useState('');
+  const [eventRegistrationEnabled, setEventRegistrationEnabled] = useState(false);
+  const [eventAllowGroupCount, setEventAllowGroupCount] = useState(false);
+  const [eventSlotsTotal, setEventSlotsTotal] = useState(100);
+  const [eventFormFields, setEventFormFields] = useState<EventFormField[]>([]);
 
   // New Project Form State
   const [projTitle, setProjTitle] = useState('');
@@ -1296,9 +1302,12 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
           : ['Educational initiative', 'Volunteer led'],
         leader: eventLeader || 'RCE Educational Team',
         chiefGuest: eventChiefGuest,
-        slotsTotal: 100,
+        slotsTotal: eventSlotsTotal || 100,
         description: eventDesc || 'Educational program conducted by Right Club for Education.',
         formUrl: eventFormUrl.trim(),
+        registrationEnabled: eventRegistrationEnabled,
+        allowGroupCount: eventAllowGroupCount,
+        formFields: eventFormFields,
         youtubeUrl: eventYoutubeUrl.trim(),
       });
       showNotice('Event uploaded and published to the live website!');
@@ -1307,6 +1316,10 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
       setEventDesc('');
       setEventFormUrl('');
       setEventYoutubeUrl('');
+      setEventRegistrationEnabled(false);
+      setEventAllowGroupCount(false);
+      setEventSlotsTotal(100);
+      setEventFormFields([]);
       setEventChiefGuest('');
       setEventImage('');
       setShowAddEvent(false);
@@ -1671,11 +1684,35 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
       showNotice('No registrations found for export.', true);
       return;
     }
-    const headers = ['Reg ID', 'Event / Project', 'Participant Name', 'Phone', 'Email', 'Age Category', 'Gender', 'City', 'T-Shirt Size', 'Emergency Contact', 'Notes', 'Status', 'Registered Date'];
+    const customKeys = Array.from(
+      new Set(
+        filteredRegistrations.flatMap((r) =>
+          r.customResponses ? Object.keys(r.customResponses) : []
+        )
+      )
+    );
+    const headers = [
+      'Reg ID',
+      'Event / Project',
+      'Participant Name',
+      'Members Count',
+      'Phone',
+      'Email',
+      'Age Category',
+      'Gender',
+      'City',
+      'T-Shirt Size',
+      'Emergency Contact',
+      ...customKeys,
+      'Notes',
+      'Status',
+      'Registered Date',
+    ];
     const rows = filteredRegistrations.map((r) => [
       r.id,
       `"${(r.projectTitle || '').replace(/"/g, '""')}"`,
       `"${(r.fullName || '').replace(/"/g, '""')}"`,
+      String(Math.max(1, Number(r.membersCount) || 1)),
       r.phone,
       r.email,
       r.ageCategory || '',
@@ -1683,6 +1720,11 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
       `"${(r.city || '').replace(/"/g, '""')}"`,
       r.tshirtSize || '',
       r.emergencyContact || '',
+      ...customKeys.map((k) => {
+        const val = r.customResponses?.[k];
+        if (val === undefined || val === null) return '';
+        return `"${String(val).replace(/"/g, '""')}"`;
+      }),
       `"${(r.notes || '').replace(/"/g, '""')}"`,
       r.status,
       r.registeredAt ? new Date(r.registeredAt).toLocaleDateString('en-IN') : '-'
@@ -3185,6 +3227,17 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                     </div>
                   </div>
 
+                  <EventFormBuilder
+                    registrationEnabled={eventRegistrationEnabled}
+                    onToggleRegistration={setEventRegistrationEnabled}
+                    allowGroupCount={eventAllowGroupCount}
+                    onToggleAllowGroupCount={setEventAllowGroupCount}
+                    slotsTotal={eventSlotsTotal}
+                    onChangeSlotsTotal={setEventSlotsTotal}
+                    fields={eventFormFields}
+                    onChangeFields={setEventFormFields}
+                  />
+
                   <div className="form-group mb-3">
                     <label className="input-sublabel flex items-center justify-between">
                       <span className="flex items-center gap-1.5 font-semibold text-slate-800">
@@ -3791,6 +3844,85 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
               </div>
             </div>
 
+            {/* Auto-Count Summary Bar (Option 3) */}
+            {(() => {
+              const totalForms = filteredRegistrations.length;
+              const totalMembers = filteredRegistrations.reduce(
+                (sum, r) => sum + Math.max(1, Number(r.membersCount) || 1),
+                0
+              );
+              const attendedMembers = filteredRegistrations
+                .filter((r) => r.status === 'Attended')
+                .reduce((sum, r) => sum + Math.max(1, Number(r.membersCount) || 1), 0);
+
+              const selectedEventObj =
+                registrationProjectFilter !== 'All'
+                  ? (adminData?.events || []).find((ev) => ev.title === registrationProjectFilter)
+                  : undefined;
+
+              const selectBreakdowns: { label: string; counts: [string, number][] }[] = [];
+              if (selectedEventObj && Array.isArray(selectedEventObj.formFields)) {
+                selectedEventObj.formFields
+                  .filter((f) => f.type === 'select')
+                  .slice(0, 2)
+                  .forEach((f) => {
+                    const map: Record<string, number> = {};
+                    filteredRegistrations.forEach((r) => {
+                      const val = r.customResponses?.[f.key] ?? r.customResponses?.[f.label];
+                      if (val !== undefined && val !== null && String(val).trim() !== '') {
+                        const k = String(val);
+                        map[k] = (map[k] || 0) + Math.max(1, Number(r.membersCount) || 1);
+                      }
+                    });
+                    const entries = Object.entries(map).sort((a, b) => b[1] - a[1]);
+                    if (entries.length > 0) selectBreakdowns.push({ label: f.label, counts: entries });
+                  });
+              }
+
+              return (
+                <div className="admin-reg-summary-bar">
+                  <div className="admin-reg-kpi-row">
+                    <div className="admin-reg-kpi-card">
+                      <span>Submissions:</span>
+                      <strong>{totalForms}</strong>
+                    </div>
+                    <div className="admin-reg-kpi-card primary">
+                      <Users size={15} />
+                      <span>Total Members Count:</span>
+                      <strong>{totalMembers}</strong>
+                    </div>
+                    <div className="admin-reg-kpi-card emerald">
+                      <span>Attended Headcount:</span>
+                      <strong>{attendedMembers}</strong>
+                    </div>
+                    {selectedEventObj && (selectedEventObj.slotsTotal || 0) > 0 && (
+                      <div className="admin-reg-kpi-card">
+                        <span>Slot Capacity:</span>
+                        <strong style={{ color: '#1d4ed8' }}>
+                          {selectedEventObj.slotsBooked || totalMembers} / {selectedEventObj.slotsTotal}
+                        </strong>
+                      </div>
+                    )}
+                  </div>
+
+                  {selectBreakdowns.length > 0 && (
+                    <div className="admin-reg-breakdown-row">
+                      {selectBreakdowns.map((bd) => (
+                        <div key={bd.label} className="admin-reg-breakdown-pill">
+                          <span>{bd.label}:</span>
+                          {bd.counts.map(([opt, cnt]) => (
+                            <span key={opt} className="admin-reg-breakdown-chip">
+                              {opt} ({cnt})
+                            </span>
+                          ))}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
+
             <div className="admin-card-table-wrap">
               <table className="admin-data-table">
                 <thead>
@@ -3828,11 +3960,31 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                           )}
                         </td>
                         <td className="whitespace-nowrap">
-                          <div className="font-bold text-slate-900 text-xs whitespace-nowrap">{reg.fullName}</div>
+                          <div className="font-bold text-slate-900 text-xs whitespace-nowrap flex items-center gap-1.5">
+                            <span>{reg.fullName}</span>
+                            {(reg.membersCount || 1) > 1 && (
+                              <span className="admin-reg-members-tag">
+                                +{reg.membersCount} Members
+                              </span>
+                            )}
+                          </div>
                           <div className="text-[11px] text-slate-500 whitespace-nowrap">{reg.email}</div>
                         </td>
                         <td className="whitespace-nowrap">
                           <div className="text-xs font-bold text-blue-900 whitespace-nowrap">{reg.projectTitle}</div>
+                          {reg.customResponses && Object.keys(reg.customResponses).length > 0 && (
+                            <div className="admin-reg-custom-list">
+                              {Object.entries(reg.customResponses).slice(0, 4).map(([k, v]) => (
+                                <span
+                                  key={k}
+                                  className="admin-reg-custom-chip"
+                                  title={`${k}: ${String(v)}`}
+                                >
+                                  {k.replace(/_/g, ' ')}: <strong>{typeof v === 'boolean' ? (v ? 'Yes' : 'No') : String(v)}</strong>
+                                </span>
+                              ))}
+                            </div>
+                          )}
                           {reg.notes && (
                             <div className="text-[11px] text-slate-500 truncate max-w-[180px]" title={reg.notes}>
                               {reg.notes}
@@ -6523,6 +6675,25 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                   )}
                 </div>
               </div>
+
+              <EventFormBuilder
+                registrationEnabled={Boolean(editingEvent.registrationEnabled)}
+                onToggleRegistration={(enabled) =>
+                  setEditingEvent({ ...editingEvent, registrationEnabled: enabled })
+                }
+                allowGroupCount={Boolean(editingEvent.allowGroupCount)}
+                onToggleAllowGroupCount={(allow) =>
+                  setEditingEvent({ ...editingEvent, allowGroupCount: allow })
+                }
+                slotsTotal={editingEvent.slotsTotal ?? 100}
+                onChangeSlotsTotal={(slots) =>
+                  setEditingEvent({ ...editingEvent, slotsTotal: slots })
+                }
+                fields={editingEvent.formFields || []}
+                onChangeFields={(fields) =>
+                  setEditingEvent({ ...editingEvent, formFields: fields })
+                }
+              />
 
               <div className="form-group mb-3">
                 <label className="input-sublabel flex items-center justify-between">

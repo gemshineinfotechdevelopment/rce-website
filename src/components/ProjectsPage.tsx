@@ -97,8 +97,13 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
       {/* Main Content Area */}
       <section className="dedicated-content-section">
         <div className="container">
-          {/* Search Bar (No Category Filters) */}
-          <div className="dedicated-toolbar-wrap search-only">
+          {/* Full-Width Search Toolbar */}
+          <div className="dedicated-toolbar-wrap projects-toolbar-fluid">
+            <span className="results-count-text">
+              Showing <strong>{filteredProjects.length}</strong> of {orderedProjects.length} initiatives
+              {searchQuery.trim() && ` matching "${searchQuery.trim()}"`}
+            </span>
+
             <div className="dedicated-search-box">
               <Search size={16} className="text-slate-400 flex-shrink-0" />
               <input
