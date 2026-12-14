@@ -14,14 +14,15 @@ import {
   Mail,
   Crown,
   Activity as ActivityIcon,
+  Trophy,
   ChevronDown,
 } from 'lucide-react';
 import type { BrandContent } from '../services/api';
 
 interface NavbarProps {
   brand?: BrandContent;
-  currentView?: 'home' | 'projects' | 'events' | 'pillars' | 'activity' | 'admin';
-  onNavigate?: (view: 'home' | 'projects' | 'events' | 'pillars' | 'activity', sectionId?: string) => void;
+  currentView?: 'home' | 'projects' | 'events' | 'pillars' | 'activity' | 'achievements' | 'admin';
+  onNavigate?: (view: 'home' | 'projects' | 'events' | 'pillars' | 'activity' | 'achievements', sectionId?: string) => void;
   onOpenJoin: (role?: string) => void;
   onOpenDonate: (cause?: string) => void;
 }
@@ -52,6 +53,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     if (currentView === 'events') return 'events';
     if (currentView === 'pillars') return 'pillars';
     if (currentView === 'activity') return 'activity';
+    if (currentView === 'achievements') return 'achievements';
     const hash = window.location.hash.replace('#', '');
     return hash || 'hero';
   });
@@ -121,6 +123,10 @@ export const Navbar: React.FC<NavbarProps> = ({
       setActiveSegment('activity');
       return;
     }
+    if (currentView === 'achievements') {
+      setActiveSegment('achievements');
+      return;
+    }
 
     const segments = ['contact', 'gallery', 'stories', 'about', 'videos', 'hero'];
 
@@ -176,7 +182,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const handleLinkClick = (
     e: React.MouseEvent<HTMLAnchorElement>,
-    view: 'home' | 'projects' | 'events' | 'pillars' | 'activity',
+    view: 'home' | 'projects' | 'events' | 'pillars' | 'activity' | 'achievements',
     sectionId?: string
   ) => {
     e.preventDefault();
@@ -211,6 +217,13 @@ export const Navbar: React.FC<NavbarProps> = ({
       return;
     }
 
+    if (view === 'achievements') {
+      setActiveSegment('achievements');
+      if (onNavigate) onNavigate('achievements');
+      else window.location.hash = '#achievements';
+      return;
+    }
+
     // Home view navigation
     if (currentView !== 'home') {
       if (onNavigate) onNavigate('home', sectionId);
@@ -226,7 +239,10 @@ export const Navbar: React.FC<NavbarProps> = ({
   };
 
   const isAboutGroupActive =
-    activeSegment === 'about' || activeSegment === 'pillars' || activeSegment === 'activity';
+    activeSegment === 'about' ||
+    activeSegment === 'pillars' ||
+    activeSegment === 'activity' ||
+    activeSegment === 'achievements';
   const isMediaGroupActive =
     activeSegment === 'videos' || activeSegment === 'gallery' || activeSegment === 'stories';
 
@@ -311,6 +327,18 @@ export const Navbar: React.FC<NavbarProps> = ({
                   <span className="nav-dd-text">
                     <span className="nav-dd-title">Daily Activity</span>
                     <span className="nav-dd-sub">365-day field schedule &amp; routines</span>
+                  </span>
+                </a>
+                <a
+                  href="#achievements"
+                  role="menuitem"
+                  onClick={(e) => handleLinkClick(e, 'achievements')}
+                  className={`nav-dropdown-link ${activeSegment === 'achievements' ? 'active' : ''}`}
+                >
+                  <span className="nav-dd-icon"><Trophy size={16} /></span>
+                  <span className="nav-dd-text">
+                    <span className="nav-dd-title">Achievements</span>
+                    <span className="nav-dd-sub">Awards, honors &amp; milestones</span>
                   </span>
                 </a>
               </div>
@@ -520,6 +548,14 @@ export const Navbar: React.FC<NavbarProps> = ({
           >
             <ActivityIcon size={18} className="text-blue-600 flex-shrink-0" />
             <span>Daily Activity</span>
+          </a>
+          <a
+            href="#achievements"
+            onClick={(e) => handleLinkClick(e, 'achievements')}
+            className={`mobile-nav-link ${activeSegment === 'achievements' ? 'active' : ''}`}
+          >
+            <Trophy size={18} className="text-blue-600 flex-shrink-0" />
+            <span>Achievements</span>
           </a>
 
           <div className="mobile-nav-group-label">MEDIA &amp; IMPACT</div>

@@ -773,6 +773,75 @@ let activitiesList = [
   },
 ];
 
+let achievementsList = [
+  {
+    id: "ach-1",
+    title: "Tamil Nadu Govt. Environmental & Green Forest Recognition",
+    category: "Government Honor",
+    year: "2024",
+    awardedBy: "Govt. of Tamil Nadu & Virudhunagar District Administration",
+    impactStat: "1,200+ Students & Eco-Hub",
+    description: "Honored with a special state and district appreciation award for creating the Pazhavam Kurungadu Miyawaki dense urban forest with RCE student volunteers.",
+    photo: "https://res.cloudinary.com/kkbtbhkk/image/upload/v1794548030/lcxagzoezemlnfdgkp2t.jpg",
+    featured: true,
+  },
+  {
+    id: "ach-2",
+    title: "₹5 Paadasaalai — 12+ Rural Evening Study Centers Milestone",
+    category: "Education Milestone",
+    year: "2025",
+    awardedBy: "RCE Academic & Village Education Committees",
+    impactStat: "1,200+ Daily Learners",
+    description: "Expanded affordable daily evening coaching hubs providing structured mathematics, science, and spoken English mentorship for government school students.",
+    photo: "https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=900&q=80",
+    featured: true,
+  },
+  {
+    id: "ach-3",
+    title: "5th Annual White Marathon & Clean Sivakasi Record",
+    category: "Community Award",
+    year: "2025",
+    awardedBy: "District Police Leadership & Civic Partners",
+    impactStat: "2,500+ Runners & 3,000 Bottles Recycled",
+    description: "Flagged off by the District Superintendent of Police, uniting 2,500+ school and college students while executing a zero-litter Clean Sivakasi recycling drive.",
+    photo: "https://images.unsplash.com/photo-1530549387789-4c1017266635?auto=format&fit=crop&w=900&q=80",
+    featured: true,
+  },
+  {
+    id: "ach-4",
+    title: "Corporate Social Responsibility MoU with PSR Engineering College",
+    category: "Institutional MoU",
+    year: "2024",
+    awardedBy: "PSR Engineering College (PSREC), Sivakasi",
+    impactStat: "Joint Youth & CSR Initiatives",
+    description: "Formalized an institutional MoU empowering college faculty and student volunteers to jointly drive education, drug-free rallies, and sustainability projects.",
+    photo: "https://res.cloudinary.com/kkbtbhkk/image/upload/v1794548091/dizmvrj7i3tl6cz7dt7a.jpg",
+    featured: false,
+  },
+  {
+    id: "ach-5",
+    title: "3,200+ Free School Reopening Kits Distributed",
+    category: "Education Milestone",
+    year: "2025",
+    awardedBy: "18 Rural Govt. Schools & Panchayat Leaders",
+    impactStat: "3,200+ Student Kits",
+    description: "Equipped underprivileged students across 18 rural government schools with durable backpacks, geometry sets, full-year notebooks, and study supplies.",
+    photo: "https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=900&q=80",
+    featured: false,
+  },
+  {
+    id: "ach-6",
+    title: "State-Level Kalvi Mela & Higher Education Guidance Conclave",
+    category: "Community Award",
+    year: "2025",
+    awardedBy: "Educators, Professors & Career Counselors",
+    impactStat: "950+ 12th Grade Students Guided",
+    description: "Conducted dedicated 7.5% government quota counseling, college admission workshops, and student talent competitions empowering rural 12th standard learners.",
+    photo: "https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=900&q=80",
+    featured: false,
+  },
+];
+
 let monthlyEventsList = [
   {
     id: "mev-jan-1",
@@ -939,6 +1008,7 @@ async function saveDataToDB() {
       storiesList,
       leadershipPillarsList,
       activitiesList,
+      achievementsList,
       monthlyEventsList,
       galleryList,
       videosList,
@@ -1001,6 +1071,7 @@ async function syncWithDatabase() {
       if (existing.storiesList?.length) storiesList = existing.storiesList;
       if (existing.leadershipPillarsList?.length) leadershipPillarsList = existing.leadershipPillarsList;
       if (existing.activitiesList?.length) activitiesList = existing.activitiesList;
+      if (existing.achievementsList?.length) achievementsList = existing.achievementsList;
       if (existing.monthlyEventsList?.length) monthlyEventsList = existing.monthlyEventsList;
       if (existing.galleryList?.length) galleryList = existing.galleryList;
       if (existing.videosList?.length) videosList = existing.videosList;
@@ -1051,6 +1122,7 @@ function saveDataToFile(syncToDB = true) {
       storiesList,
       leadershipPillarsList,
       activitiesList,
+      achievementsList,
       monthlyEventsList,
       galleryList,
       videosList,
@@ -1082,6 +1154,7 @@ function loadDataFromFile() {
       if (state.storiesList) storiesList = state.storiesList;
       if (state.leadershipPillarsList) leadershipPillarsList = state.leadershipPillarsList;
       if (state.activitiesList) activitiesList = state.activitiesList;
+      if (state.achievementsList && state.achievementsList.length > 0) achievementsList = state.achievementsList;
       if (state.monthlyEventsList && state.monthlyEventsList.length > 0) monthlyEventsList = state.monthlyEventsList;
       if (state.galleryList) galleryList = state.galleryList;
       if (state.videosList && state.videosList.length > 0) videosList = state.videosList;
@@ -1534,6 +1607,82 @@ const deleteActivity = (req, res) => {
   res.json({
     success: true,
     message: "Activity removed from daily routine."
+  });
+};
+
+// ==========================================
+// RCE Achievements & Honors CRUD
+// ==========================================
+
+const getAchievements = (req, res) => {
+  res.json({
+    success: true,
+    count: achievementsList.length,
+    data: achievementsList
+  });
+};
+
+const createAchievement = (req, res) => {
+  const { title, category, year, awardedBy, impactStat, description, photo, featured } = req.body;
+  if (!title || !description) {
+    return res.status(400).json({
+      success: false,
+      message: "Achievement title and description are required."
+    });
+  }
+
+  const newAchievement = {
+    id: `ach-${Date.now()}`,
+    title: title.trim(),
+    category: (category && category.trim()) || "Education Milestone",
+    year: (year && year.trim()) || String(new Date().getFullYear()),
+    awardedBy: (awardedBy && awardedBy.trim()) || "Right Club for Education",
+    impactStat: (impactStat && impactStat.trim()) || "Community Impact",
+    description: description.trim(),
+    photo: (photo && photo.trim()) || "https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=900&q=80",
+    featured: Boolean(featured)
+  };
+
+  achievementsList.unshift(newAchievement);
+  saveDataToFile();
+
+  res.status(201).json({
+    success: true,
+    message: "Achievement added successfully!",
+    data: newAchievement
+  });
+};
+
+const updateAchievement = (req, res) => {
+  const { id } = req.params;
+  const index = achievementsList.findIndex((a) => a.id === id);
+  if (index === -1) {
+    return res.status(404).json({ success: false, message: "Achievement not found" });
+  }
+
+  achievementsList[index] = {
+    ...achievementsList[index],
+    ...req.body,
+    id: achievementsList[index].id
+  };
+
+  saveDataToFile();
+
+  res.json({
+    success: true,
+    message: "Achievement updated successfully!",
+    data: achievementsList[index]
+  });
+};
+
+const deleteAchievement = (req, res) => {
+  const { id } = req.params;
+  achievementsList = achievementsList.filter((a) => a.id !== id);
+  saveDataToFile();
+
+  res.json({
+    success: true,
+    message: "Achievement removed."
   });
 };
 
@@ -2214,6 +2363,7 @@ const getAdminData = (req, res) => {
       stories: storiesList,
       leadershipPillars: leadershipPillarsList,
       activities: activitiesList,
+      achievements: achievementsList,
       monthlyEvents: monthlyEventsList,
       gallery: galleryList,
       videos: videosList,
@@ -2393,6 +2543,10 @@ module.exports = {
   createActivity,
   updateActivity,
   deleteActivity,
+  getAchievements,
+  createAchievement,
+  updateAchievement,
+  deleteAchievement,
   getMonthlyEvents,
   createMonthlyEvent,
   updateMonthlyEvent,

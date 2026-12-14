@@ -36,6 +36,10 @@ const ClubDataSchema = new mongoose.Schema(
       type: Array,
       default: [],
     },
+    achievementsList: {
+      type: Array,
+      default: [],
+    },
     monthlyEventsList: {
       type: Array,
       default: [],

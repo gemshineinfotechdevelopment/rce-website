@@ -48,7 +48,8 @@ import {
   Clock,
   Activity as ActivityIcon,
   Repeat,
-  ClipboardCheck
+  ClipboardCheck,
+  Trophy
 } from 'lucide-react';
 import {
   fetchAdminData,
@@ -83,6 +84,9 @@ import {
   createClubActivityApi,
   updateClubActivityApi,
   deleteClubActivityApi,
+  createClubAchievementApi,
+  updateClubAchievementApi,
+  deleteClubAchievementApi,
   createMonthlyEventApi,
   updateMonthlyEventApi,
   deleteMonthlyEventApi,
@@ -110,6 +114,7 @@ import type {
   StoryCategory,
   LeadershipPillar,
   ActivityItem,
+  AchievementItem,
   MonthlyEventItem,
   GalleryItem,
   VideoItem,
@@ -156,7 +161,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
   // Active Navigation Tab
   const [activeTab, setActiveTab] = useState<AdminTab>('overview');
   const [eventsSubTab, setEventsSubTab] = useState<'events' | 'registrations' | 'monthly'>('events');
-  const [mediaSubTab, setMediaSubTab] = useState<'videos' | 'gallery' | 'stories' | 'pillars' | 'activity'>('videos');
+  const [mediaSubTab, setMediaSubTab] = useState<'videos' | 'gallery' | 'stories' | 'pillars' | 'activity' | 'achievements'>('videos');
 
   // Mobile sidebar drawer state
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
@@ -203,6 +208,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
   const [showAddStory, setShowAddStory] = useState(false);
   const [showAddPillar, setShowAddPillar] = useState(false);
   const [showAddActivity, setShowAddActivity] = useState(false);
+  const [showAddAchievement, setShowAddAchievement] = useState(false);
   const [showAddMonthly, setShowAddMonthly] = useState(false);
   const [showAddVideo, setShowAddVideo] = useState(false);
   const [showAddVolunteer, setShowAddVolunteer] = useState(false);
@@ -275,6 +281,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
   const [editingStory, setEditingStory] = useState<StoryItem | null>(null);
   const [editingPillar, setEditingPillar] = useState<LeadershipPillar | null>(null);
   const [editingActivity, setEditingActivity] = useState<ActivityItem | null>(null);
+  const [editingAchievement, setEditingAchievement] = useState<AchievementItem | null>(null);
   const [editingMonthlyEvent, setEditingMonthlyEvent] = useState<MonthlyEventItem | null>(null);
   const [editingVideo, setEditingVideo] = useState<VideoItem | null>(null);
 
@@ -352,6 +359,16 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
   const [newActDescription, setNewActDescription] = useState('');
   const [newActImage, setNewActImage] = useState('https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=800&q=80');
   const [newActStatus, setNewActStatus] = useState('Active Daily');
+
+  // Achievements Create Form State
+  const [newAchTitle, setNewAchTitle] = useState('');
+  const [newAchCategory, setNewAchCategory] = useState('Education Milestone');
+  const [newAchYear, setNewAchYear] = useState(String(new Date().getFullYear()));
+  const [newAchAwardedBy, setNewAchAwardedBy] = useState('');
+  const [newAchImpactStat, setNewAchImpactStat] = useState('');
+  const [newAchDescription, setNewAchDescription] = useState('');
+  const [newAchPhoto, setNewAchPhoto] = useState('https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=900&q=80');
+  const [newAchFeatured, setNewAchFeatured] = useState(true);
 
   // Monthly Constant Carousel Create Form State
   const [newMonthlyMonth, setNewMonthlyMonth] = useState('January');
@@ -946,6 +963,74 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
           if (onDataUpdated) onDataUpdated();
         } catch (err: any) {
           showNotice(err.message || 'Failed to remove activity', true);
+        }
+      },
+    });
+  };
+
+  // Achievements Handlers
+  const handleAddAchievement = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newAchTitle.trim() || !newAchDescription.trim()) {
+      showNotice('Please provide achievement title and description', true);
+      return;
+    }
+    try {
+      await createClubAchievementApi({
+        title: newAchTitle.trim(),
+        category: newAchCategory.trim() || 'Education Milestone',
+        year: newAchYear.trim() || String(new Date().getFullYear()),
+        awardedBy: newAchAwardedBy.trim() || 'Right Club for Education',
+        impactStat: newAchImpactStat.trim() || 'Community Impact',
+        description: newAchDescription.trim(),
+        photo: newAchPhoto.trim(),
+        featured: newAchFeatured,
+      });
+      showNotice('Achievement published to website!');
+      setNewAchTitle('');
+      setNewAchAwardedBy('');
+      setNewAchImpactStat('');
+      setNewAchDescription('');
+      setShowAddAchievement(false);
+      await loadData();
+      if (onDataUpdated) onDataUpdated();
+    } catch (err: any) {
+      showNotice(err.message || 'Failed to add achievement', true);
+    }
+  };
+
+  const handleUpdateAchievement = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingAchievement) return;
+    if (!editingAchievement.title.trim() || !editingAchievement.description.trim()) {
+      showNotice('Achievement title and description are required', true);
+      return;
+    }
+    try {
+      await updateClubAchievementApi(editingAchievement.id, editingAchievement);
+      showNotice('Achievement updated successfully!');
+      setEditingAchievement(null);
+      await loadData();
+      if (onDataUpdated) onDataUpdated();
+    } catch (err: any) {
+      showNotice(err.message || 'Failed to update achievement', true);
+    }
+  };
+
+  const handleDeleteAchievement = (id: string) => {
+    setConfirmDialog({
+      title: 'Remove Achievement',
+      message: 'Are you sure you want to remove this achievement from the Achievements page?',
+      confirmLabel: 'Delete Achievement',
+      isDanger: true,
+      onConfirm: async () => {
+        try {
+          await deleteClubAchievementApi(id);
+          showNotice('Achievement removed');
+          await loadData();
+          if (onDataUpdated) onDataUpdated();
+        } catch (err: any) {
+          showNotice(err.message || 'Failed to remove achievement', true);
         }
       },
     });
@@ -2180,6 +2265,12 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                     <span className="admin-title-mobile">Activity</span>
                   </>
                 )}
+                {activeTab === 'media' && mediaSubTab === 'achievements' && (
+                  <>
+                    <span className="admin-title-desktop">RCE Achievements &amp; Honors</span>
+                    <span className="admin-title-mobile">Achievements</span>
+                  </>
+                )}
                 {activeTab === 'events' && eventsSubTab === 'events' && (
                   <>
                     <span className="admin-title-desktop">Events &amp; Drives</span>
@@ -2315,6 +2406,13 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                 onClick={() => setMediaSubTab('activity')}
               >
                 <span className="flex items-center gap-2"><ActivityIcon size={15} /> Daily Activity</span>
+              </button>
+              <button
+                type="button"
+                className={`cms-subnav-btn ${mediaSubTab === 'achievements' ? 'active' : ''}`}
+                onClick={() => setMediaSubTab('achievements')}
+              >
+                <span className="flex items-center gap-2"><Trophy size={15} /> Achievements</span>
               </button>
             </div>
           </div>
@@ -5649,6 +5747,226 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
         })()}
 
         {/* ==============================================================
+            TAB: RCE ACHIEVEMENTS & HONORS MANAGER
+           ============================================================== */}
+        {activeTab === 'media' && mediaSubTab === 'achievements' && (() => {
+          const allAchievements = adminData?.achievements || [];
+          const fallbackPhoto = 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=900&q=80';
+
+          return (
+            <div className="admin-content-view">
+              <div className="admin-section-header">
+                <div>
+                  <h2 className="admin-section-title">RCE Achievements &amp; Honors</h2>
+                  <p className="text-sm text-slate-600 mt-1">
+                    Manage state awards, educational milestones, institutional MoUs, and recognitions shown on the Achievements page.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowAddAchievement(!showAddAchievement)}
+                  className={showAddAchievement ? 'btn-outline' : 'btn-primary'}
+                >
+                  {showAddAchievement ? <ChevronUp size={15} /> : <Trophy size={15} />}
+                  <span>{showAddAchievement ? 'Close Form' : 'Add Achievement'}</span>
+                </button>
+              </div>
+
+              {showAddAchievement && (
+                <div className="admin-form-card mb-6 animate-slideDown">
+                  <h3 className="admin-card-title mb-3">Add New Achievement / Honor</h3>
+                  <form onSubmit={handleAddAchievement}>
+                    <div className="form-row-2 mb-3">
+                      <div>
+                        <label className="input-sublabel">Achievement Title *</label>
+                        <input
+                          type="text"
+                          required
+                          placeholder="e.g. Tamil Nadu Govt. Green Award"
+                          value={newAchTitle}
+                          onChange={(e) => setNewAchTitle(e.target.value)}
+                          className="form-input"
+                        />
+                      </div>
+                      <div>
+                        <label className="input-sublabel">Category</label>
+                        <select
+                          value={newAchCategory}
+                          onChange={(e) => setNewAchCategory(e.target.value)}
+                          className="form-input"
+                        >
+                          <option value="Government Honor">Government Honor</option>
+                          <option value="Education Milestone">Education Milestone</option>
+                          <option value="Community Award">Community Award</option>
+                          <option value="Institutional MoU">Institutional MoU</option>
+                          <option value="Media Recognition">Media Recognition</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div className="form-row-3 mb-3">
+                      <div>
+                        <label className="input-sublabel">Year</label>
+                        <input
+                          type="text"
+                          placeholder="e.g. 2025"
+                          value={newAchYear}
+                          onChange={(e) => setNewAchYear(e.target.value)}
+                          className="form-input"
+                        />
+                      </div>
+                      <div>
+                        <label className="input-sublabel">Awarded / Recognized By</label>
+                        <input
+                          type="text"
+                          placeholder="e.g. Govt. of Tamil Nadu"
+                          value={newAchAwardedBy}
+                          onChange={(e) => setNewAchAwardedBy(e.target.value)}
+                          className="form-input"
+                        />
+                      </div>
+                      <div>
+                        <label className="input-sublabel">Impact Highlight</label>
+                        <input
+                          type="text"
+                          placeholder="e.g. 1,200+ Students Benefited"
+                          value={newAchImpactStat}
+                          onChange={(e) => setNewAchImpactStat(e.target.value)}
+                          className="form-input"
+                        />
+                      </div>
+                    </div>
+
+                    <ImageUploadInput
+                      label="Award / Milestone Photo *"
+                      value={newAchPhoto}
+                      onChange={setNewAchPhoto}
+                      helpText="Upload a photograph of the award, trophy, certificate, or milestone event"
+                      previewHeight="140px"
+                    />
+
+                    <div className="form-group mb-3">
+                      <label className="input-sublabel">Achievement Details *</label>
+                      <textarea
+                        rows={3}
+                        required
+                        placeholder="Describe the recognition, event outcome, and impact achieved..."
+                        value={newAchDescription}
+                        onChange={(e) => setNewAchDescription(e.target.value)}
+                        className="form-input textarea"
+                      ></textarea>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <label className="inline-flex items-center gap-2 text-sm font-semibold text-slate-700 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={newAchFeatured}
+                          onChange={(e) => setNewAchFeatured(e.target.checked)}
+                          className="rounded border-blue-300 text-blue-600 focus:ring-blue-500"
+                        />
+                        <span>Highlight as Milestone Honor</span>
+                      </label>
+
+                      <div className="flex justify-end gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setShowAddAchievement(false)}
+                          className="btn-outline"
+                        >
+                          Cancel
+                        </button>
+                        <button type="submit" className="btn-primary">
+                          <Save size={16} />
+                          <span>Publish Achievement</span>
+                        </button>
+                      </div>
+                    </div>
+                  </form>
+                </div>
+              )}
+
+              <div className="admin-stories-grid">
+                {allAchievements.map((ach) => (
+                  <div
+                    key={ach.id}
+                    className="bg-white border border-blue-100 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col"
+                  >
+                    <div className="relative h-48 w-full bg-blue-50 overflow-hidden">
+                      <img
+                        src={getSafeImageUrl(ach.photo, fallbackPhoto)}
+                        alt={ach.title}
+                        className="w-full h-full object-cover"
+                        style={{ objectPosition: 'center 20%' }}
+                        onError={(e) => {
+                          (e.target as HTMLImageElement).src = fallbackPhoto;
+                        }}
+                      />
+                      <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/95 text-blue-900 shadow-sm">
+                          {ach.category}
+                        </span>
+                        {ach.featured && (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-600 text-white shadow-sm">
+                            <Trophy size={11} />
+                            <span>Milestone Honor</span>
+                          </span>
+                        )}
+                      </div>
+                      {ach.year && (
+                        <span className="absolute bottom-3 left-3 inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-slate-900/85 text-white">
+                          {ach.year}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="p-4 flex-1 flex flex-col gap-2">
+                      <div className="text-xs font-bold text-blue-700">{ach.awardedBy}</div>
+                      <h4 className="text-base font-extrabold text-slate-900">{ach.title}</h4>
+                      <p className="text-sm text-slate-600 leading-relaxed flex-1">
+                        {ach.description}
+                      </p>
+                      {ach.impactStat && (
+                        <div className="inline-flex items-center self-start px-2.5 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-800 border border-blue-200">
+                          {ach.impactStat}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="admin-card-footer-corners mt-auto">
+                      <button
+                        type="button"
+                        onClick={() => setEditingAchievement({ ...ach })}
+                        className="admin-corner-btn edit"
+                        title="Edit Achievement"
+                      >
+                        <Edit3 size={14} />
+                        <span>Edit</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteAchievement(ach.id)}
+                        className="admin-corner-btn delete"
+                        title="Delete Achievement"
+                      >
+                        <Trash2 size={14} />
+                        <span>Delete</span>
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {allAchievements.length === 0 && (
+                <div className="admin-empty-state mt-4">
+                  <p>No achievements published yet. Click "Add Achievement" above to showcase RCE honors.</p>
+                </div>
+              )}
+            </div>
+          );
+        })()}
+
+        {/* ==============================================================
             TAB: MONTHLY CONSTANT CAROUSEL MANAGER
            ============================================================== */}
         {activeTab === 'events' && eventsSubTab === 'monthly' && (() => {
@@ -6772,6 +7090,130 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                 <button
                   type="button"
                   onClick={() => setEditingActivity(null)}
+                  className="btn-outline"
+                >
+                  Cancel
+                </button>
+                <button type="submit" className="btn-primary">
+                  <Save size={16} /> Save Changes
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ==============================================================
+          MODAL: EDIT ACHIEVEMENT
+         ============================================================== */}
+      {editingAchievement && (
+        <div className="modal-overlay" onClick={() => setEditingAchievement(null)}>
+          <div className="modal-content admin-modal-edit" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <div className="modal-title-group">
+                <span className="admin-edit-badge"><Trophy size={12} /> EDIT ACHIEVEMENT</span>
+                <h2 className="modal-title">{editingAchievement.title}</h2>
+              </div>
+              <button
+                type="button"
+                className="modal-close-btn"
+                onClick={() => setEditingAchievement(null)}
+              >
+                ✕
+              </button>
+            </div>
+
+            <form onSubmit={handleUpdateAchievement} className="modal-body p-6">
+              <div className="form-row-2 mb-3">
+                <div>
+                  <label className="input-sublabel">Achievement Title *</label>
+                  <input
+                    type="text"
+                    required
+                    value={editingAchievement.title}
+                    onChange={(e) => setEditingAchievement({ ...editingAchievement, title: e.target.value })}
+                    className="form-input"
+                  />
+                </div>
+                <div>
+                  <label className="input-sublabel">Category</label>
+                  <select
+                    value={editingAchievement.category}
+                    onChange={(e) => setEditingAchievement({ ...editingAchievement, category: e.target.value })}
+                    className="form-input"
+                  >
+                    <option value="Government Honor">Government Honor</option>
+                    <option value="Education Milestone">Education Milestone</option>
+                    <option value="Community Award">Community Award</option>
+                    <option value="Institutional MoU">Institutional MoU</option>
+                    <option value="Media Recognition">Media Recognition</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="form-row-3 mb-3">
+                <div>
+                  <label className="input-sublabel">Year</label>
+                  <input
+                    type="text"
+                    value={editingAchievement.year}
+                    onChange={(e) => setEditingAchievement({ ...editingAchievement, year: e.target.value })}
+                    className="form-input"
+                  />
+                </div>
+                <div>
+                  <label className="input-sublabel">Awarded / Recognized By</label>
+                  <input
+                    type="text"
+                    value={editingAchievement.awardedBy}
+                    onChange={(e) => setEditingAchievement({ ...editingAchievement, awardedBy: e.target.value })}
+                    className="form-input"
+                  />
+                </div>
+                <div>
+                  <label className="input-sublabel">Impact Highlight</label>
+                  <input
+                    type="text"
+                    value={editingAchievement.impactStat || ''}
+                    onChange={(e) => setEditingAchievement({ ...editingAchievement, impactStat: e.target.value })}
+                    className="form-input"
+                  />
+                </div>
+              </div>
+
+              <ImageUploadInput
+                label="Award / Milestone Photo"
+                value={editingAchievement.photo || ''}
+                onChange={(url) => setEditingAchievement({ ...editingAchievement, photo: url })}
+                helpText="Upload a new photo for this achievement"
+                previewHeight="140px"
+              />
+
+              <div className="form-group mb-3">
+                <label className="input-sublabel">Achievement Details *</label>
+                <textarea
+                  rows={3}
+                  required
+                  value={editingAchievement.description}
+                  onChange={(e) => setEditingAchievement({ ...editingAchievement, description: e.target.value })}
+                  className="form-input textarea"
+                ></textarea>
+              </div>
+
+              <label className="inline-flex items-center gap-2 text-sm font-semibold text-slate-700 cursor-pointer mb-4">
+                <input
+                  type="checkbox"
+                  checked={Boolean(editingAchievement.featured)}
+                  onChange={(e) => setEditingAchievement({ ...editingAchievement, featured: e.target.checked })}
+                  className="rounded border-blue-300 text-blue-600 focus:ring-blue-500"
+                />
+                <span>Highlight as Milestone Honor</span>
+              </label>
+
+              <div className="modal-actions-bar mt-2">
+                <button
+                  type="button"
+                  onClick={() => setEditingAchievement(null)}
                   className="btn-outline"
                 >
                   Cancel

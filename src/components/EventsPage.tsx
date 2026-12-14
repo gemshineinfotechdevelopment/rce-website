@@ -25,6 +25,8 @@ import {
   ZoomIn,
   Video,
   Play,
+  Filter,
+  RotateCcw,
 } from 'lucide-react';
 import type { ClubEvent } from '../services/api';
 import { getSafeImageUrl, getEventImages, extractYouTubeId } from '../services/api';
@@ -41,10 +43,55 @@ export const EventsPage: React.FC<EventsPageProps> = ({
   onBackToHome,
 }) => {
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [selectedYear, setSelectedYear] = useState<string>('All');
+  const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [selectedEvent, setSelectedEvent] = useState<ClubEvent | null>(null);
   const [modalPhotoIndex, setModalPhotoIndex] = useState(0);
   const [lightboxPhoto, setLightboxPhoto] = useState<string | null>(null);
   const modalContainerRef = React.useRef<HTMLDivElement>(null);
+
+  const extractEventYear = (dateStr?: string): string => {
+    if (!dateStr) return 'Other';
+    const match = dateStr.match(/\b(20\d{2}|19\d{2})\b/);
+    if (match) return match[1];
+    try {
+      const d = new Date(dateStr);
+      if (!isNaN(d.getTime())) return String(d.getFullYear());
+    } catch {
+      // ignore
+    }
+    return 'Other';
+  };
+
+  // Derive available years sorted newest -> oldest with event counts
+  const yearsWithCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    events.forEach((ev) => {
+      const y = extractEventYear(ev.date);
+      counts.set(y, (counts.get(y) || 0) + 1);
+    });
+    return Array.from(counts.entries())
+      .sort((a, b) => {
+        if (a[0] === 'Other') return 1;
+        if (b[0] === 'Other') return -1;
+        return Number(b[0]) - Number(a[0]);
+      })
+      .map(([year, count]) => ({ year, count }));
+  }, [events]);
+
+  // Derive available categories dynamically (filtered by active year when selected)
+  const categoriesWithCounts = useMemo(() => {
+    const base =
+      selectedYear === 'All'
+        ? events
+        : events.filter((ev) => extractEventYear(ev.date) === selectedYear);
+    const counts = new Map<string, number>();
+    base.forEach((ev) => {
+      const cat = ev.category?.trim() || 'Educational Drive';
+      counts.set(cat, (counts.get(cat) || 0) + 1);
+    });
+    return Array.from(counts.entries()).map(([category, count]) => ({ category, count }));
+  }, [events, selectedYear]);
 
   React.useEffect(() => {
     if (selectedEvent || lightboxPhoto) {
@@ -68,22 +115,31 @@ export const EventsPage: React.FC<EventsPageProps> = ({
     setModalPhotoIndex(0);
   };
 
-  // Search query filter logic
+  // Combined Year + Category + Search filter logic
   const filteredEvents = useMemo(() => {
     const q = searchQuery.toLowerCase().trim();
-    if (!q) return events;
     return events.filter((ev) => {
-      return (
+      const matchesYear =
+        selectedYear === 'All' || extractEventYear(ev.date) === selectedYear;
+
+      const evCat = ev.category?.trim() || 'Educational Drive';
+      const matchesCategory =
+        selectedCategory === 'All' ||
+        evCat.toLowerCase() === selectedCategory.toLowerCase();
+
+      const matchesSearch =
+        !q ||
         ev.title.toLowerCase().includes(q) ||
         (ev.description && ev.description.toLowerCase().includes(q)) ||
         (ev.location && ev.location.toLowerCase().includes(q)) ||
         (ev.chiefGuest && ev.chiefGuest.toLowerCase().includes(q)) ||
         (ev.leader && ev.leader.toLowerCase().includes(q)) ||
         (ev.category && ev.category.toLowerCase().includes(q)) ||
-        (ev.highlights && ev.highlights.some((h) => h.toLowerCase().includes(q)))
-      );
+        (ev.highlights && ev.highlights.some((h) => h.toLowerCase().includes(q)));
+
+      return matchesYear && matchesCategory && matchesSearch;
     });
-  }, [events, searchQuery]);
+  }, [events, selectedYear, selectedCategory, searchQuery]);
 
   const isScheduleOver = (ev: ClubEvent) => {
     if (!ev) return false;
@@ -186,40 +242,256 @@ export const EventsPage: React.FC<EventsPageProps> = ({
       {/* Main Content Area */}
       <section className="dedicated-content-section">
         <div className="container">
-          {/* Search Toolbar */}
-          <div className="dedicated-toolbar-wrap">
-            <span className="results-count-text">
-              Showing <strong>{filteredEvents.length}</strong> of {events.length} conclaves & drives
-              {searchQuery && ` matching "${searchQuery}"`}
-            </span>
-
-            {/* Search Input Box */}
-            <div className="dedicated-search-box">
-              <Search size={16} className="text-slate-400 flex-shrink-0" />
-              <input
-                type="text"
-                placeholder="Search events by title, location, topic..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="dedicated-search-input"
-              />
-              {searchQuery && (
+          {/* Premium Full-Width Control Deck: Year Timeline + Categories + Search */}
+          <div className="events-control-deck">
+            <div className="events-control-top">
+              <div className="events-year-tabs" role="tablist" aria-label="Filter events by year">
                 <button
                   type="button"
-                  onClick={() => setSearchQuery('')}
-                  className="search-clear-btn"
-                  title="Clear search"
+                  role="tab"
+                  aria-selected={selectedYear === 'All'}
+                  onClick={() => {
+                    setSelectedYear('All');
+                    setSelectedCategory('All');
+                  }}
+                  className={`events-year-pill ${selectedYear === 'All' ? 'active' : ''}`}
                 >
-                  <X size={14} />
+                  <Calendar size={14} />
+                  <span>All Years</span>
+                  <span className="events-year-pill-count">{events.length}</span>
                 </button>
-              )}
+
+                {yearsWithCounts.map(({ year, count }) => (
+                  <button
+                    key={year}
+                    type="button"
+                    role="tab"
+                    aria-selected={selectedYear === year}
+                    onClick={() => {
+                      setSelectedYear(year);
+                      setSelectedCategory('All');
+                    }}
+                    className={`events-year-pill ${selectedYear === year ? 'active' : ''}`}
+                  >
+                    <span>{year}</span>
+                    <span className="events-year-pill-count">{count}</span>
+                  </button>
+                ))}
+              </div>
+
+              <div className="dedicated-search-box events-deck-search">
+                <Search size={16} className="text-slate-400 flex-shrink-0" />
+                <input
+                  type="text"
+                  placeholder="Search events, location, chief guest..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="dedicated-search-input"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery('')}
+                    className="search-clear-btn"
+                    title="Clear search"
+                  >
+                    <X size={14} />
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <div className="events-control-bottom">
+              <div className="events-cat-chip-list">
+                <span className="events-filter-label">
+                  <Filter size={13} />
+                  <span>Focus:</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setSelectedCategory('All')}
+                  className={`events-cat-chip ${selectedCategory === 'All' ? 'active' : ''}`}
+                >
+                  All Topics
+                </button>
+                {categoriesWithCounts.map(({ category, count }) => (
+                  <button
+                    key={category}
+                    type="button"
+                    onClick={() => setSelectedCategory(category)}
+                    className={`events-cat-chip ${
+                      selectedCategory.toLowerCase() === category.toLowerCase() ? 'active' : ''
+                    }`}
+                  >
+                    <span>{category}</span>
+                    <span className="opacity-75">({count})</span>
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex items-center gap-2.5 flex-shrink-0">
+                <span className="results-count-text">
+                  Showing <strong>{filteredEvents.length}</strong> of {events.length} events
+                  {selectedYear !== 'All' && ` in ${selectedYear}`}
+                </span>
+
+                {(selectedYear !== 'All' || selectedCategory !== 'All' || searchQuery) && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedYear('All');
+                      setSelectedCategory('All');
+                      setSearchQuery('');
+                    }}
+                    className="events-reset-chip"
+                    title="Reset all filters"
+                  >
+                    <RotateCcw size={12} />
+                    <span>Reset</span>
+                  </button>
+                )}
+              </div>
             </div>
           </div>
 
-          {/* Events Cards Grid */}
+          {/* Events Premium Showcase: Featured Spotlight + 3-Column Bento Grid */}
           {filteredEvents.length > 0 ? (
-            <div className="events-impact-grid">
-              {filteredEvents.map((ev, index) => {
+            <div className="events-showcase-stack">
+              {/* Featured Lead Event Spotlight Card */}
+              {(() => {
+                const lead = filteredEvents[0];
+                const displayDate = formatEventDate(lead.date);
+                const dateParts = getEventDateParts(lead.date);
+                const statusLabel = lead.status || 'Conducted';
+                const impactMetric =
+                  lead.studentsImpacted ||
+                  lead.beneficiaries ||
+                  (lead.slotsTotal ? `${lead.slotsTotal}+ Students Benefited` : 'Rural Children Empowered');
+                const leadPhotos = getEventImages(lead);
+                const leadPhoto = getSafeImageUrl(
+                  leadPhotos[0] || lead.image,
+                  'https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=1000&q=80'
+                );
+
+                return (
+                  <article className="events-featured-card">
+                    <div
+                      className="events-featured-media"
+                      onClick={() => handleSelectEvent(lead)}
+                      title="Click to inspect full event details & gallery"
+                    >
+                      <img
+                        src={leadPhoto}
+                        alt={lead.title}
+                        className="event-card-img"
+                        loading="eager"
+                        decoding="async"
+                        onError={(e) => {
+                          (e.currentTarget as HTMLImageElement).src =
+                            'https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=1000&q=80';
+                        }}
+                      />
+
+                      <div className="event-date-tile" title={displayDate}>
+                        <span className="date-tile-month">{dateParts.month}</span>
+                        <span className="date-tile-day">{dateParts.day}</span>
+                        <span className="date-tile-year">{dateParts.year}</span>
+                      </div>
+
+                      <div className="event-card-top-status">
+                        <span className="events-lead-ribbon">
+                          <Sparkles size={11} />
+                          <span>{selectedYear === 'All' ? 'Featured Highlight' : `${selectedYear} Spotlight`}</span>
+                        </span>
+                        {(lead.youtubeUrl || lead.youtubeId) && (
+                          <span className="event-card-video-pill" title="Event video coverage available">
+                            <Play size={10} fill="currentColor" />
+                            <span>Video</span>
+                          </span>
+                        )}
+                      </div>
+
+                      <div className={`event-photo-category-tag ${getCategoryBadgeClass(lead.category)}`}>
+                        {lead.category}
+                      </div>
+                    </div>
+
+                    <div className="events-featured-body">
+                      <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <span className="meta-item location">
+                          <MapPin size={14} className="text-blue-600 flex-shrink-0" />
+                          <span>{lead.location}</span>
+                        </span>
+                        <span className="events-status-chip">
+                          <CheckCircle2 size={13} className="text-emerald-600" />
+                          <span>{statusLabel}</span>
+                        </span>
+                      </div>
+
+                      <h2 className="events-featured-title">{lead.title}</h2>
+
+                      <div className="event-impact-pill mb-3">
+                        <GraduationCap size={15} className="text-blue-700 flex-shrink-0" />
+                        <span className="impact-pill-text">{impactMetric}</span>
+                      </div>
+
+                      <p className="events-featured-desc">{lead.description}</p>
+
+                      {lead.highlights && lead.highlights.length > 0 && (
+                        <ul className="events-featured-highlights">
+                          {lead.highlights.slice(0, 2).map((hl, i) => (
+                            <li key={i}>
+                              <CheckCircle2 size={14} className="text-blue-600 flex-shrink-0" />
+                              <span>{hl}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+
+                      <div className="event-card-footer mt-auto pt-3">
+                        {lead.chiefGuest ? (
+                          <span className="event-card-lead" title={lead.chiefGuest}>
+                            <Award size={13} className="inline mr-1 text-blue-600" />
+                            {lead.chiefGuest}
+                          </span>
+                        ) : (
+                          <span className="event-card-lead">
+                            {lead.leader ? `Lead: ${lead.leader}` : 'RCE Youth Movement'}
+                          </span>
+                        )}
+
+                        <div className="event-card-actions">
+                          {lead.formUrl && lead.formUrl.trim() && !isScheduleOver(lead) && (
+                            <a
+                              href={lead.formUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="btn-event-form"
+                              onClick={(e) => e.stopPropagation()}
+                            >
+                              <FileText size={13} />
+                              <span>Online Form</span>
+                            </a>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => handleSelectEvent(lead)}
+                            className="btn-primary text-sm px-4 py-2"
+                          >
+                            <span>Explore Highlights</span>
+                            <ArrowRight size={15} />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })()}
+
+              {/* 3-Column Bento Grid for Remaining Events */}
+              {filteredEvents.length > 1 && (
+                <div className="events-bento-grid">
+                  {filteredEvents.slice(1).map((ev, index) => {
                 const displayDate = formatEventDate(ev.date);
                 const dateParts = getEventDateParts(ev.date);
                 const statusLabel = ev.status || 'Conducted';
@@ -234,182 +506,170 @@ export const EventsPage: React.FC<EventsPageProps> = ({
                   'https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=800&q=80'
                 );
 
-                return (
-                  <article key={ev.id} className="event-impact-card card-hover">
-                    {/* Event Photo with Overlays */}
-                    <div
-                      className="event-card-media cursor-pointer"
-                      onClick={() => handleSelectEvent(ev)}
-                      title="Click to view details & all photographs"
-                    >
-                      <img
-                        src={defaultPhoto}
-                        alt={ev.title}
-                        className="event-card-img"
-                        loading={index < 4 ? 'eager' : 'lazy'}
-                        decoding="async"
-                        crossOrigin="anonymous"
-                        referrerPolicy="no-referrer"
-                        onError={(e) => {
-                          (e.currentTarget as HTMLImageElement).src =
-                            'https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=800&q=80';
-                        }}
-                      />
+                    return (
+                      <article key={ev.id} className="event-bento-card card-hover">
+                        <div
+                          className="event-bento-media"
+                          onClick={() => handleSelectEvent(ev)}
+                          title="Click to view details & all photographs"
+                        >
+                          <img
+                            src={defaultPhoto}
+                            alt={ev.title}
+                            className="event-card-img"
+                            loading={index < 3 ? 'eager' : 'lazy'}
+                            decoding="async"
+                            crossOrigin="anonymous"
+                            referrerPolicy="no-referrer"
+                            onError={(e) => {
+                              (e.currentTarget as HTMLImageElement).src =
+                                'https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=800&q=80';
+                            }}
+                          />
 
-                      {/* Floating Date Tile */}
-                      <div className="event-date-tile" title={displayDate}>
-                        <span className="date-tile-month">{dateParts.month}</span>
-                        <span className="date-tile-day">{dateParts.day}</span>
-                        <span className="date-tile-year">{dateParts.year}</span>
-                      </div>
+                          <div className="event-date-tile" title={displayDate}>
+                            <span className="date-tile-month">{dateParts.month}</span>
+                            <span className="date-tile-day">{dateParts.day}</span>
+                            <span className="date-tile-year">{dateParts.year}</span>
+                          </div>
 
-                      {/* Top-Right Status Badge */}
-                      <div className="event-card-top-status">
-                        {(ev.youtubeUrl || ev.youtubeId) && (
-                          <span className="event-card-video-pill" title="Event video coverage available">
-                            <Play size={10} fill="currentColor" />
-                            <span>Video</span>
-                          </span>
-                        )}
-                        {ev.formUrl && ev.formUrl.trim() ? (
-                          isScheduleOver(ev) ? (
-                            <span
-                              className="event-card-form-closed-badge"
-                              title="Event schedule is completed"
-                            >
-                              <Lock size={11} className="inline mr-1" />
-                              Form Closed
-                            </span>
-                          ) : (
-                            <span className="event-card-form-badge">
-                              <FileText size={12} className="inline mr-1" />
-                              Form Open
-                            </span>
-                          )
-                        ) : (
-                          <span className="event-card-status-badge">
-                            <CheckCircle2 size={13} className="inline mr-1 text-emerald-400" />
-                            {statusLabel}
-                          </span>
-                        )}
-                      </div>
+                          <div className="event-card-top-status">
+                            {(ev.youtubeUrl || ev.youtubeId) && (
+                              <span className="event-card-video-pill" title="Event video coverage available">
+                                <Play size={10} fill="currentColor" />
+                                <span>Video</span>
+                              </span>
+                            )}
+                            {ev.formUrl && ev.formUrl.trim() ? (
+                              isScheduleOver(ev) ? (
+                                <span
+                                  className="event-card-form-closed-badge"
+                                  title="Event schedule is completed"
+                                >
+                                  <Lock size={11} className="inline mr-1" />
+                                  Form Closed
+                                </span>
+                              ) : (
+                                <span className="event-card-form-badge">
+                                  <FileText size={12} className="inline mr-1" />
+                                  Form Open
+                                </span>
+                              )
+                            ) : (
+                              <span className="event-card-status-badge">
+                                <CheckCircle2 size={13} className="inline mr-1 text-emerald-400" />
+                                {statusLabel}
+                              </span>
+                            )}
+                          </div>
 
-                      {/* Category Pill Tag (Bottom-Left) */}
-                      <div className={`event-photo-category-tag ${getCategoryBadgeClass(ev.category)}`}>
-                        {ev.category}
-                      </div>
+                          <div className={`event-photo-category-tag ${getCategoryBadgeClass(ev.category)}`}>
+                            {ev.category}
+                          </div>
 
-                      {/* Multi-Photo Count Pill */}
-                      {eventPhotos.length > 1 && (
-                        <div className="event-photo-count-pill" title={`${eventPhotos.length} photographs from this drive`}>
-                          <Images size={12} />
-                          <span>{eventPhotos.length} Photos</span>
+                          {eventPhotos.length > 1 && (
+                            <div className="event-photo-count-pill" title={`${eventPhotos.length} photographs from this drive`}>
+                              <Images size={12} />
+                              <span>{eventPhotos.length} Photos</span>
+                            </div>
+                          )}
                         </div>
-                      )}
-                    </div>
 
-                    {/* Event Card Content */}
-                    <div className="event-card-content">
-                      {/* Meta Bar: Location & Mobile Date */}
-                      <div className="event-card-meta">
-                        <span className="meta-item location">
-                          <MapPin size={13} className="text-blue-600 flex-shrink-0" />
-                          <span className="line-clamp-1">{ev.location}</span>
-                        </span>
-                        <span className="meta-item mobile-date">
-                          <Calendar size={13} className="text-blue-600 flex-shrink-0" />
-                          <span>{displayDate}</span>
-                        </span>
-                      </div>
+                        <div className="event-bento-body">
+                          <div className="event-card-meta">
+                            <span className="meta-item location">
+                              <MapPin size={13} className="text-blue-600 flex-shrink-0" />
+                              <span className="line-clamp-1">{ev.location}</span>
+                            </span>
+                          </div>
 
-                      {/* Title */}
-                      <h3 className="event-card-title">{ev.title}</h3>
+                          <h3 className="event-bento-title">{ev.title}</h3>
 
-                      {/* Impact Metric Pill */}
-                      <div className="event-impact-pill">
-                        <GraduationCap size={15} className="text-blue-700 flex-shrink-0" />
-                        <span className="impact-pill-text">{impactMetric}</span>
-                      </div>
+                          <div className="event-impact-pill">
+                            <GraduationCap size={14} className="text-blue-700 flex-shrink-0" />
+                            <span className="impact-pill-text">{impactMetric}</span>
+                          </div>
 
-                      {/* Short Description */}
-                      <p className="event-card-desc">{ev.description}</p>
+                          <p className="event-bento-desc">{ev.description}</p>
 
-                      {/* Card Footer: Action Buttons */}
-                      <div className="event-card-footer">
-                        {ev.chiefGuest ? (
-                          <span className="event-card-lead truncate max-w-[160px]" title={ev.chiefGuest}>
-                            <Award size={13} className="inline mr-1 text-blue-600" />
-                            {ev.chiefGuest}
-                          </span>
-                        ) : (
-                          <span className="event-card-lead">
-                            {ev.leader ? `Lead: ${ev.leader}` : 'RCE Youth Movement'}
-                          </span>
-                        )}
+                          <div className="event-card-footer">
+                            {ev.chiefGuest ? (
+                              <span className="event-card-lead truncate max-w-[160px]" title={ev.chiefGuest}>
+                                <Award size={13} className="inline mr-1 text-blue-600" />
+                                {ev.chiefGuest}
+                              </span>
+                            ) : (
+                              <span className="event-card-lead">
+                                {ev.leader ? `Lead: ${ev.leader}` : 'RCE Youth Movement'}
+                              </span>
+                            )}
 
-                        <div className="event-card-actions">
-                          {ev.formUrl && ev.formUrl.trim() && (
-                            isScheduleOver(ev) ? (
+                            <div className="event-card-actions">
+                              {ev.formUrl && ev.formUrl.trim() && (
+                                isScheduleOver(ev) ? (
+                                  <button
+                                    type="button"
+                                    disabled
+                                    className="btn-event-form-closed"
+                                    title="Registration closed"
+                                  >
+                                    <Lock size={12} />
+                                    <span>Closed</span>
+                                  </button>
+                                ) : (
+                                  <a
+                                    href={ev.formUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="btn-event-form"
+                                    onClick={(e) => e.stopPropagation()}
+                                  >
+                                    <FileText size={13} />
+                                    <span>Online Form</span>
+                                  </a>
+                                )
+                              )}
+
                               <button
                                 type="button"
-                                disabled
-                                className="btn-event-form-closed"
-                                title="Registration closed: The event date has completed"
+                                onClick={() => handleSelectEvent(ev)}
+                                className="btn-event-view"
                               >
-                                <Lock size={12} />
-                                <span>Closed</span>
+                                <span>Highlights</span>
+                                <ArrowRight size={14} />
                               </button>
-                            ) : (
-                              <a
-                                href={ev.formUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="btn-event-form"
-                                title="Open Online Form / Registration"
-                                onClick={(e) => e.stopPropagation()}
-                              >
-                                <FileText size={13} />
-                                <span>Online Form</span>
-                              </a>
-                            )
-                          )}
-
-                          <button
-                            type="button"
-                            onClick={() => handleSelectEvent(ev)}
-                            className="btn-event-view"
-                          >
-                            <span>Highlights</span>
-                            <ArrowRight size={14} />
-                          </button>
+                            </div>
+                          </div>
                         </div>
-                      </div>
-                    </div>
-                  </article>
-                );
-              })}
+                      </article>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           ) : (
             <div className="empty-state-card text-center py-16">
               <BookOpen size={44} className="mx-auto text-blue-600 mb-3 opacity-60" />
               <h3 className="text-lg font-bold text-slate-900 mb-1">No Events Found</h3>
               <p className="text-sm text-slate-600 max-w-md mx-auto mb-4">
-                We couldn't find any initiatives matching your search. Try searching with different keywords.
+                We couldn&apos;t find any events for the selected year or search keywords.
               </p>
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery('')}
-                  className="btn-primary text-sm px-5 py-2.5"
-                >
-                  Clear Search
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedYear('All');
+                  setSelectedCategory('All');
+                  setSearchQuery('');
+                }}
+                className="btn-primary text-sm px-5 py-2.5"
+              >
+                Show All Years &amp; Events
+              </button>
             </div>
           )}
 
           {/* Bottom Collaboration CTA Banner */}
-          <div className="event-school-collab-banner mt-12">
+          <div className="event-school-collab-banner events-collab-fluid mt-12">
             <div className="collab-banner-content">
               <div className="collab-icon-box">
                 <School size={28} />

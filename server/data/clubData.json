@@ -1058,5 +1058,73 @@
       "image": "https://images.unsplash.com/photo-1530549387789-4c1017266635?auto=format&fit=crop&w=800&q=80",
       "status": "Weekend Routine"
     }
+  ],
+  "achievementsList": [
+    {
+      "id": "ach-1",
+      "title": "Tamil Nadu Govt. Environmental & Green Forest Recognition",
+      "category": "Government Honor",
+      "year": "2024",
+      "awardedBy": "Govt. of Tamil Nadu & Virudhunagar District Administration",
+      "impactStat": "1,200+ Students & Eco-Hub",
+      "description": "Honored with a special state and district appreciation award for creating the Pazhavam Kurungadu Miyawaki dense urban forest with RCE student volunteers.",
+      "photo": "https://res.cloudinary.com/kkbtbhkk/image/upload/v1794548030/lcxagzoezemlnfdgkp2t.jpg",
+      "featured": true
+    },
+    {
+      "id": "ach-2",
+      "title": "₹5 Paadasaalai — 12+ Rural Evening Study Centers Milestone",
+      "category": "Education Milestone",
+      "year": "2025",
+      "awardedBy": "RCE Academic & Village Education Committees",
+      "impactStat": "1,200+ Daily Learners",
+      "description": "Expanded affordable daily evening coaching hubs providing structured mathematics, science, and spoken English mentorship for government school students.",
+      "photo": "https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=900&q=80",
+      "featured": true
+    },
+    {
+      "id": "ach-3",
+      "title": "5th Annual White Marathon & Clean Sivakasi Record",
+      "category": "Community Award",
+      "year": "2025",
+      "awardedBy": "District Police Leadership & Civic Partners",
+      "impactStat": "2,500+ Runners & 3,000 Bottles Recycled",
+      "description": "Flagged off by the District Superintendent of Police, uniting 2,500+ school and college students while executing a zero-litter Clean Sivakasi recycling drive.",
+      "photo": "https://images.unsplash.com/photo-1530549387789-4c1017266635?auto=format&fit=crop&w=900&q=80",
+      "featured": true
+    },
+    {
+      "id": "ach-4",
+      "title": "Corporate Social Responsibility MoU with PSR Engineering College",
+      "category": "Institutional MoU",
+      "year": "2024",
+      "awardedBy": "PSR Engineering College (PSREC), Sivakasi",
+      "impactStat": "Joint Youth & CSR Initiatives",
+      "description": "Formalized an institutional MoU empowering college faculty and student volunteers to jointly drive education, drug-free rallies, and sustainability projects.",
+      "photo": "https://res.cloudinary.com/kkbtbhkk/image/upload/v1794548091/dizmvrj7i3tl6cz7dt7a.jpg",
+      "featured": false
+    },
+    {
+      "id": "ach-5",
+      "title": "3,200+ Free School Reopening Kits Distributed",
+      "category": "Education Milestone",
+      "year": "2025",
+      "awardedBy": "18 Rural Govt. Schools & Panchayat Leaders",
+      "impactStat": "3,200+ Student Kits",
+      "description": "Equipped underprivileged students across 18 rural government schools with durable backpacks, geometry sets, full-year notebooks, and study supplies.",
+      "photo": "https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=900&q=80",
+      "featured": false
+    },
+    {
+      "id": "ach-6",
+      "title": "State-Level Kalvi Mela & Higher Education Guidance Conclave",
+      "category": "Community Award",
+      "year": "2025",
+      "awardedBy": "Educators, Professors & Career Counselors",
+      "impactStat": "950+ 12th Grade Students Guided",
+      "description": "Conducted dedicated 7.5% government quota counseling, college admission workshops, and student talent competitions empowering rural 12th standard learners.",
+      "photo": "https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=900&q=80",
+      "featured": false
+    }
   ]
 }

@@ -29,6 +29,10 @@ const {
   createActivity,
   updateActivity,
   deleteActivity,
+  getAchievements,
+  createAchievement,
+  updateAchievement,
+  deleteAchievement,
   getMonthlyEvents,
   createMonthlyEvent,
   updateMonthlyEvent,
@@ -146,6 +150,13 @@ router.post("/activities", createActivity);
 router.put("/activities/:id", updateActivity);
 router.patch("/activities/:id", updateActivity);
 router.delete("/activities/:id", deleteActivity);
+
+// RCE Achievements & Honors Management (CRUD)
+router.get("/achievements", getAchievements);
+router.post("/achievements", createAchievement);
+router.put("/achievements/:id", updateAchievement);
+router.patch("/achievements/:id", updateAchievement);
+router.delete("/achievements/:id", deleteAchievement);
 
 // Monthly Constant Events Carousel Management (CRUD)
 router.get("/monthly-events", getMonthlyEvents);

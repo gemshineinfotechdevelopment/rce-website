@@ -8,6 +8,7 @@ import { ProjectsPage } from './components/ProjectsPage';
 import { EventsPage } from './components/EventsPage';
 import { PillarsPage } from './components/PillarsPage';
 import { ActivityPage } from './components/ActivityPage';
+import { AchievementsPage } from './components/AchievementsPage';
 import { StoriesSection } from './components/StoriesSection';
 import { VideoShowcase } from './components/VideoShowcase';
 import { MonthlyEventsCarousel } from './components/MonthlyEventsCarousel';
@@ -25,6 +26,7 @@ import {
   fetchClubStories,
   fetchClubPillars,
   fetchClubActivities,
+  fetchClubAchievements,
   fetchMonthlyEvents,
   fetchGallery,
   fetchClubVideos,
@@ -32,6 +34,7 @@ import {
   DEFAULT_SITE_CONTENT,
   DEFAULT_LEADERSHIP_PILLARS,
   DEFAULT_ACTIVITIES,
+  DEFAULT_ACHIEVEMENTS,
   DEFAULT_MONTHLY_EVENTS,
 } from './services/api';
 import type {
@@ -41,6 +44,7 @@ import type {
   StoryItem,
   LeadershipPillar,
   ActivityItem,
+  AchievementItem,
   MonthlyEventItem,
   GalleryItem,
   VideoItem,
@@ -48,7 +52,7 @@ import type {
 } from './services/api';
 import './App.css';
 
-type AppView = 'home' | 'projects' | 'events' | 'pillars' | 'activity' | 'admin';
+type AppView = 'home' | 'projects' | 'events' | 'pillars' | 'activity' | 'achievements' | 'admin';
 
 function App() {
   const [stats, setStats] = useState<ClubStats>({
@@ -67,6 +71,7 @@ function App() {
   const [stories, setStories] = useState<StoryItem[]>([]);
   const [leadershipPillars, setLeadershipPillars] = useState<LeadershipPillar[]>(DEFAULT_LEADERSHIP_PILLARS);
   const [activities, setActivities] = useState<ActivityItem[]>(DEFAULT_ACTIVITIES);
+  const [achievements, setAchievements] = useState<AchievementItem[]>(DEFAULT_ACHIEVEMENTS);
   const [monthlyEvents, setMonthlyEvents] = useState<MonthlyEventItem[]>(DEFAULT_MONTHLY_EVENTS);
   const [gallery, setGallery] = useState<GalleryItem[]>([]);
   const [videos, setVideos] = useState<VideoItem[]>([]);
@@ -82,6 +87,7 @@ function App() {
     if (path.startsWith('/events') || hash === '#events') return 'events';
     if (path.startsWith('/pillars') || hash === '#pillars') return 'pillars';
     if (path.startsWith('/activity') || hash === '#activity') return 'activity';
+    if (path.startsWith('/achievements') || hash === '#achievements') return 'achievements';
     return 'home';
   });
 
@@ -107,6 +113,8 @@ function App() {
         setCurrentView('pillars');
       } else if (path.startsWith('/activity') || hash === '#activity') {
         setCurrentView('activity');
+      } else if (path.startsWith('/achievements') || hash === '#achievements') {
+        setCurrentView('achievements');
       } else {
         setCurrentView('home');
       }
@@ -125,16 +133,113 @@ function App() {
     loadAllData();
   }, []);
 
+  // Global Scroll Progress Indicator & IntersectionObserver Reveal Engine
+  useEffect(() => {
+    if (currentView === 'admin') {
+      document.documentElement.style.setProperty('--scroll-progress', '0');
+      return;
+    }
+
+    let rafId = 0;
+    const updateProgress = () => {
+      rafId = 0;
+      const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = docHeight > 0 ? Math.min(1, Math.max(0, scrollTop / docHeight)) : 0;
+      document.documentElement.style.setProperty('--scroll-progress', progress.toFixed(4));
+    };
+
+    const handleScroll = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(updateProgress);
+      }
+    };
+
+    updateProgress();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', handleScroll, { passive: true });
+
+    const revealSelector = [
+      '.stat-card',
+      '.spotlight-card',
+      '.story-card',
+      '.gallery-item',
+      '.achievement-card',
+      '.pillar-leader-card',
+      '.activity-routine-card',
+      '.contact-info-card',
+      '.contact-form-card',
+      '.page-bottom-cta-card',
+      '.about-story-content',
+      '.about-story-visual',
+      '.cinema-main-stage',
+      '.cinema-side-reel',
+      '.project-card',
+      '.event-card',
+      '.events-featured-card',
+      '.event-bento-card',
+    ].join(', ');
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08, rootMargin: '0px 0px -30px 0px' }
+    );
+
+    const registerTargets = () => {
+      const nodes = document.querySelectorAll<HTMLElement>(revealSelector);
+      const viewportH = window.innerHeight || 900;
+      nodes.forEach((el, index) => {
+        if (!el.classList.contains('rce-reveal')) {
+          el.classList.add('rce-reveal');
+          el.style.setProperty('--reveal-delay', `${(index % 4) * 70}ms`);
+          const rect = el.getBoundingClientRect();
+          if (rect.top < viewportH * 0.96) {
+            el.classList.add('is-visible');
+          } else {
+            observer.observe(el);
+          }
+        }
+      });
+    };
+
+    registerTargets();
+    const mutationObserver = new MutationObserver(() => {
+      registerTargets();
+      handleScroll();
+    });
+
+    const mainEl = document.querySelector('main');
+    if (mainEl) {
+      mutationObserver.observe(mainEl, { childList: true, subtree: true });
+    }
+
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
+      observer.disconnect();
+      mutationObserver.disconnect();
+    };
+  }, [currentView]);
+
   const loadAllData = async () => {
     setIsSyncingStats(true);
     try {
-      const [statsData, projectsData, eventsData, storiesData, pillarsData, activitiesData, monthlyEventsData, galleryData, videosData, contentData] = await Promise.all([
+      const [statsData, projectsData, eventsData, storiesData, pillarsData, activitiesData, achievementsData, monthlyEventsData, galleryData, videosData, contentData] = await Promise.all([
         fetchClubStats(),
         fetchClubProjects(),
         fetchClubEvents(),
         fetchClubStories(),
         fetchClubPillars(),
         fetchClubActivities(),
+        fetchClubAchievements(),
         fetchMonthlyEvents(),
         fetchGallery(),
         fetchClubVideos(),
@@ -147,6 +252,7 @@ function App() {
       if (storiesData?.length) setStories(storiesData);
       if (pillarsData?.length) setLeadershipPillars(pillarsData);
       if (activitiesData?.length) setActivities(activitiesData);
+      if (achievementsData?.length) setAchievements(achievementsData);
       if (monthlyEventsData?.length) setMonthlyEvents(monthlyEventsData);
       if (galleryData?.length) setGallery(galleryData);
       if (videosData?.length) setVideos(videosData);
@@ -182,7 +288,7 @@ function App() {
     setIsDonateOpen(true);
   };
 
-  const handleNavigate = (view: 'home' | 'projects' | 'events' | 'pillars' | 'activity', sectionId?: string) => {
+  const handleNavigate = (view: 'home' | 'projects' | 'events' | 'pillars' | 'activity' | 'achievements', sectionId?: string) => {
     if (view === 'projects') {
       window.location.hash = '#projects';
       setCurrentView('projects');
@@ -198,6 +304,10 @@ function App() {
     } else if (view === 'activity') {
       window.location.hash = '#activity';
       setCurrentView('activity');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (view === 'achievements') {
+      window.location.hash = '#achievements';
+      setCurrentView('achievements');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else {
       setCurrentView('home');
@@ -220,6 +330,12 @@ function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const scrollProgressBar = (
+    <div className="rce-scroll-progress" aria-hidden="true">
+      <div className="rce-scroll-progress-bar" />
+    </div>
+  );
+
   // ==============================================================
   // 1. STANDALONE ADMIN PORTAL VIEW
   // ==============================================================
@@ -238,6 +354,7 @@ function App() {
   if (currentView === 'projects') {
     return (
       <div className="rce-app-root">
+        {scrollProgressBar}
         <Navbar
           brand={siteContent.brand}
           currentView={currentView}
@@ -289,6 +406,7 @@ function App() {
   if (currentView === 'events') {
     return (
       <div className="rce-app-root">
+        {scrollProgressBar}
         <Navbar
           brand={siteContent.brand}
           currentView={currentView}
@@ -333,6 +451,7 @@ function App() {
   if (currentView === 'pillars') {
     return (
       <div className="rce-app-root">
+        {scrollProgressBar}
         <Navbar
           brand={siteContent.brand}
           currentView={currentView}
@@ -377,6 +496,7 @@ function App() {
   if (currentView === 'activity') {
     return (
       <div className="rce-app-root">
+        {scrollProgressBar}
         <Navbar
           brand={siteContent.brand}
           currentView={currentView}
@@ -415,10 +535,56 @@ function App() {
   }
 
   // ==============================================================
+  // 3D. DEDICATED RCE ACHIEVEMENTS & HONORS PAGE VIEW
+  // ==============================================================
+  if (currentView === 'achievements') {
+    return (
+      <div className="rce-app-root">
+        {scrollProgressBar}
+        <Navbar
+          brand={siteContent.brand}
+          currentView={currentView}
+          onNavigate={handleNavigate}
+          onOpenJoin={handleOpenJoin}
+          onOpenDonate={handleOpenDonate}
+        />
+        <main>
+          <AchievementsPage
+            achievements={achievements}
+            onOpenJoin={(role?: string) => handleOpenJoin(role)}
+            onBackToHome={() => handleNavigate('home')}
+          />
+        </main>
+        <Footer
+          brand={siteContent.brand}
+          projects={projects}
+        />
+        <JoinModal
+          isOpen={isJoinOpen}
+          onClose={() => setIsJoinOpen(false)}
+          defaultRole={defaultJoinRole}
+          projects={projects}
+          onSuccessRegistered={handleRefreshStats}
+        />
+        <DonateModal
+          isOpen={isDonateOpen}
+          onClose={() => setIsDonateOpen(false)}
+          defaultCause={defaultDonateCause}
+          projects={projects}
+          brand={siteContent.brand}
+          contact={siteContent.contact}
+          onSuccessDonated={handleRefreshStats}
+        />
+      </div>
+    );
+  }
+
+  // ==============================================================
   // 4. MAIN HOMEPAGE (CLEAN & UNCLUTTERED)
   // ==============================================================
   return (
     <div className="rce-app-root">
+      {scrollProgressBar}
       <Navbar
         brand={siteContent.brand}
         currentView={currentView}
