@@ -1058,7 +1058,10 @@ function sanitizeStateUrls() {
   return changed;
 }
 
+let isSyncingDB = false;
 async function syncWithDatabase() {
+  if (isSyncingDB) return;
+  isSyncingDB = true;
   try {
     if (mongoose.connection.readyState !== 1) return;
     const existing = await ClubData.findOne({ key: "rce_master" });
@@ -1099,6 +1102,8 @@ async function syncWithDatabase() {
     }
   } catch (err) {
     console.warn("⚠️ MongoDB sync notice:", err.message);
+  } finally {
+    isSyncingDB = false;
   }
 }
 
@@ -2731,7 +2736,31 @@ const updateAdminCredentials = (req, res) => {
   });
 };
 
+const getBootstrapData = (req, res) => {
+  res.json({
+    success: true,
+    data: {
+      siteContent,
+      stats: {
+        ...currentStats,
+        activeVolunteers: currentStats.activeVolunteers + volunteerApplications.length,
+        recentDonationsCount: donationRecords.length,
+      },
+      projects: ensureMarathonFirst(projectsList),
+      events: eventsList,
+      stories: storiesList,
+      pillars: leadershipPillarsList,
+      activities: activitiesList,
+      achievements: achievementsList,
+      monthlyEvents: monthlyEventsList,
+      gallery: galleryList,
+      videos: videosList,
+    },
+  });
+};
+
 module.exports = {
+  getBootstrapData,
   getSiteContent,
   updateSiteContent,
   getGallery,

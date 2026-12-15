@@ -1311,3 +1311,83 @@ export const updateAdminCredentialsApi = async (payload: { currentPasscode: stri
   if (!res.ok) throw new Error(data.message || 'Failed to update admin credentials');
   return data;
 };
+
+// ==========================================
+// SINGLE-REQUEST BOOTSTRAP & LOCAL CACHE
+// ==========================================
+
+export interface BootstrapData {
+  siteContent: SiteContent;
+  stats: ClubStats;
+  projects: ProjectItem[];
+  events: ClubEvent[];
+  stories: StoryItem[];
+  pillars: LeadershipPillar[];
+  activities: ActivityItem[];
+  achievements: AchievementItem[];
+  monthlyEvents: MonthlyEventItem[];
+  gallery: GalleryItem[];
+  videos: VideoItem[];
+}
+
+const BOOTSTRAP_CACHE_KEY = 'rce_bootstrap_cache_v1';
+
+export const readCachedBootstrap = (): Partial<BootstrapData> | null => {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return null;
+    const raw = window.localStorage.getItem(BOOTSTRAP_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : null;
+  } catch {
+    return null;
+  }
+};
+
+export const writeCachedBootstrap = (data: BootstrapData): void => {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return;
+    window.localStorage.setItem(BOOTSTRAP_CACHE_KEY, JSON.stringify(data));
+  } catch {
+    // Ignore storage quota or browser privacy errors
+  }
+};
+
+export const fetchBootstrapData = async (): Promise<{ ok: boolean; data: BootstrapData | null }> => {
+  try {
+    const res = await fetch(`${API_BASE}/api/bootstrap`);
+    if (res.ok) {
+      const json = await res.json();
+      const payload = json?.data;
+      if (payload && typeof payload === 'object') {
+        const normalized: BootstrapData = {
+          siteContent: payload.siteContent || DEFAULT_SITE_CONTENT,
+          stats: payload.stats || {
+            livesImpacted: 0,
+            activeVolunteers: 0,
+            projectsCompleted: 0,
+            treesPlanted: 0,
+            mealsServed: 0,
+            medicalCamps: 0,
+            citiesCovered: 0,
+            satisfactionRate: 0,
+          },
+          projects: sortProjectsMarathonFirst(Array.isArray(payload.projects) ? payload.projects : []),
+          events: Array.isArray(payload.events) ? payload.events : [],
+          stories: Array.isArray(payload.stories) ? payload.stories : [],
+          pillars: Array.isArray(payload.pillars) ? payload.pillars : [],
+          activities: Array.isArray(payload.activities) ? payload.activities : [],
+          achievements: Array.isArray(payload.achievements) ? payload.achievements : [],
+          monthlyEvents: Array.isArray(payload.monthlyEvents) ? payload.monthlyEvents : [],
+          gallery: Array.isArray(payload.gallery) ? payload.gallery : [],
+          videos: Array.isArray(payload.videos) ? payload.videos : [],
+        };
+        writeCachedBootstrap(normalized);
+        return { ok: true, data: normalized };
+      }
+    }
+    return { ok: false, data: null };
+  } catch {
+    return { ok: false, data: null };
+  }
+};

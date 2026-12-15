@@ -20,17 +20,11 @@ import { DonateModal } from './components/DonateModal';
 import { ProjectRegisterModal } from './components/ProjectRegisterModal';
 import { AdminPortal } from './components/AdminPortal';
 import {
+  fetchBootstrapData,
+  readCachedBootstrap,
   fetchClubStats,
   fetchClubProjects,
   fetchClubEvents,
-  fetchClubStories,
-  fetchClubPillars,
-  fetchClubActivities,
-  fetchClubAchievements,
-  fetchMonthlyEvents,
-  fetchGallery,
-  fetchClubVideos,
-  fetchSiteContent,
   DEFAULT_SITE_CONTENT,
 } from './services/api';
 import type {
@@ -51,7 +45,9 @@ import './App.css';
 type AppView = 'home' | 'projects' | 'events' | 'pillars' | 'activity' | 'achievements' | 'admin';
 
 function App() {
-  const [stats, setStats] = useState<ClubStats>({
+  const initialCache = readCachedBootstrap();
+
+  const [stats, setStats] = useState<ClubStats>(() => initialCache?.stats || {
     livesImpacted: 0,
     activeVolunteers: 0,
     projectsCompleted: 0,
@@ -62,16 +58,16 @@ function App() {
     satisfactionRate: 0,
   });
 
-  const [projects, setProjects] = useState<ProjectItem[]>([]);
-  const [events, setEvents] = useState<ClubEvent[]>([]);
-  const [stories, setStories] = useState<StoryItem[]>([]);
-  const [leadershipPillars, setLeadershipPillars] = useState<LeadershipPillar[]>([]);
-  const [activities, setActivities] = useState<ActivityItem[]>([]);
-  const [achievements, setAchievements] = useState<AchievementItem[]>([]);
-  const [monthlyEvents, setMonthlyEvents] = useState<MonthlyEventItem[]>([]);
-  const [gallery, setGallery] = useState<GalleryItem[]>([]);
-  const [videos, setVideos] = useState<VideoItem[]>([]);
-  const [siteContent, setSiteContent] = useState<SiteContent>(DEFAULT_SITE_CONTENT);
+  const [projects, setProjects] = useState<ProjectItem[]>(() => initialCache?.projects || []);
+  const [events, setEvents] = useState<ClubEvent[]>(() => initialCache?.events || []);
+  const [stories, setStories] = useState<StoryItem[]>(() => initialCache?.stories || []);
+  const [leadershipPillars, setLeadershipPillars] = useState<LeadershipPillar[]>(() => initialCache?.pillars || []);
+  const [activities, setActivities] = useState<ActivityItem[]>(() => initialCache?.activities || []);
+  const [achievements, setAchievements] = useState<AchievementItem[]>(() => initialCache?.achievements || []);
+  const [monthlyEvents, setMonthlyEvents] = useState<MonthlyEventItem[]>(() => initialCache?.monthlyEvents || []);
+  const [gallery, setGallery] = useState<GalleryItem[]>(() => initialCache?.gallery || []);
+  const [videos, setVideos] = useState<VideoItem[]>(() => initialCache?.videos || []);
+  const [siteContent, setSiteContent] = useState<SiteContent>(() => initialCache?.siteContent || DEFAULT_SITE_CONTENT);
   const [isSyncingStats, setIsSyncingStats] = useState(false);
 
   // Multi-page routing state (home, projects, events, admin)
@@ -124,9 +120,25 @@ function App() {
     };
   }, []);
 
-  // Load initial backend data
+  // Load initial backend data in a single bootstrap request (with quick auto-retry while server boots)
   useEffect(() => {
-    loadAllData();
+    let cancelled = false;
+    let retryTimer: number | undefined;
+    let attempt = 0;
+
+    const syncBootstrap = async () => {
+      const ok = await loadAllData();
+      if (!ok && !cancelled && attempt < 6) {
+        attempt++;
+        retryTimer = window.setTimeout(syncBootstrap, 1200);
+      }
+    };
+
+    syncBootstrap();
+    return () => {
+      cancelled = true;
+      if (retryTimer) window.clearTimeout(retryTimer);
+    };
   }, []);
 
   // Global Scroll Progress Indicator & IntersectionObserver Reveal Engine
@@ -194,9 +206,9 @@ function App() {
       nodes.forEach((el, index) => {
         if (!el.classList.contains('rce-reveal')) {
           el.classList.add('rce-reveal');
-          el.style.setProperty('--reveal-delay', `${(index % 4) * 70}ms`);
+          el.style.setProperty('--reveal-delay', `${(index % 4) * 35}ms`);
           const rect = el.getBoundingClientRect();
-          if (rect.top < viewportH * 0.96) {
+          if (rect.top < viewportH * 1.15) {
             el.classList.add('is-visible');
           } else {
             observer.observe(el);
@@ -225,36 +237,28 @@ function App() {
     };
   }, [currentView]);
 
-  const loadAllData = async () => {
+  const loadAllData = async (): Promise<boolean> => {
     setIsSyncingStats(true);
     try {
-      const [statsData, projectsData, eventsData, storiesData, pillarsData, activitiesData, achievementsData, monthlyEventsData, galleryData, videosData, contentData] = await Promise.all([
-        fetchClubStats(),
-        fetchClubProjects(),
-        fetchClubEvents(),
-        fetchClubStories(),
-        fetchClubPillars(),
-        fetchClubActivities(),
-        fetchClubAchievements(),
-        fetchMonthlyEvents(),
-        fetchGallery(),
-        fetchClubVideos(),
-        fetchSiteContent(),
-      ]);
-
-      if (statsData) setStats(statsData);
-      setProjects(Array.isArray(projectsData) ? projectsData : []);
-      setEvents(Array.isArray(eventsData) ? eventsData : []);
-      setStories(Array.isArray(storiesData) ? storiesData : []);
-      setLeadershipPillars(Array.isArray(pillarsData) ? pillarsData : []);
-      setActivities(Array.isArray(activitiesData) ? activitiesData : []);
-      setAchievements(Array.isArray(achievementsData) ? achievementsData : []);
-      setMonthlyEvents(Array.isArray(monthlyEventsData) ? monthlyEventsData : []);
-      setGallery(Array.isArray(galleryData) ? galleryData : []);
-      setVideos(Array.isArray(videosData) ? videosData : []);
-      if (contentData) setSiteContent(contentData);
+      const { ok, data } = await fetchBootstrapData();
+      if (ok && data) {
+        setStats(data.stats);
+        setProjects(data.projects);
+        setEvents(data.events);
+        setStories(data.stories);
+        setLeadershipPillars(data.pillars);
+        setActivities(data.activities);
+        setAchievements(data.achievements);
+        setMonthlyEvents(data.monthlyEvents);
+        setGallery(data.gallery);
+        setVideos(data.videos);
+        setSiteContent(data.siteContent);
+        return true;
+      }
+      return false;
     } catch (err) {
       console.warn('Error loading club data from backend:', err);
+      return false;
     } finally {
       setIsSyncingStats(false);
     }

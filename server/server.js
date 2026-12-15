@@ -8,7 +8,6 @@ const connectDB = require("./config/db");
 
 let currentPort = parseInt(process.env.PORT || "5024", 10);
 const HOST = process.env.HOST || "0.0.0.0";
-const { syncWithDatabase } = require("./controllers/clubController");
 
 let retryCount = 0;
 const MAX_RETRIES = 3;
@@ -45,8 +44,8 @@ function freePort(port) {
 }
 
 function startListening() {
-  freePort(currentPort);
-
+  // Bind port immediately without blocking startup with slow Windows netstat scans;
+  // freePort() is only invoked on EADDRINUSE fallback.
   const server = http.createServer(app);
 
   server.on("error", (err) => {
@@ -109,12 +108,10 @@ async function startServer() {
   try {
     startListening();
 
-    // Connect to DB asynchronously (doesn't block server listening)
-    connectDB()
-      .then(() => syncWithDatabase())
-      .catch((err) => {
-        console.warn("MongoDB connection notice:", err.message);
-      });
+    // Connect to DB asynchronously (clubController.js listens to "connected" to sync once)
+    connectDB().catch((err) => {
+      console.warn("MongoDB connection notice:", err.message);
+    });
   } catch (err) {
     console.error("❌ Failed to start server:", err);
     process.exit(1);

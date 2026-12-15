@@ -4,6 +4,7 @@ const { getHealthStatus } = require("../controllers/statusController");
 const upload = require("../middleware/upload");
 const { uploadFile } = require("../controllers/uploadController");
 const {
+  getBootstrapData,
   getSiteContent,
   updateSiteContent,
   getGallery,
@@ -74,6 +75,7 @@ router.get("/message", (req, res) => {
 // ==========================================
 // Public Content & Site Data Endpoints
 // ==========================================
+router.get("/bootstrap", getBootstrapData);
 router.get("/content", getSiteContent);
 router.post("/content", updateSiteContent);
 router.put("/content", updateSiteContent);
