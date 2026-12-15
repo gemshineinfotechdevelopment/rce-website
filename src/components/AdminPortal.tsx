@@ -1925,7 +1925,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
       showNotice('No donation records found for the selected date range / filter.', true);
       return;
     }
-    const headers = ['Receipt No', 'Donor Name', 'Email', 'Phone', 'Amount (INR)', 'PAN', 'City', 'Cause', 'Payment Mode', 'Txn ID', 'Status', 'Date'];
+    const headers = ['Receipt No', 'Donor Name', 'Email', 'Phone', 'Amount (INR)', 'PAN', 'City', 'Cause', 'Payment Mode', 'Txn ID', 'How They Found RCE', 'Status', 'Date'];
     const rows = records.map((d) => [
       d.receiptNo,
       `"${(d.donorName || '').replace(/"/g, '""')}"`,
@@ -1937,6 +1937,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
       `"${(d.cause || '').replace(/"/g, '""')}"`,
       d.paymentMethod,
       d.transactionId || '',
+      `"${(d.heardFrom || 'Not specified').replace(/"/g, '""')}"`,
       d.status,
       d.timestamp ? new Date(d.timestamp).toLocaleDateString('en-IN') : '-'
     ]);
@@ -3100,6 +3101,11 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                         </td>
                         <td className="whitespace-nowrap">
                           <span className="text-xs font-semibold text-slate-800 whitespace-nowrap">{d.cause}</span>
+                          {d.heardFrom && d.heardFrom !== 'Not specified' && (
+                            <div className="text-[10px] text-emerald-700 font-semibold mt-0.5 whitespace-nowrap">
+                              Source: {d.heardFrom}
+                            </div>
+                          )}
                         </td>
                         <td className="whitespace-nowrap">
                           <div className="text-xs font-semibold text-slate-700 whitespace-nowrap">{d.paymentMethod}</div>

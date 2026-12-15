@@ -12214,6 +12214,11 @@
   color: #ffffff;
 }
 
+.role-option-card.active .role-icon-box svg {
+  color: #ffffff;
+  stroke: #ffffff;
+}
+
 .modal-title-group {
   display: flex;
   flex-direction: column;

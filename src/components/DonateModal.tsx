@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { X, Heart, ShieldCheck, QrCode } from 'lucide-react';
+import { X, Heart, ShieldCheck, QrCode, Compass } from 'lucide-react';
 import { submitDonation, type ProjectItem, type BrandContent, type ContactContent } from '../services/api';
 import { DonationReceipt } from './DonationReceipt';
+import { KnowUsSourceStep } from './KnowUsSourceStep';
 
 interface DonateModalProps {
   isOpen: boolean;
@@ -31,6 +32,18 @@ export const DonateModal: React.FC<DonateModalProps> = ({
       setCause(defaultCause);
     }
   }, [defaultCause, isOpen]);
+
+  const [step, setStep] = useState<'source' | 'form'>('source');
+  const [heardFrom, setHeardFrom] = useState('');
+  const [sourceDetails, setSourceDetails] = useState('');
+  const [sourceError, setSourceError] = useState('');
+
+  useEffect(() => {
+    if (!isOpen) return;
+    setStep('source');
+    setSourceError('');
+  }, [isOpen]);
+
   const [donorName, setDonorName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -72,6 +85,25 @@ export const DonateModal: React.FC<DonateModalProps> = ({
     }
   };
 
+  const resolvedHeardFrom =
+    heardFrom && sourceDetails.trim()
+      ? `${heardFrom} — ${sourceDetails.trim()}`
+      : heardFrom;
+
+  const handleProceedFromSource = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!heardFrom) {
+      setSourceError('Please select one option to continue to the donation form.');
+      return;
+    }
+    if (!sourceDetails.trim()) {
+      setSourceError('Please fill in the text box below before continuing.');
+      return;
+    }
+    setSourceError('');
+    setStep('form');
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
@@ -95,6 +127,7 @@ export const DonateModal: React.FC<DonateModalProps> = ({
         amount,
         cause,
         paymentMethod,
+        heardFrom: resolvedHeardFrom || 'Not specified',
       });
 
       setReceiptData(res.receipt);
@@ -109,6 +142,10 @@ export const DonateModal: React.FC<DonateModalProps> = ({
   const resetAndClose = () => {
     setReceiptData(null);
     setErrorMsg('');
+    setSourceError('');
+    setHeardFrom('');
+    setSourceDetails('');
+    setStep('source');
     onClose();
   };
 
@@ -151,7 +188,43 @@ export const DonateModal: React.FC<DonateModalProps> = ({
 
             {/* Modal Body */}
             <div className="modal-body">
+              {step === 'source' ? (
+                <KnowUsSourceStep
+                  heardFrom={heardFrom}
+                  sourceDetails={sourceDetails}
+                  sourceError={sourceError}
+                  subtitle="Please let us know where you found RCE before making your contribution."
+                  ctaLabel="Continue to Donation Form"
+                  onSelectSource={(id) => {
+                    if (heardFrom !== id) setSourceDetails('');
+                    setHeardFrom(id);
+                    setSourceError('');
+                  }}
+                  onChangeDetails={(val) => {
+                    setSourceDetails(val);
+                    setSourceError('');
+                  }}
+                  onSubmit={handleProceedFromSource}
+                />
+              ) : (
               <form onSubmit={handleSubmit} className="donate-form">
+              {resolvedHeardFrom && (
+                <div className="source-badge-bar">
+                  <div className="flex items-center gap-2 text-xs text-slate-700">
+                    <Compass size={14} className="text-blue-600 flex-shrink-0" />
+                    <span>
+                      How you know us: <strong>{resolvedHeardFrom}</strong>
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setStep('source')}
+                    className="source-change-btn"
+                  >
+                    Change
+                  </button>
+                </div>
+              )}
               {/* Select Cause */}
               <div className="form-group">
                 <label className="form-label">1. Select Cause / Initiative</label>
@@ -337,7 +410,8 @@ export const DonateModal: React.FC<DonateModalProps> = ({
                 </button>
               </div>
             </form>
-          </div>
+              )}
+            </div>
         </>
       )}
     </div>

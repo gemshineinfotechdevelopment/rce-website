@@ -2471,7 +2471,7 @@ const deleteProjectRegistration = (req, res) => {
 };
 
 const makeDonation = (req, res) => {
-  const { donorName, email, phone, pan, amount, cause, paymentMethod, transactionId, city } = req.body;
+  const { donorName, email, phone, pan, amount, cause, paymentMethod, transactionId, city, heardFrom } = req.body;
 
   const donationAmount = Number(amount);
   if (!donationAmount || donationAmount < 50) {
@@ -2493,6 +2493,7 @@ const makeDonation = (req, res) => {
     cause: cause || "General Community Welfare",
     paymentMethod: paymentMethod || "UPI",
     transactionId: transactionId ? transactionId.trim() : "",
+    heardFrom: heardFrom ? String(heardFrom).trim() : "Not specified",
     taxBenefit: "Official Charitable Contribution Receipt",
     timestamp: new Date().toISOString(),
     status: "Verified & Received"

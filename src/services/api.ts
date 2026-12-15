@@ -347,6 +347,7 @@ export interface DonatePayload {
   cause: string;
   paymentMethod: string;
   transactionId?: string;
+  heardFrom?: string;
 }
 
 export interface DonationRecord {
@@ -360,6 +361,7 @@ export interface DonationRecord {
   cause: string;
   paymentMethod: string;
   transactionId?: string;
+  heardFrom?: string;
   taxBenefit: string;
   timestamp: string;
   status: string;
