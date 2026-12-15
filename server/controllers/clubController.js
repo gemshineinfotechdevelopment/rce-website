@@ -1,7 +1,11 @@
 const fs = require("fs");
 const path = require("path");
-const mongoose = require("mongoose");
-const { ClubData } = require("../models/ClubData");
+
+function getMongoModels() {
+  const mongoose = require("mongoose");
+  const { ClubData } = require("../models/ClubData");
+  return { mongoose, ClubData };
+}
 
 const DATA_FILE = path.join(__dirname, "../data/clubData.json");
 
@@ -996,6 +1000,7 @@ let videosList = [
 // Persistence Helpers: MongoDB (Primary) + Local File (Backup)
 async function saveDataToDB() {
   try {
+    const { mongoose, ClubData } = getMongoModels();
     if (mongoose.connection.readyState !== 1) {
       return; // DB not connected yet, skipping
     }
@@ -1063,6 +1068,7 @@ async function syncWithDatabase() {
   if (isSyncingDB) return;
   isSyncingDB = true;
   try {
+    const { mongoose, ClubData } = getMongoModels();
     if (mongoose.connection.readyState !== 1) return;
     const existing = await ClubData.findOne({ key: "rce_master" });
     if (existing) {
@@ -1106,11 +1112,6 @@ async function syncWithDatabase() {
     isSyncingDB = false;
   }
 }
-
-// Auto-trigger sync as soon as MongoDB connects
-mongoose.connection.on("connected", () => {
-  syncWithDatabase();
-});
 
 function saveDataToFile(syncToDB = true) {
   try {

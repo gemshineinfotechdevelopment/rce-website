@@ -1,6 +1,6 @@
 const path = require("path");
 const fs = require("fs");
-const { cloudinary, isCloudinaryConfigured } = require("../config/cloudinary");
+const { getCloudinary, isCloudinaryConfigured } = require("../config/cloudinary");
 
 const UPLOAD_DIR = path.join(__dirname, "../uploads");
 
@@ -13,6 +13,7 @@ const uploadFile = async (req, res) => {
     if (req.file) {
       if (useCloudinary) {
         try {
+          const cloudinary = getCloudinary();
           let result;
           if (preset) {
             // Unsigned preset upload (bypasses restricted API key issues)
@@ -71,6 +72,7 @@ const uploadFile = async (req, res) => {
     if (image && typeof image === "string") {
       if (useCloudinary) {
         try {
+          const cloudinary = getCloudinary();
           const dataUri = image.startsWith("data:")
             ? image
             : `data:image/jpeg;base64,${image}`;

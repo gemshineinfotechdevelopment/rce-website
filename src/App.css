@@ -13499,13 +13499,11 @@
 
 /* Scroll-Reveal System (Controlled by IntersectionObserver in App.tsx) */
 .rce-reveal {
-  opacity: 0;
-  transform: translateY(16px) scale(0.99);
+  opacity: 1;
+  transform: none;
   transition:
-    opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-  transition-delay: var(--reveal-delay, 0ms);
-  will-change: opacity, transform;
+    opacity 0.25s ease,
+    transform 0.25s ease;
 }
 
 .rce-reveal.is-visible {

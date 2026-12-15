@@ -4,7 +4,7 @@ require("dotenv").config({ path: path.join(__dirname, "../.env") });
 const http = require("http");
 const { execSync } = require("child_process");
 const app = require("./app");
-const connectDB = require("./config/db");
+const { syncWithDatabase } = require("./controllers/clubController");
 
 let currentPort = parseInt(process.env.PORT || "5024", 10);
 const HOST = process.env.HOST || "0.0.0.0";
@@ -83,6 +83,18 @@ function startListening() {
     console.log(`🩺 Health Check: http://localhost:${currentPort}/api/health`);
     console.log(`ℹ️ Frontend (Vite) proxies http://localhost:5173/api -> http://localhost:${currentPort}`);
     console.log(`===============================================`);
+
+    // Defer heavy mongoose require + DB sync until AFTER HTTP port is already serving requests
+    setImmediate(() => {
+      const connectDB = require("./config/db");
+      connectDB()
+        .then((conn) => {
+          if (conn) return syncWithDatabase();
+        })
+        .catch((err) => {
+          console.warn("MongoDB connection notice:", err.message);
+        });
+    });
   });
 
   // Nodemon graceful reload support
@@ -107,11 +119,6 @@ function startListening() {
 async function startServer() {
   try {
     startListening();
-
-    // Connect to DB asynchronously (clubController.js listens to "connected" to sync once)
-    connectDB().catch((err) => {
-      console.warn("MongoDB connection notice:", err.message);
-    });
   } catch (err) {
     console.error("❌ Failed to start server:", err);
     process.exit(1);

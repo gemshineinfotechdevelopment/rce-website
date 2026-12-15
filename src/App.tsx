@@ -58,16 +58,16 @@ function App() {
     satisfactionRate: 0,
   });
 
-  const [projects, setProjects] = useState<ProjectItem[]>(() => initialCache?.projects || []);
-  const [events, setEvents] = useState<ClubEvent[]>(() => initialCache?.events || []);
-  const [stories, setStories] = useState<StoryItem[]>(() => initialCache?.stories || []);
-  const [leadershipPillars, setLeadershipPillars] = useState<LeadershipPillar[]>(() => initialCache?.pillars || []);
-  const [activities, setActivities] = useState<ActivityItem[]>(() => initialCache?.activities || []);
-  const [achievements, setAchievements] = useState<AchievementItem[]>(() => initialCache?.achievements || []);
-  const [monthlyEvents, setMonthlyEvents] = useState<MonthlyEventItem[]>(() => initialCache?.monthlyEvents || []);
-  const [gallery, setGallery] = useState<GalleryItem[]>(() => initialCache?.gallery || []);
-  const [videos, setVideos] = useState<VideoItem[]>(() => initialCache?.videos || []);
-  const [siteContent, setSiteContent] = useState<SiteContent>(() => initialCache?.siteContent || DEFAULT_SITE_CONTENT);
+  const [projects, setProjects] = useState<ProjectItem[]>(() => Array.isArray(initialCache?.projects) ? initialCache.projects : []);
+  const [events, setEvents] = useState<ClubEvent[]>(() => Array.isArray(initialCache?.events) ? initialCache.events : []);
+  const [stories, setStories] = useState<StoryItem[]>(() => Array.isArray(initialCache?.stories) ? initialCache.stories : []);
+  const [leadershipPillars, setLeadershipPillars] = useState<LeadershipPillar[]>(() => Array.isArray(initialCache?.pillars) ? initialCache.pillars : []);
+  const [activities, setActivities] = useState<ActivityItem[]>(() => Array.isArray(initialCache?.activities) ? initialCache.activities : []);
+  const [achievements, setAchievements] = useState<AchievementItem[]>(() => Array.isArray(initialCache?.achievements) ? initialCache.achievements : []);
+  const [monthlyEvents, setMonthlyEvents] = useState<MonthlyEventItem[]>(() => Array.isArray(initialCache?.monthlyEvents) ? initialCache.monthlyEvents : []);
+  const [gallery, setGallery] = useState<GalleryItem[]>(() => Array.isArray(initialCache?.gallery) ? initialCache.gallery : []);
+  const [videos, setVideos] = useState<VideoItem[]>(() => Array.isArray(initialCache?.videos) ? initialCache.videos : []);
+  const [siteContent, setSiteContent] = useState<SiteContent>(() => initialCache?.siteContent ? { ...DEFAULT_SITE_CONTENT, ...initialCache.siteContent } : DEFAULT_SITE_CONTENT);
   const [isSyncingStats, setIsSyncingStats] = useState(false);
 
   // Multi-page routing state (home, projects, events, admin)
@@ -128,9 +128,9 @@ function App() {
 
     const syncBootstrap = async () => {
       const ok = await loadAllData();
-      if (!ok && !cancelled && attempt < 6) {
+      if (!ok && !cancelled && attempt < 15) {
         attempt++;
-        retryTimer = window.setTimeout(syncBootstrap, 1200);
+        retryTimer = window.setTimeout(syncBootstrap, 350);
       }
     };
 

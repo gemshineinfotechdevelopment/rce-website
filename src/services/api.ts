@@ -1386,6 +1386,61 @@ export const fetchBootstrapData = async (): Promise<{ ok: boolean; data: Bootstr
         return { ok: true, data: normalized };
       }
     }
+
+    // Fallback when running against a backend instance started before /api/bootstrap existed
+    if (res.status === 404) {
+      const [
+        statsData,
+        projectsData,
+        eventsData,
+        storiesData,
+        pillarsData,
+        activitiesData,
+        achievementsData,
+        monthlyEventsData,
+        galleryData,
+        videosData,
+        contentData,
+      ] = await Promise.all([
+        fetchClubStats(),
+        fetchClubProjects(),
+        fetchClubEvents(),
+        fetchClubStories(),
+        fetchClubPillars(),
+        fetchClubActivities(),
+        fetchClubAchievements(),
+        fetchMonthlyEvents(),
+        fetchGallery(),
+        fetchClubVideos(),
+        fetchSiteContent(),
+      ]);
+
+      const normalized: BootstrapData = {
+        siteContent: contentData || DEFAULT_SITE_CONTENT,
+        stats: statsData || {
+          livesImpacted: 0,
+          activeVolunteers: 0,
+          projectsCompleted: 0,
+          treesPlanted: 0,
+          mealsServed: 0,
+          medicalCamps: 0,
+          citiesCovered: 0,
+          satisfactionRate: 0,
+        },
+        projects: Array.isArray(projectsData) ? projectsData : [],
+        events: Array.isArray(eventsData) ? eventsData : [],
+        stories: Array.isArray(storiesData) ? storiesData : [],
+        pillars: Array.isArray(pillarsData) ? pillarsData : [],
+        activities: Array.isArray(activitiesData) ? activitiesData : [],
+        achievements: Array.isArray(achievementsData) ? achievementsData : [],
+        monthlyEvents: Array.isArray(monthlyEventsData) ? monthlyEventsData : [],
+        gallery: Array.isArray(galleryData) ? galleryData : [],
+        videos: Array.isArray(videosData) ? videosData : [],
+      };
+      writeCachedBootstrap(normalized);
+      return { ok: true, data: normalized };
+    }
+
     return { ok: false, data: null };
   } catch {
     return { ok: false, data: null };
