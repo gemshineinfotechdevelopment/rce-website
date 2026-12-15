@@ -59,14 +59,12 @@ export const VideoShowcase: React.FC<VideoShowcaseProps> = ({ videos }) => {
         <div className="cinema-theater-stage">
           {/* Main Cinema Screen (Left) */}
           <div className="cinema-main-stage">
-            <div className="cinema-screen-frame">
+            <div className={`cinema-screen-frame ${isPlayerActive ? 'is-playing' : ''}`}>
               <div className="video-iframe-wrapper">
                 {isPlayerActive ? (
                   <iframe
                     src={getYouTubeEmbedUrl(currentVideo.youtubeId, autoPlayActive)}
                     title={currentVideo.title}
-                    width="100%"
-                    height="100%"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                     allowFullScreen
                     referrerPolicy="strict-origin-when-cross-origin"

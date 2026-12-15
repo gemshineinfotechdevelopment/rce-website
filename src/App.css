@@ -1545,11 +1545,17 @@
 
 .checklist-item {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 14px;
   font-size: 1rem;
   font-weight: 600;
   color: #0f172a;
+  line-height: 1.5;
+}
+
+.checklist-item svg {
+  margin-top: 3px;
+  flex-shrink: 0;
 }
 
 .about-cta-row {
@@ -5501,7 +5507,7 @@
     linear-gradient(180deg, #0f172a 0%, #091428 50%, #050b18 100%);
   padding: 84px 0 92px;
   position: relative;
-  overflow: hidden;
+  overflow: clip;
   color: #cbd5e1;
   border-top: 1px solid #1e293b;
   border-bottom: 1px solid #1e293b;
@@ -5652,6 +5658,11 @@
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), 0 0 40px rgba(29, 78, 216, 0.15);
 }
 
+.cinema-screen-frame.is-playing {
+  border-radius: 6px;
+  overflow: visible;
+}
+
 .cinema-screen-glow {
   position: absolute;
   inset: 0;
@@ -5666,21 +5677,24 @@
   width: 100%;
   aspect-ratio: 16 / 9;
   background: #000000;
-  overflow: hidden;
+}
+
+.cinema-screen-frame.is-playing .video-iframe-wrapper {
+  overflow: visible;
 }
 
 .youtube-cinema-iframe {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
-  aspect-ratio: 16 / 9;
   border: none;
-  position: relative;
-  z-index: 1;
 }
 
 .cinema-poster-trigger {
-  position: relative;
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   display: block;
@@ -5690,6 +5704,7 @@
   background: #000000;
   cursor: pointer;
   overflow: hidden;
+  border-radius: calc(var(--radius-xl) - 2px);
 }
 
 .cinema-poster-img {
@@ -10071,7 +10086,49 @@
     font-size: 0.72rem;
   }
 
-  /* About Section Visual */
+  /* About Section Content & Visual */
+  .about-story-grid {
+    gap: 28px;
+    margin-bottom: 12px;
+  }
+
+  .about-story-content {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .story-heading {
+    font-size: clamp(1.32rem, 5.2vw, 1.65rem);
+    line-height: 1.3;
+    margin-bottom: 14px;
+  }
+
+  .story-paragraph {
+    font-size: 0.94rem;
+    line-height: 1.68;
+    margin-bottom: 14px;
+  }
+
+  .story-checklist {
+    margin: 20px 0 24px;
+    gap: 10px;
+  }
+
+  .checklist-item {
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 0.9rem;
+    line-height: 1.48;
+    padding: 11px 14px;
+    background: rgba(255, 255, 255, 0.88);
+    border: 1px solid #dbeafe;
+    border-radius: 12px;
+  }
+
+  .checklist-item svg {
+    margin-top: 2px;
+  }
+
   .story-main-img {
     height: 260px;
   }
@@ -15367,6 +15424,11 @@
 
   .cinema-screen-frame {
     border-radius: 14px;
+  }
+
+  .cinema-screen-frame.is-playing {
+    border-radius: 4px;
+    overflow: visible;
   }
 
   .cinema-meta-box {

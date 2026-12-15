@@ -47,6 +47,7 @@ export default defineConfig(({ mode }) => {
     // Direct Vite to read .env from src folder
     envDir: path.resolve(currentDir, 'src'),
     server: {
+      host: true,
       port,
       strictPort: false,
       open: true,
