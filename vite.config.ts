@@ -51,6 +51,12 @@ export default defineConfig(({ mode }) => {
       strictPort: false,
       open: true,
       proxy: {
+        '/cdn-cloudinary': {
+          target: 'https://res.cloudinary.com',
+          changeOrigin: true,
+          secure: true,
+          rewrite: (reqPath) => reqPath.replace(/^\/cdn-cloudinary/, ''),
+        },
         // Transparently proxy all API and upload requests to backend so frontend & backend act as the SAME port (5173)
         '/api': {
           target: apiTarget,

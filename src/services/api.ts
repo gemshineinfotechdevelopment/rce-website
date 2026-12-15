@@ -182,6 +182,16 @@ export const getSafeImageUrl = (
       return base + pathPart;
     }
   }
+  // In local Vite dev mode, load Cloudinary images via same-origin Vite proxy
+  // so Edge Tracking Prevention does not log third-party storage warnings.
+  if (import.meta.env.DEV) {
+    if (trimmed.startsWith("https://res.cloudinary.com/")) {
+      return "/cdn-cloudinary/" + trimmed.slice("https://res.cloudinary.com/".length);
+    }
+    if (trimmed.startsWith("http://res.cloudinary.com/")) {
+      return "/cdn-cloudinary/" + trimmed.slice("http://res.cloudinary.com/".length);
+    }
+  }
   return trimmed;
 };
 
