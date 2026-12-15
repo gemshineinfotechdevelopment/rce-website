@@ -11452,13 +11452,39 @@
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
 }
 
+.event-modal-fullscreen-pill {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 9999px;
+  background: rgba(9, 20, 40, 0.78);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1.5px solid rgba(255, 255, 255, 0.42);
+  color: #ffffff;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.event-modal-fullscreen-pill:hover {
+  background: #2563eb;
+  transform: scale(1.04);
+}
+
 /* Lightbox Modal */
 .lightbox-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.94);
+  background: rgba(5, 11, 24, 0.94);
   backdrop-filter: blur(12px);
-  z-index: 9999;
+  -webkit-backdrop-filter: blur(12px);
+  z-index: 10150;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -11468,42 +11494,50 @@
 
 .lightbox-content {
   position: relative;
-  max-width: 92vw;
-  max-height: 90vh;
+  max-width: min(94vw, 1180px);
+  max-height: 88vh;
+  max-height: 88dvh;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .lightbox-content .lightbox-img {
+  width: auto;
+  height: auto;
   max-width: 100%;
-  max-height: 88vh;
+  max-height: 86vh;
+  max-height: 86dvh;
   object-fit: contain;
-  border-radius: 12px;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  display: block;
+  border-radius: 14px;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.85);
+  border: 1.5px solid rgba(255, 255, 255, 0.24);
 }
 
+.lightbox-overlay > .lightbox-close,
 .lightbox-content .lightbox-close {
-  position: absolute;
-  top: -45px;
-  right: 0;
-  background: rgba(255, 255, 255, 0.25);
-  color: white;
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 10160;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  color: #ffffff;
   border-radius: 50%;
-  width: 36px;
-  height: 36px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: none;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
   cursor: pointer;
-  transition: all 0.2s;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+  transition: background-color 0.2s ease, transform 0.2s ease;
 }
 
+.lightbox-overlay > .lightbox-close:hover,
 .lightbox-content .lightbox-close:hover {
   background: #2563eb;
-  transform: scale(1.1);
+  transform: scale(1.08);
 }
 
 /* ==============================================================

@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Calendar,
   FileText,
@@ -123,8 +124,16 @@ export const EventsPage: React.FC<EventsPageProps> = ({
     } else {
       document.body.style.overflow = '';
     }
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (lightboxPhoto) setLightboxPhoto(null);
+        else if (selectedEvent) setSelectedEvent(null);
+      }
+    };
+    window.addEventListener('keydown', handleEsc);
     return () => {
       document.body.style.overflow = '';
+      window.removeEventListener('keydown', handleEsc);
     };
   }, [selectedEvent, lightboxPhoto]);
 
@@ -542,7 +551,6 @@ export const EventsPage: React.FC<EventsPageProps> = ({
                             alt={ev.title}
                             className="event-card-img"
                             decoding="async"
-                            crossOrigin="anonymous"
                             referrerPolicy="no-referrer"
                             onError={(e) => {
                               (e.currentTarget as HTMLImageElement).src =
@@ -732,7 +740,9 @@ export const EventsPage: React.FC<EventsPageProps> = ({
       {/* ==============================================================
           FULL EVENT DETAILS MODAL / ADVANCED IMPACT DOSSIER
          ============================================================== */}
-      {selectedEvent && (
+      {selectedEvent &&
+        typeof document !== 'undefined' &&
+        createPortal(
         <div
           className="modal-overlay event-details-modal-overlay"
           onClick={() => setSelectedEvent(null)}
@@ -753,23 +763,34 @@ export const EventsPage: React.FC<EventsPageProps> = ({
             {/* Modal Image Banner with Multi-Photo Carousel */}
             {(() => {
               const selectedEventPhotos = selectedEvent ? getEventImages(selectedEvent) : [];
+              const fallbackBanner = 'https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=1200&q=80';
+              const activeBannerPhoto = getSafeImageUrl(
+                selectedEventPhotos[modalPhotoIndex] || selectedEvent.image,
+                fallbackBanner
+              );
               return (
                 <>
-                  <div className="event-modal-media relative group">
+                  <div
+                    className="event-modal-media relative group cursor-pointer"
+                    onClick={() => setLightboxPhoto(activeBannerPhoto)}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setLightboxPhoto(activeBannerPhoto);
+                      }
+                    }}
+                    title="Tap to view full screen"
+                    aria-label="Tap to view event photo in full screen"
+                  >
                     <img
-                      src={getSafeImageUrl(
-                        selectedEventPhotos[modalPhotoIndex] || selectedEvent.image,
-                        'https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=1200&q=80'
-                      )}
+                      src={activeBannerPhoto}
                       alt={selectedEvent.title}
                       className="event-modal-img cursor-pointer"
-                      crossOrigin="anonymous"
                       referrerPolicy="no-referrer"
-                      onClick={() => setLightboxPhoto(selectedEventPhotos[modalPhotoIndex] || selectedEvent.image || '')}
-                      title="Click to view full screen"
                       onError={(e) => {
-                        (e.currentTarget as HTMLImageElement).src =
-                          'https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=1200&q=80';
+                        (e.currentTarget as HTMLImageElement).src = fallbackBanner;
                       }}
                     />
 
@@ -815,6 +836,18 @@ export const EventsPage: React.FC<EventsPageProps> = ({
                           <span>{selectedEvent.status || 'Conducted & Honored'}</span>
                         </span>
                       </div>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setLightboxPhoto(activeBannerPhoto);
+                        }}
+                        className="event-modal-fullscreen-pill"
+                        title="View photo full screen"
+                      >
+                        <ZoomIn size={13} />
+                        <span>Full Screen</span>
+                      </button>
                     </div>
                   </div>
 
@@ -1060,7 +1093,6 @@ export const EventsPage: React.FC<EventsPageProps> = ({
                             alt={`Event Moment ${pIdx + 1}`}
                             className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                             decoding="async"
-                            crossOrigin="anonymous"
                             referrerPolicy="no-referrer"
                           />
                           <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white">
@@ -1078,33 +1110,47 @@ export const EventsPage: React.FC<EventsPageProps> = ({
 
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* Lightbox Fullscreen Viewer */}
-      {lightboxPhoto && (
+      {lightboxPhoto &&
+        typeof document !== 'undefined' &&
+        createPortal(
         <div
           className="lightbox-overlay"
           onClick={() => setLightboxPhoto(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Full screen event photo"
         >
+          <button
+            type="button"
+            className="lightbox-close"
+            onClick={() => setLightboxPhoto(null)}
+            title="Close full view"
+            aria-label="Close full view"
+          >
+            <X size={22} />
+          </button>
           <div className="lightbox-content" onClick={(e) => e.stopPropagation()}>
-            <button
-              type="button"
-              className="lightbox-close"
-              onClick={() => setLightboxPhoto(null)}
-              title="Close full view"
-            >
-              <X size={22} />
-            </button>
             <img
-              src={getSafeImageUrl(lightboxPhoto)}
+              src={getSafeImageUrl(
+                lightboxPhoto,
+                'https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=1200&q=80'
+              )}
               alt="Enlarged event moment"
               className="lightbox-img"
-              crossOrigin="anonymous"
               referrerPolicy="no-referrer"
+              onError={(e) => {
+                (e.currentTarget as HTMLImageElement).src =
+                  'https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=1200&q=80';
+              }}
             />
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );
