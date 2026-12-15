@@ -387,144 +387,11 @@ export const EventsPage: React.FC<EventsPageProps> = ({
             </div>
           </div>
 
-          {/* Events Premium Showcase: Featured Spotlight + 3-Column Bento Grid */}
+          {/* Events Uniform Cards Grid */}
           {filteredEvents.length > 0 ? (
             <div className="events-showcase-stack">
-              {/* Featured Lead Event Spotlight Card */}
-              {(() => {
-                const lead = filteredEvents[0];
-                const displayDate = formatEventDate(lead.date);
-                const dateParts = getEventDateParts(lead.date);
-                const statusLabel = lead.status || 'Conducted';
-                const impactMetric =
-                  lead.studentsImpacted ||
-                  lead.beneficiaries ||
-                  (lead.slotsTotal ? `${lead.slotsTotal}+ Students Benefited` : 'Rural Children Empowered');
-                const leadPhotos = getEventImages(lead);
-                const leadPhoto = getSafeImageUrl(
-                  leadPhotos[0] || lead.image,
-                  'https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=1000&q=80'
-                );
-
-                return (
-                  <article className="events-featured-card">
-                    <div
-                      className="events-featured-media"
-                      onClick={() => handleSelectEvent(lead)}
-                      title="Click to inspect full event details & gallery"
-                    >
-                      <img
-                        src={leadPhoto}
-                        alt={lead.title}
-                        className="event-card-img"
-                        loading="eager"
-                        decoding="async"
-                        onError={(e) => {
-                          (e.currentTarget as HTMLImageElement).src =
-                            'https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=1000&q=80';
-                        }}
-                      />
-
-                      <div className="event-date-tile" title={displayDate}>
-                        <span className="date-tile-month">{dateParts.month}</span>
-                        <span className="date-tile-day">{dateParts.day}</span>
-                        <span className="date-tile-year">{dateParts.year}</span>
-                      </div>
-
-                      <div className="event-card-top-status">
-                        <span className="events-lead-ribbon">
-                          <Sparkles size={11} />
-                          <span>{selectedYear === 'All' ? 'Featured Highlight' : `${selectedYear} Spotlight`}</span>
-                        </span>
-                        {(lead.youtubeUrl || lead.youtubeId) && (
-                          <span className="event-card-video-pill" title="Event video coverage available">
-                            <Play size={10} fill="currentColor" />
-                            <span>Video</span>
-                          </span>
-                        )}
-                      </div>
-
-                      <div className={`event-photo-category-tag ${getCategoryBadgeClass(lead.category)}`}>
-                        {lead.category}
-                      </div>
-                    </div>
-
-                    <div className="events-featured-body">
-                      <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                        <span className="meta-item location">
-                          <MapPin size={14} className="text-blue-600 flex-shrink-0" />
-                          <span>{lead.location}</span>
-                        </span>
-                        <span className="events-status-chip">
-                          <CheckCircle2 size={13} className="text-emerald-600" />
-                          <span>{statusLabel}</span>
-                        </span>
-                      </div>
-
-                      <h2 className="events-featured-title">{lead.title}</h2>
-
-                      <div className="event-impact-pill mb-3">
-                        <GraduationCap size={15} className="text-blue-700 flex-shrink-0" />
-                        <span className="impact-pill-text">{impactMetric}</span>
-                      </div>
-
-                      <p className="events-featured-desc">{lead.description}</p>
-
-                      {lead.highlights && lead.highlights.length > 0 && (
-                        <ul className="events-featured-highlights">
-                          {lead.highlights.slice(0, 2).map((hl, i) => (
-                            <li key={i}>
-                              <CheckCircle2 size={14} className="text-blue-600 flex-shrink-0" />
-                              <span>{hl}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-
-                      <div className="event-card-footer mt-auto pt-3">
-                        {lead.chiefGuest ? (
-                          <span className="event-card-lead" title={lead.chiefGuest}>
-                            <Award size={13} className="inline mr-1 text-blue-600" />
-                            {lead.chiefGuest}
-                          </span>
-                        ) : (
-                          <span className="event-card-lead">
-                            {lead.leader ? `Lead: ${lead.leader}` : 'RCE Youth Movement'}
-                          </span>
-                        )}
-
-                        <div className="event-card-actions">
-                          {lead.formUrl && lead.formUrl.trim() && !isScheduleOver(lead) && (
-                            <a
-                              href={lead.formUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="btn-event-form"
-                              onClick={(e) => e.stopPropagation()}
-                            >
-                              <FileText size={13} />
-                              <span>Online Form</span>
-                            </a>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => handleSelectEvent(lead)}
-                            className="btn-primary text-sm px-4 py-2"
-                          >
-                            <span>Explore Highlights</span>
-                            <ArrowRight size={15} />
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  </article>
-                );
-              })()}
-
-              {/* 3-Column Bento Grid for Remaining Events */}
-              {filteredEvents.length > 1 && (
-                <div className="events-bento-grid">
-                  {filteredEvents.slice(1).map((ev) => {
+              <div className="events-bento-grid">
+                {filteredEvents.map((ev) => {
                 const displayDate = formatEventDate(ev.date);
                 const dateParts = getEventDateParts(ev.date);
                 const statusLabel = ev.status || 'Conducted';
@@ -675,8 +542,7 @@ export const EventsPage: React.FC<EventsPageProps> = ({
                       </article>
                     );
                   })}
-                </div>
-              )}
+              </div>
             </div>
           ) : (
             <div className="empty-state-card text-center py-16">
