@@ -1,6 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { UploadCloud, Image as ImageIcon, X, Loader2, CheckCircle2, RefreshCw } from 'lucide-react';
-import { uploadImageApi } from '../services/api';
+import { uploadImageApi, getSafeImageUrl } from '../services/api';
 
 interface ImageUploadInputProps {
   label: string;
@@ -94,9 +94,10 @@ export const ImageUploadInput: React.FC<ImageUploadInputProps> = ({
             style={{ height: previewHeight }}
           >
             <img
-              src={value}
+              src={getSafeImageUrl(value)}
               alt="Preview"
               className="w-full h-full object-cover"
+              referrerPolicy="no-referrer"
               onError={(e) => {
                 (e.currentTarget as HTMLImageElement).src =
                   'https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=800&q=80';

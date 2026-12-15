@@ -1,6 +1,6 @@
 import React from 'react';
 import { CheckCircle, ArrowRight } from 'lucide-react';
-import type { AboutContent } from '../services/api';
+import { getSafeImageUrl, type AboutContent } from '../services/api';
 
 interface AboutSectionProps {
   content?: AboutContent;
@@ -23,7 +23,10 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ content, onOpenJoin 
   const checklist2 = content?.checklist2 || 'Transparent community reporting across every initiative';
   const checklist3 = content?.checklist3 || 'Active youth & educator volunteers across chapters';
 
-  const imageUrl = content?.imageUrl || 'https://images.unsplash.com/photo-1593113598332-cd288d649433?auto=format&fit=crop&w=800&q=80';
+  const imageUrl = getSafeImageUrl(
+    content?.imageUrl,
+    'https://images.unsplash.com/photo-1593113598332-cd288d649433?auto=format&fit=crop&w=800&q=80'
+  );
 
   return (
     <section id="about" className="about-section">

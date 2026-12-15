@@ -3471,9 +3471,10 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                   {ev.image && (
                     <div className="mb-3 rounded-lg overflow-hidden border border-slate-200 h-36 w-full">
                       <img
-                        src={ev.image}
+                        src={getSafeImageUrl(ev.image)}
                         alt={ev.title}
                         className="w-full h-full object-cover"
+                        referrerPolicy="no-referrer"
                         onError={(e) => { (e.currentTarget as HTMLImageElement).src = 'https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=800&q=80'; }}
                       />
                     </div>
@@ -3736,7 +3737,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                 const percent = Math.min(100, Math.round(((proj.raised || 0) / (proj.goal || 1)) * 100));
                 return (
                   <div key={proj.id} className="admin-project-card">
-                    <img src={proj.image} alt={proj.title} className="admin-project-thumb" />
+                    <img src={getSafeImageUrl(proj.image, 'https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&w=800&q=80')} alt={proj.title} className="admin-project-thumb" referrerPolicy="no-referrer" />
                     <div className="admin-project-body">
                       <div className="flex items-center justify-between gap-2 mb-1">
                         <span className="event-cat-chip">{proj.category}</span>
@@ -5277,7 +5278,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
             <div className="admin-gallery-grid">
               {(adminData?.gallery || []).map((item) => (
                 <div key={item.id} className="admin-gallery-card">
-                  <img src={item.image} alt={item.title} className="admin-gallery-thumb" />
+                  <img src={getSafeImageUrl(item.image, '/hero-banner.jpeg')} alt={item.title} className="admin-gallery-thumb" referrerPolicy="no-referrer" />
                   <div className="admin-gallery-info">
                     <div className="flex items-center justify-between mb-1">
                       <span className="event-cat-chip">{item.category}</span>
