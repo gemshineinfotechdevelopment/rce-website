@@ -46,10 +46,7 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
     );
   }, [orderedProjects, searchQuery]);
 
-  // Calculate totals
-  const totalRaised = useMemo(() => {
-    return orderedProjects.reduce((acc, p) => acc + (p.raised || 0), 0);
-  }, [orderedProjects]);
+  // Filtered projects sorted Marathon first
 
   return (
     <div className="dedicated-page-view">
@@ -75,12 +72,6 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
                 <Target size={16} className="text-blue-700" />
                 <span>
                   <strong>{orderedProjects.length}</strong> Flagship Causes
-                </span>
-              </div>
-              <div className="page-metric-pill">
-                <Heart size={16} className="text-rose-600" />
-                <span>
-                  <strong>₹{totalRaised.toLocaleString('en-IN')}</strong> Community Contributions
                 </span>
               </div>
               <div className="page-metric-pill">
@@ -146,10 +137,6 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
             <div className="projects-grid">
               {filteredProjects.map((project) => {
                 const actionType = getProjectActionType(project);
-                const percent = Math.min(
-                  100,
-                  Math.round(((project.raised || 0) / (project.goal || 1)) * 100)
-                );
                 return (
                   <article key={project.id} className="project-card card-hover">
                     <div
@@ -194,30 +181,15 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
                         </ul>
                       )}
 
-                      {/* Fundraising Progress Bar OR Registration Slots Info */}
-                      {actionType === 'donate' ? (
-                        <div className="project-progress-wrap">
-                          <div className="progress-labels">
-                            <span className="raised-label">
-                              Raised: <strong>₹{(project.raised || 0).toLocaleString('en-IN')}</strong>
-                            </span>
-                            <span className="goal-label">
-                              Goal: ₹{(project.goal || 0).toLocaleString('en-IN')}
-                            </span>
-                          </div>
-                          <div className="progress-track" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}>
-                            <div className="progress-fill" style={{ width: `${percent}%` }}></div>
-                          </div>
-                        </div>
-                      ) : (
+                      {/* Registration Slots Info */}
+                      {actionType === 'register' &&
                         (project.slotsTotal || 0) > 0 && (
                           <div className="text-xs font-semibold text-blue-800 bg-blue-50 border border-blue-100 rounded-lg px-3 py-2">
                             {Math.max(0, (project.slotsTotal || 0) - (project.slotsBooked || 0)) === 0
                               ? 'Registrations currently full'
                               : `${Math.max(0, (project.slotsTotal || 0) - (project.slotsBooked || 0))} / ${project.slotsTotal} Slots Available`}
                           </div>
-                        )
-                      )}
+                        )}
 
                       {/* Action Buttons */}
                       <div className="project-card-actions-row">

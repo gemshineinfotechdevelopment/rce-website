@@ -65,10 +65,6 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
         <div className="projects-grid">
           {filteredProjects.map((project) => {
             const actionType = getProjectActionType(project);
-            const percentage = Math.min(
-              100,
-              Math.round(((project.raised || 0) / (project.goal || 1)) * 100)
-            );
             return (
               <div key={project.id} className="project-card card-hover">
                 <div
@@ -106,27 +102,6 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                         </li>
                       ))}
                     </ul>
-                  )}
-
-                  {/* Fundraising Progress Bar (only in Donate mode) */}
-                  {actionType === 'donate' && (
-                    <div className="project-progress-box">
-                      <div className="progress-label-row">
-                        <span className="progress-raised">
-                          Raised: <strong>₹{(project.raised || 0).toLocaleString('en-IN')}</strong>
-                        </span>
-                        <span className="progress-goal">
-                          Goal: ₹{(project.goal || 0).toLocaleString('en-IN')}
-                        </span>
-                      </div>
-
-                      <div className="progress-track" role="progressbar" aria-valuenow={percentage} aria-valuemin={0} aria-valuemax={100}>
-                        <div
-                          className="progress-fill"
-                          style={{ width: `${percentage}%` }}
-                        ></div>
-                      </div>
-                    </div>
                   )}
 
                   {/* Card Action Buttons */}
