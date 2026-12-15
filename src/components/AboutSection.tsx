@@ -84,7 +84,6 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ content, onOpenJoin 
                 src={imageUrl} 
                 alt="RCE volunteers supporting student learning"
                 className="story-main-img"
-                loading="lazy"
                 decoding="async"
               />
             </div>

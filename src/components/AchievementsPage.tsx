@@ -213,7 +213,7 @@ export const AchievementsPage: React.FC<AchievementsPageProps> = ({
                       src={getSafeImageUrl(item.photo, FALLBACK_PHOTO)}
                       alt={item.title}
                       className="achievement-card-img"
-                      loading="lazy"
+                      referrerPolicy="no-referrer"
                       onError={(e) => {
                         (e.currentTarget as HTMLImageElement).src = FALLBACK_PHOTO;
                       }}

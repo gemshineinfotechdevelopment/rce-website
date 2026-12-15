@@ -10,6 +10,9 @@ import {
   Users,
   X,
   Repeat,
+  FileText,
+  ArrowLeft,
+  ArrowRight,
 } from 'lucide-react';
 import type { MonthlyEventItem } from '../services/api';
 import { getSafeImageUrl } from '../services/api';
@@ -18,52 +21,68 @@ interface MonthlyEventsCarouselProps {
   items: MonthlyEventItem[];
 }
 
-const MONTH_ORDER: Record<string, number> = {
-  january: 1,
-  february: 2,
-  march: 3,
-  april: 4,
-  may: 5,
-  june: 6,
-  july: 7,
-  august: 8,
-  september: 9,
-  october: 10,
-  november: 11,
-  december: 12,
-};
+const ALL_MONTHS = [
+  { name: 'January', short: 'JAN', num: '01' },
+  { name: 'February', short: 'FEB', num: '02' },
+  { name: 'March', short: 'MAR', num: '03' },
+  { name: 'April', short: 'APR', num: '04' },
+  { name: 'May', short: 'MAY', num: '05' },
+  { name: 'June', short: 'JUN', num: '06' },
+  { name: 'July', short: 'JUL', num: '07' },
+  { name: 'August', short: 'AUG', num: '08' },
+  { name: 'September', short: 'SEP', num: '09' },
+  { name: 'October', short: 'OCT', num: '10' },
+  { name: 'November', short: 'NOV', num: '11' },
+  { name: 'December', short: 'DEC', num: '12' },
+];
 
 export const MonthlyEventsCarousel: React.FC<MonthlyEventsCarouselProps> = ({ items }) => {
-  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const [activeMonth, setActiveMonth] = useState<string | null>(null);
+  const [selectedEvent, setSelectedEvent] = useState<MonthlyEventItem | null>(null);
   const [isPaused, setIsPaused] = useState(false);
   const trackRef = useRef<HTMLDivElement | null>(null);
 
-  const sortedItems = useMemo(() => {
-    return [...(items || [])].sort((a, b) => {
-      const ma = MONTH_ORDER[(a.month || '').toLowerCase().trim()] || 99;
-      const mb = MONTH_ORDER[(b.month || '').toLowerCase().trim()] || 99;
-      return ma - mb;
+  // Group all recurring events by canonical month name across all 12 months
+  const eventsByMonth = useMemo(() => {
+    const map = new Map<string, MonthlyEventItem[]>();
+    ALL_MONTHS.forEach((m) => map.set(m.name, []));
+
+    (items || []).forEach((item) => {
+      const raw = (item.month || '').trim().toLowerCase();
+      const matched = ALL_MONTHS.find(
+        (m) => m.name.toLowerCase() === raw || m.short.toLowerCase() === raw
+      );
+      if (matched) {
+        map.get(matched.name)!.push(item);
+      }
     });
+    return map;
   }, [items]);
 
-  const total = sortedItems.length;
+  const activeMonthEvents = useMemo(() => {
+    if (!activeMonth) return [];
+    return eventsByMonth.get(activeMonth) || [];
+  }, [activeMonth, eventsByMonth]);
 
-  // Repeat slides cleanly so half-track always fills wide viewports seamlessly (just like VIP Guests marquee)
-  const baseSlides = useMemo(() => {
-    if (sortedItems.length === 0) return [];
-    const list = sortedItems.map((item, idx) => ({ item, originalIndex: idx }));
-    while (list.length < 10) {
-      for (let i = 0; i < sortedItems.length && list.length < 10; i++) {
-        list.push({ item: sortedItems[i], originalIndex: i });
-      }
-    }
-    return list;
-  }, [sortedItems]);
+  const activeMonthIdx = useMemo(() => {
+    if (!activeMonth) return -1;
+    return ALL_MONTHS.findIndex((m) => m.name === activeMonth);
+  }, [activeMonth]);
 
-  // Smooth continuous 60fps horizontal side-scroll via requestAnimationFrame (pauses on hover or modal open)
+  const selectedEventIdx = useMemo(() => {
+    if (!selectedEvent) return -1;
+    return activeMonthEvents.findIndex((e) => e.id === selectedEvent.id);
+  }, [selectedEvent, activeMonthEvents]);
+
+  const closeAll = () => {
+    setSelectedEvent(null);
+    setActiveMonth(null);
+  };
+
+  // Smooth continuous 60fps horizontal side-scroll across all 12 months (pauses on hover or modal open)
   useEffect(() => {
     const trackEl = trackRef.current;
-    if (!trackEl || baseSlides.length === 0) return;
+    if (!trackEl) return;
 
     let rafId = 0;
     let lastTime = performance.now();
@@ -74,7 +93,7 @@ export const MonthlyEventsCarousel: React.FC<MonthlyEventsCarouselProps> = ({ it
       const dt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
       lastTime = now;
 
-      if (!isPaused && selectedIndex === null) {
+      if (!isPaused && activeMonth === null && selectedEvent === null) {
         const halfWidth = trackEl.scrollWidth / 2;
         if (halfWidth > 0) {
           offset = (offset + speedPxPerSec * dt) % halfWidth;
@@ -86,22 +105,32 @@ export const MonthlyEventsCarousel: React.FC<MonthlyEventsCarouselProps> = ({ it
 
     rafId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(rafId);
-  }, [baseSlides.length, isPaused, selectedIndex]);
+  }, [isPaused, activeMonth, selectedEvent]);
 
-  // Keyboard navigation & scroll lock when detail modal is open
+  // Keyboard navigation & scroll lock when month list or detail modal is open
   useEffect(() => {
+    const isOpen = activeMonth !== null || selectedEvent !== null;
+
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (selectedIndex === null || total === 0) return;
+      if (!isOpen) return;
       if (e.key === 'Escape') {
-        setSelectedIndex(null);
-      } else if (e.key === 'ArrowRight') {
-        setSelectedIndex((prev) => (prev === null ? null : (prev + 1) % total));
-      } else if (e.key === 'ArrowLeft') {
-        setSelectedIndex((prev) => (prev === null ? null : (prev - 1 + total) % total));
+        if (selectedEvent) {
+          setSelectedEvent(null);
+        } else {
+          setActiveMonth(null);
+        }
+      } else if (selectedEvent && activeMonthEvents.length > 1) {
+        if (e.key === 'ArrowRight') {
+          const next = (selectedEventIdx + 1) % activeMonthEvents.length;
+          setSelectedEvent(activeMonthEvents[next]);
+        } else if (e.key === 'ArrowLeft') {
+          const prev = (selectedEventIdx - 1 + activeMonthEvents.length) % activeMonthEvents.length;
+          setSelectedEvent(activeMonthEvents[prev]);
+        }
       }
     };
 
-    if (selectedIndex !== null) {
+    if (isOpen) {
       document.body.style.overflow = 'hidden';
       window.addEventListener('keydown', handleKeyDown);
     } else {
@@ -111,11 +140,19 @@ export const MonthlyEventsCarousel: React.FC<MonthlyEventsCarouselProps> = ({ it
       document.body.style.overflow = '';
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [selectedIndex, total]);
+  }, [activeMonth, selectedEvent, activeMonthEvents, selectedEventIdx]);
 
-  if (total === 0) return null;
+  const stepMonth = (dir: -1 | 1) => {
+    if (activeMonthIdx === -1) return;
+    const nextIdx = (activeMonthIdx + dir + ALL_MONTHS.length) % ALL_MONTHS.length;
+    setSelectedEvent(null);
+    setActiveMonth(ALL_MONTHS[nextIdx].name);
+  };
 
-  const selectedEvent = selectedIndex !== null ? sortedItems[selectedIndex] : null;
+  const openMonthList = (monthName: string) => {
+    setSelectedEvent(null);
+    setActiveMonth(monthName);
+  };
 
   return (
     <section
@@ -132,46 +169,81 @@ export const MonthlyEventsCarousel: React.FC<MonthlyEventsCarouselProps> = ({ it
           </div>
           <div className="monthly-strip-hairline" aria-hidden="true" />
           <span className="monthly-strip-hint">
-            Constant Monthly Drives • Click any card to inspect
+            All 12 Months • Click any month to view its events
           </span>
         </div>
 
-        {/* Continuous Horizontal Side-Scrolling Calendar Strip */}
+        {/* Continuous Horizontal Side-Scrolling 12-Month Strip (Old Carousel CSS) */}
         <div
           className="monthly-marquee-viewport"
           onMouseEnter={() => setIsPaused(true)}
           onMouseLeave={() => setIsPaused(false)}
         >
           <div ref={trackRef} className="monthly-marquee-track">
-            {[...baseSlides, ...baseSlides].map((slide, idx) => {
-              const { item, originalIndex } = slide;
+            {[...ALL_MONTHS, ...ALL_MONTHS].map((month, idx) => {
+              const monthItems = eventsByMonth.get(month.name) || [];
+              const count = monthItems.length;
+              const monthIndex = ALL_MONTHS.findIndex((m) => m.name === month.name);
+              const isCurrent = monthIndex === new Date().getMonth();
+              const captionText =
+                count > 0
+                  ? monthItems[0].title
+                  : `${month.name} Monthly Schedule`;
+              const posterVariant = `poster-${(monthIndex % 6) + 1}`;
+
               return (
                 <button
-                  key={`${item.id}-${idx}`}
+                  key={`${month.name}-${idx}`}
                   type="button"
-                  className="monthly-marquee-card"
-                  onClick={() => setSelectedIndex(originalIndex)}
-                  title={`Click to view ${item.month}: ${item.title}`}
-                  aria-label={`View ${item.month} event: ${item.title}`}
+                  className={`monthly-marquee-card monthly-poster-card ${posterVariant} ${isCurrent ? 'is-current-month' : ''}`}
+                  onClick={() => openMonthList(month.name)}
+                  title={`Click to view ${month.name} events (${count})`}
+                  aria-label={`View ${month.name} events (${count})`}
                 >
-                  <img
-                    src={getSafeImageUrl(item.image)}
-                    alt={`${item.month} - ${item.title}`}
-                    className="monthly-marquee-img"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                  <div className="monthly-marquee-overlay" />
+                  {/* Custom Geometric & Wave SVG Poster Artwork */}
+                  <svg
+                    className="monthly-poster-svg"
+                    viewBox="0 0 280 185"
+                    fill="none"
+                    preserveAspectRatio="xMidYMid slice"
+                    aria-hidden="true"
+                  >
+                    <circle cx="235" cy="28" r="76" fill="rgba(255,255,255,0.10)" />
+                    <circle cx="235" cy="28" r="46" stroke="rgba(255,255,255,0.22)" strokeWidth="1.5" strokeDasharray="4 4" />
+                    <path
+                      d="M-10 132 C 55 96, 130 162, 210 118 C 245 98, 270 105, 295 118 L 295 195 L -10 195 Z"
+                      fill="rgba(255,255,255,0.10)"
+                    />
+                    <path
+                      d="M-10 152 C 70 120, 145 178, 295 130"
+                      stroke="rgba(255,255,255,0.28)"
+                      strokeWidth="1.5"
+                    />
+                    <circle cx="48" cy="54" r="3" fill="rgba(255,255,255,0.45)" />
+                    <circle cx="152" cy="36" r="2" fill="rgba(255,255,255,0.35)" />
+                    <circle cx="195" cy="76" r="2.5" fill="rgba(255,255,255,0.40)" />
+                  </svg>
+
+                  <span className="monthly-poster-big-month" aria-hidden="true">
+                    {month.num}
+                  </span>
 
                   <div className="monthly-marquee-top">
                     <span className="monthly-month-badge">
                       <Calendar size={12} />
-                      <span>{item.month}</span>
+                      <span>{month.name}</span>
+                    </span>
+                    <span className={`monthly-poster-count ${count > 0 ? 'has-items' : ''}`}>
+                      {count === 0 ? 'Open' : `${count} ${count === 1 ? 'Event' : 'Events'}`}
                     </span>
                   </div>
 
-                  <div className="monthly-marquee-caption">
-                    <h3 className="monthly-marquee-title">{item.title}</h3>
+                  <div className="monthly-poster-glass-footer">
+                    <h3 className="monthly-marquee-title">{captionText}</h3>
+                    <span className="monthly-poster-subline">
+                      {count > 0 ? 'Tap to view event list' : 'Tap to explore month'}
+                      <ArrowRight size={11} />
+                    </span>
                   </div>
                 </button>
               );
@@ -179,145 +251,292 @@ export const MonthlyEventsCarousel: React.FC<MonthlyEventsCarouselProps> = ({ it
           </div>
         </div>
 
-        {/* Clickable Month Quick-Open Strip */}
+        {/* Clickable 12-Month Quick-Open Strip */}
         <div className="monthly-jump-bar mt-2">
-          {sortedItems.map((item, idx) => (
-            <button
-              key={`jump-${item.id}`}
-              type="button"
-              onClick={() => setSelectedIndex(idx)}
-              className={`monthly-jump-pill ${selectedIndex === idx ? 'active' : ''}`}
-            >
-              <Calendar size={12} />
-              <span>{item.month}</span>
-            </button>
-          ))}
+          {ALL_MONTHS.map((month) => {
+            const count = (eventsByMonth.get(month.name) || []).length;
+            return (
+              <button
+                key={`jump-${month.name}`}
+                type="button"
+                onClick={() => openMonthList(month.name)}
+                className={`monthly-jump-pill ${activeMonth === month.name ? 'active' : ''}`}
+                title={`${month.name} (${count} ${count === 1 ? 'event' : 'events'})`}
+              >
+                <Calendar size={12} />
+                <span>{month.name}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      {/* Click-to-View Full Event & VIP Guests / Dignitaries Modal */}
-      {selectedEvent &&
+      {/* LEVEL 2 MODAL: Month's Events List */}
+      {activeMonth &&
+        !selectedEvent &&
+        typeof document !== 'undefined' &&
         createPortal(
           <div
-            className="modal-overlay"
-            onClick={() => setSelectedIndex(null)}
+            className="modal-overlay event-details-modal-overlay"
+            onClick={closeAll}
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${activeMonth} Events List`}
+          >
+            <div
+              className="monthly-list-modal"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Header */}
+              <div className="monthly-list-header">
+                <div className="monthly-list-header-top">
+                  <span className="monthly-list-kicker">
+                    <Calendar size={13} />
+                    <span>RCE MONTHLY CALENDAR • {activeMonth.toUpperCase()}</span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={closeAll}
+                    className="event-reg-close"
+                    aria-label="Close month events modal"
+                  >
+                    <X size={18} />
+                  </button>
+                </div>
+
+                <div className="monthly-list-title-row">
+                  <div>
+                    <h3 className="monthly-list-title">{activeMonth} Events</h3>
+                    <p className="monthly-list-sub">
+                      {activeMonthEvents.length > 0
+                        ? `Select an event below to inspect full details & VIP dignitaries`
+                        : `No monthly recurring events listed for ${activeMonth} yet`}
+                    </p>
+                  </div>
+
+                  <div className="monthly-list-month-nav">
+                    <button
+                      type="button"
+                      onClick={() => stepMonth(-1)}
+                      className="monthly-month-nav-btn"
+                      title="Previous month"
+                      aria-label="Previous month"
+                    >
+                      <ChevronLeft size={16} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => stepMonth(1)}
+                      className="monthly-month-nav-btn"
+                      title="Next month"
+                      aria-label="Next month"
+                    >
+                      <ChevronRight size={16} />
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Events List Body */}
+              <div className="monthly-list-body">
+                {activeMonthEvents.length === 0 ? (
+                  <div className="monthly-list-empty">
+                    <Calendar size={36} className="text-blue-400" />
+                    <h4>No Events in {activeMonth}</h4>
+                    <p>
+                      Use the arrows above to browse other months, or add events for {activeMonth} from the Admin Panel.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="monthly-list-stack">
+                    {activeMonthEvents.map((ev) => (
+                      <button
+                        key={ev.id}
+                        type="button"
+                        onClick={() => setSelectedEvent(ev)}
+                        className="monthly-list-item-card"
+                      >
+                        <div className="monthly-list-thumb-wrap">
+                          <img
+                            src={getSafeImageUrl(ev.image)}
+                            alt={ev.title}
+                            className="monthly-list-thumb"
+                          />
+                        </div>
+
+                        <div className="monthly-list-item-info">
+                          <div className="monthly-list-item-tags">
+                            <span className="monthly-list-cat-pill">
+                              {ev.category || 'Community Service'}
+                            </span>
+                            {ev.schedule && (
+                              <span className="monthly-list-sched">
+                                <Clock size={12} />
+                                <span>{ev.schedule}</span>
+                              </span>
+                            )}
+                          </div>
+
+                          <h4 className="monthly-list-item-title">{ev.title}</h4>
+
+                          <div className="monthly-list-item-meta">
+                            {ev.location && (
+                              <span>
+                                <MapPin size={12} /> {ev.location}
+                              </span>
+                            )}
+                            {ev.chiefGuest && (
+                              <span className="monthly-list-vip">
+                                <Award size={12} /> VIP: {ev.chiefGuest}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="monthly-list-arrow">
+                          <span>Details</span>
+                          <ArrowRight size={15} />
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
+
+      {/* LEVEL 3 MODAL: Selected Event Full Details & VIP Guests */}
+      {selectedEvent &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            className="modal-overlay event-details-modal-overlay"
+            onClick={closeAll}
             role="dialog"
             aria-modal="true"
             aria-label={`${selectedEvent.month} Monthly Event Details`}
           >
             <div
-              className="modal-content event-details-modal"
+              className="modal-container event-details-modal"
               onClick={(e) => e.stopPropagation()}
             >
-              {/* Banner Photo with Prev/Next */}
-              <div className="event-modal-banner">
+              {/* Floating Close Button */}
+              <button
+                type="button"
+                onClick={closeAll}
+                className="event-modal-close-floating"
+                aria-label="Close monthly event modal"
+              >
+                <X size={18} />
+              </button>
+
+              {/* Banner Photo with Category Overlay + Prev/Next Controls */}
+              <div className="event-modal-media relative group">
                 <img
                   src={getSafeImageUrl(selectedEvent.image)}
                   alt={selectedEvent.title}
                   className="event-modal-img"
+                  referrerPolicy="no-referrer"
                 />
-                <div className="event-modal-overlay-gradient" />
 
-                <span className="event-modal-status-badge ongoing">
-                  <Repeat size={13} />
-                  <span>{selectedEvent.month} • {selectedEvent.status || 'Constant Monthly'}</span>
-                </span>
-
-                <button
-                  type="button"
-                  onClick={() => setSelectedIndex(null)}
-                  className="event-modal-close-floating"
-                  aria-label="Close monthly event modal"
-                >
-                  <X size={20} />
-                </button>
-
-                {total > 1 && (
+                {activeMonthEvents.length > 1 && (
                   <>
                     <button
                       type="button"
                       className="event-modal-nav-btn prev"
-                      onClick={() =>
-                        setSelectedIndex((prev) =>
-                          prev === null ? null : (prev - 1 + total) % total
-                        )
-                      }
-                      aria-label="Previous monthly event"
+                      onClick={() => {
+                        const prev =
+                          (selectedEventIdx - 1 + activeMonthEvents.length) %
+                          activeMonthEvents.length;
+                        setSelectedEvent(activeMonthEvents[prev]);
+                      }}
+                      aria-label="Previous event in month"
                     >
                       <ChevronLeft size={20} />
                     </button>
                     <button
                       type="button"
                       className="event-modal-nav-btn next"
-                      onClick={() =>
-                        setSelectedIndex((prev) =>
-                          prev === null ? null : (prev + 1) % total
-                        )
-                      }
-                      aria-label="Next monthly event"
+                      onClick={() => {
+                        const next = (selectedEventIdx + 1) % activeMonthEvents.length;
+                        setSelectedEvent(activeMonthEvents[next]);
+                      }}
+                      aria-label="Next event in month"
                     >
                       <ChevronRight size={20} />
                     </button>
                   </>
                 )}
+
+                <div className="event-modal-img-overlay">
+                  <div className="event-modal-badge-group">
+                    <span className="event-modal-cat-pill">
+                      {selectedEvent.category || 'Community Service'}
+                    </span>
+                  </div>
+                </div>
               </div>
 
               {/* Modal Body */}
               <div className="event-modal-body">
-                <div className="event-modal-header-section">
-                  <div className="modal-pre-title-tag">
-                    <span className="dot-indicator" />
-                    <span>RCE CONSTANT MONTHLY CALENDAR • {selectedEvent.month.toUpperCase()}</span>
-                  </div>
-                  <h2 className="event-modal-title">{selectedEvent.title}</h2>
-                </div>
-
                 {/* Metadata Grid */}
                 <div className="event-modal-meta-grid">
-                  <div className="modal-meta-card">
+                  <div className="modal-meta-card meta-card-date">
                     <div className="meta-icon-bubble">
                       <Calendar size={18} />
                     </div>
-                    <div className="meta-card-content">
+                    <div className="meta-info">
                       <span className="meta-card-label">MONTHLY SCHEDULE</span>
-                      <span className="meta-card-value">
+                      <strong className="meta-card-value">
                         {selectedEvent.schedule || `Every ${selectedEvent.month}`}
-                      </span>
+                      </strong>
                     </div>
                   </div>
-                  <div className="modal-meta-card">
+                  <div className="modal-meta-card meta-card-venue">
                     <div className="meta-icon-bubble">
                       <MapPin size={18} />
                     </div>
-                    <div className="meta-card-content">
+                    <div className="meta-info">
                       <span className="meta-card-label">LOCATION / HUB</span>
-                      <span className="meta-card-value">
+                      <strong className="meta-card-value">
                         {selectedEvent.location || 'RCE Chapter Hub'}
-                      </span>
+                      </strong>
                     </div>
                   </div>
-                  <div className="modal-meta-card">
+                  <div className="modal-meta-card meta-card-time">
                     <div className="meta-icon-bubble">
                       <Clock size={18} />
                     </div>
-                    <div className="meta-card-content">
+                    <div className="meta-info">
                       <span className="meta-card-label">CATEGORY</span>
-                      <span className="meta-card-value">
+                      <strong className="meta-card-value">
                         {selectedEvent.category || 'Community Service'}
-                      </span>
+                      </strong>
                     </div>
                   </div>
-                  <div className="modal-meta-card">
+                  <div className="modal-meta-card meta-card-reach">
                     <div className="meta-icon-bubble">
                       <Repeat size={18} />
                     </div>
-                    <div className="meta-card-content">
-                      <span className="meta-card-label">FREQUENCY</span>
-                      <span className="meta-card-value">
-                        {selectedEvent.status || 'Constant Monthly'}
-                      </span>
+                    <div className="meta-info">
+                      <span className="meta-card-label">MONTH</span>
+                      <strong className="meta-card-value">
+                        {selectedEvent.month}
+                      </strong>
                     </div>
                   </div>
+                </div>
+
+                {/* Title Section */}
+                <div className="event-modal-header-section">
+                  <div className="modal-pre-title-tag">
+                    <span className="dot-indicator" />
+                    <span>RCE MONTHLY CALENDAR • {selectedEvent.month.toUpperCase()}</span>
+                  </div>
+                  <h2 className="event-modal-title">{selectedEvent.title}</h2>
+                  <div className="event-modal-title-divider" />
                 </div>
 
                 {/* VIP Guests & Dignitaries Section */}
@@ -357,48 +576,38 @@ export const MonthlyEventsCarousel: React.FC<MonthlyEventsCarouselProps> = ({ it
                 )}
 
                 {/* Event Overview */}
-                <div className="event-modal-overview-box">
-                  <h4 className="modal-overview-heading">Monthly Initiative Overview</h4>
-                  <p className="modal-overview-desc">{selectedEvent.description}</p>
+                <div className="event-modal-desc-container">
+                  <div className="modal-section-headline">
+                    <div className="section-icon-pill">
+                      <FileText size={16} />
+                    </div>
+                    <h4>Monthly Initiative Overview</h4>
+                  </div>
+                  <div className="modal-editorial-body">
+                    <p>{selectedEvent.description}</p>
+                  </div>
                 </div>
 
                 {/* Footer Controls */}
                 <div className="event-modal-floating-footer">
                   <button
                     type="button"
-                    onClick={() => setSelectedIndex(null)}
+                    onClick={() => setSelectedEvent(null)}
+                    className="btn-modal-dismiss inline-flex items-center gap-1.5"
+                  >
+                    <ArrowLeft size={14} />
+                    <span>Back to {activeMonth} Events</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={closeAll}
                     className="btn-modal-dismiss btn-modal-dismiss-icon"
                     aria-label="Close modal"
                     title="Close"
                   >
                     <X size={18} />
                   </button>
-                  {total > 1 && (
-                    <div className="flex items-center gap-2 ml-auto">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setSelectedIndex((prev) =>
-                            prev === null ? null : (prev - 1 + total) % total
-                          )
-                        }
-                        className="btn-outline text-xs px-3 py-2"
-                      >
-                        <ChevronLeft size={14} /> Prev Month
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setSelectedIndex((prev) =>
-                            prev === null ? null : (prev + 1) % total
-                          )
-                        }
-                        className="btn-primary text-xs px-3.5 py-2"
-                      >
-                        Next Month <ChevronRight size={14} />
-                      </button>
-                    </div>
-                  )}
                 </div>
               </div>
             </div>

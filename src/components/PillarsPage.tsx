@@ -211,7 +211,7 @@ export const PillarsPage: React.FC<PillarsPageProps> = ({
                         src={photoUrl}
                         alt={`${leader.name} - ${leader.position}`}
                         className="pillar-leader-img"
-                        loading="lazy"
+                        referrerPolicy="no-referrer"
                         onError={(e) => {
                           (e.currentTarget as HTMLImageElement).src = FALLBACK_AVATAR;
                         }}

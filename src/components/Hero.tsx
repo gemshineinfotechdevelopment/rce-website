@@ -247,8 +247,8 @@ export const Hero: React.FC<HeroProps> = ({ content, onOpenJoin, onOpenDonate })
                       src={slide.src}
                       alt={`RCE VIP Guest ${slide.originalIndex + 1}`}
                       className="hero-vip-card-img"
-                      loading={idx < 5 ? 'eager' : 'lazy'}
                       decoding="async"
+                      referrerPolicy="no-referrer"
                       style={{
                         width: '100%',
                         height: '100%',
@@ -334,6 +334,7 @@ export const Hero: React.FC<HeroProps> = ({ content, onOpenJoin, onOpenDonate })
                   loading="eager"
                   decoding="async"
                   fetchPriority="high"
+                  referrerPolicy="no-referrer"
                   onError={handleImageError}
                 />
               </div>
@@ -392,6 +393,7 @@ export const Hero: React.FC<HeroProps> = ({ content, onOpenJoin, onOpenDonate })
               src={lightboxImageSrc}
               alt={lightbox.type === 'vip' ? `RCE VIP Guest Photo ${lightbox.index + 1}` : 'RCE Official Banner Full View'}
               className="hero-banner-full-img"
+              referrerPolicy="no-referrer"
               onError={(e) => {
                 (e.currentTarget as HTMLImageElement).src = defaultHeroBanner;
               }}

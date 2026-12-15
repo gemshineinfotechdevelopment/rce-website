@@ -144,7 +144,7 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
           {/* Projects Cards Grid */}
           {filteredProjects.length > 0 ? (
             <div className="projects-grid">
-              {filteredProjects.map((project, index) => {
+              {filteredProjects.map((project) => {
                 const actionType = getProjectActionType(project);
                 const percent = Math.min(
                   100,
@@ -164,8 +164,8 @@ export const ProjectsPage: React.FC<ProjectsPageProps> = ({
                         )}
                         alt={project.title}
                         className="project-img"
-                        loading={index < 4 ? "eager" : "lazy"}
                         decoding="async"
+                        referrerPolicy="no-referrer"
                       />
                       <span className="project-category-badge">{project.category}</span>
                     </div>

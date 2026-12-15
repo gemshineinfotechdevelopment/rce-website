@@ -193,7 +193,6 @@ export const ActivityPage: React.FC<ActivityPageProps> = ({
                         src={getSafeImageUrl(act.image)}
                         alt={act.title}
                         className="activity-card-img"
-                        loading="lazy"
                         decoding="async"
                       />
                       <span className="activity-cat-badge">{act.category || 'Daily Service'}</span>

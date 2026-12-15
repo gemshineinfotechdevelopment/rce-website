@@ -63,7 +63,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
 
         {/* Projects Grid */}
         <div className="projects-grid">
-          {filteredProjects.map((project, index) => {
+          {filteredProjects.map((project) => {
             const actionType = getProjectActionType(project);
             const percentage = Math.min(
               100,
@@ -80,8 +80,8 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                     src={getSafeImageUrl(project.image, 'https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&w=800&q=80')}
                     alt={project.title}
                     className="project-img"
-                    loading={index < 3 ? 'eager' : 'lazy'}
                     decoding="async"
+                    referrerPolicy="no-referrer"
                   />
                   <div className="project-category-tag">{project.category}</div>
                 </div>

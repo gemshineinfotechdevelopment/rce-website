@@ -89,7 +89,7 @@ export const GallerySection: React.FC<GallerySectionProps> = ({ items = [] }) =>
                   src={getSafeImageUrl(item.image, '/hero-banner.jpeg')}
                   alt={item.title}
                   className="gallery-img"
-                  loading="lazy"
+                  referrerPolicy="no-referrer"
                 />
                 <div className="gallery-overlay">
                   <span className="gallery-zoom-icon">

@@ -109,7 +109,7 @@ export const InitiativesSpotlight: React.FC<InitiativesSpotlightProps> = ({
                   )}
                   alt="RCE Educational Events"
                   className="spotlight-img"
-                  loading="lazy"
+                  referrerPolicy="no-referrer"
                 />
               ) : (
                 <div className="spotlight-img-placeholder" />

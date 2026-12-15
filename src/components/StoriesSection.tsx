@@ -52,7 +52,7 @@ export const StoriesSection: React.FC<StoriesSectionProps> = ({ stories }) => {
             src={getSafeImageUrl(story.avatar, fallbackAvatar)}
             alt={story.name}
             className={`story-avatar ${isMember ? 'member' : 'guest'}`}
-            loading="lazy"
+            referrerPolicy="no-referrer"
             onError={(e) => {
               (e.currentTarget as HTMLImageElement).src = fallbackAvatar;
             }}

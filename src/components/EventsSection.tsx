@@ -140,7 +140,7 @@ export const EventsSection: React.FC<EventsSectionProps> = ({ events, onOpenJoin
 
         {/* Events Cards Grid */}
         <div className="events-impact-grid">
-          {events.map((ev, index) => {
+          {events.map((ev) => {
             const displayDate = formatEventDate(ev.date);
             const dateParts = getEventDateParts(ev.date);
             const statusLabel = ev.status || 'Conducted';
@@ -164,7 +164,6 @@ export const EventsSection: React.FC<EventsSectionProps> = ({ events, onOpenJoin
                     src={defaultPhoto}
                     alt={ev.title}
                     className="event-card-img"
-                    loading={index < 3 ? 'eager' : 'lazy'}
                     decoding="async"
                     crossOrigin="anonymous"
                     referrerPolicy="no-referrer"
@@ -625,7 +624,6 @@ export const EventsSection: React.FC<EventsSectionProps> = ({ events, onOpenJoin
                         title={`Video coverage: ${selectedEvent.title}`}
                         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                         allowFullScreen
-                        loading="lazy"
                       ></iframe>
                     </div>
                   </div>
@@ -666,7 +664,6 @@ export const EventsSection: React.FC<EventsSectionProps> = ({ events, onOpenJoin
                             src={getSafeImageUrl(photoUrl)}
                             alt={`Event Moment ${pIdx + 1}`}
                             className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                            loading={pIdx < 8 ? 'eager' : 'lazy'}
                             decoding="async"
                             crossOrigin="anonymous"
                             referrerPolicy="no-referrer"
@@ -684,30 +681,6 @@ export const EventsSection: React.FC<EventsSectionProps> = ({ events, onOpenJoin
                 );
               })()}
 
-              {/* Footer Actions */}
-              <div className="event-modal-floating-footer">
-                <button
-                  type="button"
-                  onClick={() => setSelectedEvent(null)}
-                  className="btn-modal-dismiss btn-modal-dismiss-icon"
-                  title="Close Dossier"
-                  aria-label="Close Dossier"
-                >
-                  <X size={18} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const subject = `Inquiry regarding: ${selectedEvent.title}`;
-                    setSelectedEvent(null);
-                    onOpenJoin(subject);
-                  }}
-                  className="btn-modal-connect"
-                >
-                  <span>Connect Regarding This Initiative</span>
-                  <ExternalLink size={16} />
-                </button>
-              </div>
             </div>
           </div>
         </div>

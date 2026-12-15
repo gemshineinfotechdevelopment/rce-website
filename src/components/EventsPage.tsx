@@ -515,7 +515,7 @@ export const EventsPage: React.FC<EventsPageProps> = ({
               {/* 3-Column Bento Grid for Remaining Events */}
               {filteredEvents.length > 1 && (
                 <div className="events-bento-grid">
-                  {filteredEvents.slice(1).map((ev, index) => {
+                  {filteredEvents.slice(1).map((ev) => {
                 const displayDate = formatEventDate(ev.date);
                 const dateParts = getEventDateParts(ev.date);
                 const statusLabel = ev.status || 'Conducted';
@@ -541,7 +541,6 @@ export const EventsPage: React.FC<EventsPageProps> = ({
                             src={defaultPhoto}
                             alt={ev.title}
                             className="event-card-img"
-                            loading={index < 3 ? 'eager' : 'lazy'}
                             decoding="async"
                             crossOrigin="anonymous"
                             referrerPolicy="no-referrer"
@@ -1020,7 +1019,6 @@ export const EventsPage: React.FC<EventsPageProps> = ({
                         title={`Video coverage: ${selectedEvent.title}`}
                         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                         allowFullScreen
-                        loading="lazy"
                       ></iframe>
                     </div>
                   </div>
@@ -1061,7 +1059,6 @@ export const EventsPage: React.FC<EventsPageProps> = ({
                             src={getSafeImageUrl(photoUrl)}
                             alt={`Event Moment ${pIdx + 1}`}
                             className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                            loading={pIdx < 8 ? 'eager' : 'lazy'}
                             decoding="async"
                             crossOrigin="anonymous"
                             referrerPolicy="no-referrer"
@@ -1079,30 +1076,6 @@ export const EventsPage: React.FC<EventsPageProps> = ({
                 );
               })()}
 
-              {/* Footer Actions */}
-              <div className="event-modal-floating-footer">
-                <button
-                  type="button"
-                  onClick={() => setSelectedEvent(null)}
-                  className="btn-modal-dismiss btn-modal-dismiss-icon"
-                  title="Close Dossier"
-                  aria-label="Close Dossier"
-                >
-                  <X size={18} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const title = selectedEvent.title;
-                    setSelectedEvent(null);
-                    onOpenJoin(`Regarding Conclave: ${title}`);
-                  }}
-                  className="btn-modal-connect"
-                >
-                  <span>Connect Regarding This Initiative</span>
-                  <ExternalLink size={16} />
-                </button>
-              </div>
             </div>
           </div>
         </div>

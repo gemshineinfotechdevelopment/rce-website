@@ -435,8 +435,9 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={() => onOpenDonate()}
             className="btn-primary btn-nav-donate"
             aria-label="Open donation modal"
+            title="Donate"
           >
-            <Heart size={15} fill="currentColor" />
+            <Heart size={16} fill="currentColor" />
             <span>Donate</span>
           </button>
 
@@ -446,8 +447,9 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={() => onOpenJoin()}
             className="btn-secondary btn-nav-join"
             aria-label="Open join us modal"
+            title="Join Us"
           >
-            <Users size={15} />
+            <Users size={16} />
             <span>Join Us</span>
           </button>
 

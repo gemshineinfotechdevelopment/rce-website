@@ -18,6 +18,7 @@ interface VideoShowcaseProps {
 export const VideoShowcase: React.FC<VideoShowcaseProps> = ({ videos }) => {
   const [selectedVideoId, setSelectedVideoId] = useState<string | null>(null);
   const [autoPlayActive, setAutoPlayActive] = useState<boolean>(false);
+  const [isPlayerActive, setIsPlayerActive] = useState<boolean>(false);
 
   // If no videos provided, do not render or show empty state gracefully
   if (!videos || videos.length === 0) {
@@ -33,6 +34,7 @@ export const VideoShowcase: React.FC<VideoShowcaseProps> = ({ videos }) => {
   const handleSelectVideo = (video: VideoItem) => {
     setSelectedVideoId(video.id);
     setAutoPlayActive(true);
+    setIsPlayerActive(true);
   };
 
   return (
@@ -58,16 +60,53 @@ export const VideoShowcase: React.FC<VideoShowcaseProps> = ({ videos }) => {
           {/* Main Cinema Screen (Left) */}
           <div className="cinema-main-stage">
             <div className="cinema-screen-frame">
-              <div className="cinema-screen-glow"></div>
               <div className="video-iframe-wrapper">
-                <iframe
-                  src={getYouTubeEmbedUrl(currentVideo.youtubeId, autoPlayActive)}
-                  title={currentVideo.title}
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                  allowFullScreen
-                  loading="lazy"
-                  className="youtube-cinema-iframe"
-                />
+                {isPlayerActive ? (
+                  <iframe
+                    src={getYouTubeEmbedUrl(currentVideo.youtubeId, autoPlayActive)}
+                    title={currentVideo.title}
+                    width="100%"
+                    height="100%"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowFullScreen
+                    referrerPolicy="strict-origin-when-cross-origin"
+                    className="youtube-cinema-iframe"
+                  />
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAutoPlayActive(true);
+                      setIsPlayerActive(true);
+                    }}
+                    className="cinema-poster-trigger"
+                    aria-label={`Play video: ${currentVideo.title}`}
+                    title={`Play ${currentVideo.title}`}
+                  >
+                    <img
+                      src={getYouTubeThumbnail(currentVideo.youtubeId)}
+                      alt={currentVideo.title}
+                      className="cinema-poster-img"
+                      referrerPolicy="no-referrer"
+                      onError={(e) => {
+                        (e.currentTarget as HTMLImageElement).src =
+                          'https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=1200&q=80';
+                      }}
+                    />
+                    <div className="cinema-poster-scrim" aria-hidden="true" />
+                    <div className="cinema-poster-topbar">
+                      <img
+                        src="/Rce.logo.png"
+                        alt=""
+                        className="cinema-poster-logo"
+                      />
+                      <span className="cinema-poster-title">{currentVideo.title}</span>
+                    </div>
+                    <span className="cinema-poster-play-btn" aria-hidden="true">
+                      <Play size={28} fill="currentColor" className="ml-0.5" />
+                    </span>
+                  </button>
+                )}
               </div>
             </div>
 
@@ -136,7 +175,7 @@ export const VideoShowcase: React.FC<VideoShowcaseProps> = ({ videos }) => {
                         src={thumb}
                         alt={video.title}
                         className="side-reel-thumb-img"
-                        loading="lazy"
+                        referrerPolicy="no-referrer"
                         onError={(e) => {
                           // Fallback to high quality or hero placeholder if thumbnail fails
                           (e.currentTarget as HTMLImageElement).src =

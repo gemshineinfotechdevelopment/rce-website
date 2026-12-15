@@ -266,6 +266,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
   const [volunteerEndDate, setVolunteerEndDate] = useState('');
   const [registrationSearch, setRegistrationSearch] = useState('');
   const [registrationProjectFilter, setRegistrationProjectFilter] = useState('All');
+  const [registrationStartDate, setRegistrationStartDate] = useState('');
+  const [registrationEndDate, setRegistrationEndDate] = useState('');
   const [donationSearch, setDonationSearch] = useState('');
   const [donationStartDate, setDonationStartDate] = useState('');
   const [donationEndDate, setDonationEndDate] = useState('');
@@ -1663,7 +1665,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
     return matchSearch && matchDept && matchStatus && matchDate;
   });
 
-  // Filtered Event Registrations
+  // Filtered Project / Event Registrations (Search + Project + Date Range)
   const filteredRegistrations: ProjectRegistrationRecord[] = (adminData?.projectRegistrations || []).filter((reg) => {
     const q = registrationSearch.toLowerCase();
     const matchSearch =
@@ -1676,12 +1678,13 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
       (reg.city && reg.city.toLowerCase().includes(q));
     const matchProj =
       registrationProjectFilter === 'All' || reg.projectTitle === registrationProjectFilter;
-    return matchSearch && matchProj;
+    const matchDate = matchesDateRange(reg.registeredAt, registrationStartDate, registrationEndDate);
+    return matchSearch && matchProj && matchDate;
   });
 
   const exportRegistrationsCSV = () => {
     if (!filteredRegistrations.length) {
-      showNotice('No registrations found for export.', true);
+      showNotice('No registration records found for the selected date range / filter.', true);
       return;
     }
     const customKeys = Array.from(
@@ -1730,8 +1733,93 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
       r.registeredAt ? new Date(r.registeredAt).toLocaleDateString('en-IN') : '-'
     ]);
     const csvString = [headers.join(','), ...rows.map((e) => e.join(','))].join('\n');
-    downloadCsvBlob(csvString, `RCE_Event_Registrations_${new Date().toISOString().slice(0, 10)}.csv`);
+    const fileTag = getDateRangeFileTag(registrationStartDate, registrationEndDate);
+    downloadCsvBlob(csvString, `RCE_Registrations_${fileTag}.csv`);
     showNotice(`Exported ${filteredRegistrations.length} registration(s) to CSV.`);
+  };
+
+  const exportRegistrationsPDF = () => {
+    const records = filteredRegistrations;
+    if (!records.length) {
+      showNotice('No registration records found for the selected date range / filter.', true);
+      return;
+    }
+    const totalMembersCount = records.reduce(
+      (sum, r) => sum + Math.max(1, Number(r.membersCount) || 1),
+      0
+    );
+    const attendedCount = records
+      .filter((r) => r.status === 'Attended')
+      .reduce((sum, r) => sum + Math.max(1, Number(r.membersCount) || 1), 0);
+    const dateLabel = getDateRangeDisplayLabel(registrationStartDate, registrationEndDate);
+    const fileTag = getDateRangeFileTag(registrationStartDate, registrationEndDate);
+
+    downloadTableAsPdf({
+      filename: `RCE_Registrations_${fileTag}.pdf`,
+      orgTitle: adminData?.siteContent?.brand?.name || 'RCE SOCIAL SERVICE CLUB',
+      reportTitle: 'Project & Event Registrations Report',
+      subtitle: `Project: ${registrationProjectFilter}${registrationSearch ? ` | Search "${registrationSearch}"` : ''}`,
+      dateFilterLabel: dateLabel,
+      summaryItems: [
+        { label: 'Total Submissions', value: `${records.length}` },
+        { label: 'Total Members', value: `${totalMembersCount}` },
+        { label: 'Attended Headcount', value: `${attendedCount}` },
+        { label: 'Date Range', value: dateLabel },
+      ],
+      columns: [
+        { header: 'Reg ID', width: 78, align: 'left' },
+        { header: 'Participant', width: 112, align: 'left' },
+        { header: 'Project / Event', width: 122, align: 'left' },
+        { header: 'Members', width: 52, align: 'center' },
+        { header: 'Contact', width: 90, align: 'left' },
+        { header: 'Details & Responses', width: 156, align: 'left' },
+        { header: 'Status', width: 72, align: 'center' },
+        { header: 'Date', width: 82, align: 'center' },
+      ],
+      rows: records.map((r) => {
+        const customPairs =
+          r.customResponses && Object.keys(r.customResponses).length > 0
+            ? Object.entries(r.customResponses)
+                .map(([k, v]) => `${k.replace(/_/g, ' ')}: ${typeof v === 'boolean' ? (v ? 'Yes' : 'No') : String(v)}`)
+                .join(' | ')
+            : [
+                r.ageCategory,
+                r.gender,
+                r.city,
+                r.tshirtSize && r.tshirtSize !== 'Not Applicable' ? `Tee: ${r.tshirtSize}` : '',
+              ]
+                .filter(Boolean)
+                .join(' • ');
+
+        return [
+          r.id,
+          `${r.fullName}\n${r.email}`,
+          r.projectTitle || '-',
+          String(Math.max(1, Number(r.membersCount) || 1)),
+          r.phone,
+          customPairs || '-',
+          r.status,
+          r.registeredAt
+            ? new Date(r.registeredAt).toLocaleDateString('en-IN', {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric',
+              })
+            : '-',
+        ];
+      }),
+      footerTotalRow: [
+        'TOTAL',
+        `${records.length} Entries`,
+        '',
+        `${totalMembersCount}`,
+        '',
+        `Attended: ${attendedCount}`,
+        '',
+        '',
+      ],
+    });
+    showNotice(`Downloaded PDF with ${records.length} registration record(s).`);
   };
 
   // Filtered Donations List
@@ -3871,14 +3959,61 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                   ))}
                 </select>
 
-                <button
-                  type="button"
-                  onClick={exportRegistrationsCSV}
-                  className="btn-outline btn-admin-top"
-                >
-                  <Download size={14} />
-                  <span>Export CSV</span>
-                </button>
+                <div className="admin-date-range-pill" title="Filter & Export Registrations by Date">
+                  <Calendar size={14} className="text-blue-700 flex-shrink-0" />
+                  <input
+                    type="date"
+                    value={registrationStartDate}
+                    max={registrationEndDate || undefined}
+                    onChange={(e) => setRegistrationStartDate(e.target.value)}
+                    className="admin-date-input"
+                    aria-label="Registrations From Date"
+                    title="From Date"
+                  />
+                  <span className="admin-date-sep">to</span>
+                  <input
+                    type="date"
+                    value={registrationEndDate}
+                    min={registrationStartDate || undefined}
+                    onChange={(e) => setRegistrationEndDate(e.target.value)}
+                    className="admin-date-input"
+                    aria-label="Registrations To Date"
+                    title="To Date"
+                  />
+                  {(registrationStartDate || registrationEndDate) && (
+                    <button
+                      type="button"
+                      onClick={() => { setRegistrationStartDate(''); setRegistrationEndDate(''); }}
+                      className="admin-date-clear-btn"
+                      title="Clear date filter"
+                      aria-label="Clear registration date filter"
+                    >
+                      <X size={13} />
+                    </button>
+                  )}
+                </div>
+
+                <div className="admin-toolbar-btn-group">
+                  <button
+                    type="button"
+                    onClick={exportRegistrationsCSV}
+                    className="btn-outline btn-admin-top"
+                    title="Export Filtered Registrations to CSV"
+                  >
+                    <Download size={14} />
+                    <span>Export CSV</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={exportRegistrationsPDF}
+                    className="btn-outline btn-admin-top btn-admin-pdf"
+                    title="Download Filtered Registrations as PDF"
+                  >
+                    <FileText size={14} />
+                    <span>Download PDF</span>
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -6327,62 +6462,64 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToWebsite, onDat
                 </div>
               )}
 
-              <div className="admin-stories-grid">
+              <div className="admin-monthly-grid">
                 {allMonthly.map((item) => (
                   <div
                     key={item.id}
-                    className="bg-white border border-blue-100 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col"
+                    className="admin-monthly-card"
                   >
                     {item.image && (
-                      <div className="relative h-40 w-full bg-blue-50 overflow-hidden">
+                      <div className="admin-monthly-thumb-wrap">
                         <img
                           src={getSafeImageUrl(item.image)}
                           alt={`${item.month} - ${item.title}`}
-                          className="w-full h-full object-cover"
+                          className="admin-monthly-thumb-img"
                         />
-                        <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
-                          <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-blue-600 text-white shadow-sm uppercase">
+                        <div className="admin-monthly-thumb-badges">
+                          <span className="admin-monthly-month-pill">
                             {item.month}
                           </span>
-                          <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-900/80 text-white shadow-sm">
+                          <span className="admin-monthly-status-pill">
                             {item.status || 'Constant Monthly'}
                           </span>
                         </div>
                       </div>
                     )}
-                    <div className="p-4 flex-1 flex flex-col gap-2">
-                      <div className="flex items-center justify-between gap-2 text-xs font-bold text-blue-700">
-                        <span>{item.category}</span>
-                        <span className="text-slate-500 font-semibold">{item.schedule}</span>
+                    <div className="admin-monthly-body">
+                      <div className="admin-monthly-meta-row">
+                        <span className="admin-monthly-cat">{item.category}</span>
+                        <span className="admin-monthly-sched">{item.schedule}</span>
                       </div>
-                      <h4 className="text-base font-extrabold text-slate-900">{item.title}</h4>
-                      <p className="text-sm text-slate-600 leading-relaxed flex-1">{item.description}</p>
-                      <div className="text-xs text-slate-500 pt-1 space-y-1">
+                      <h4 className="admin-monthly-title">{item.title}</h4>
+                      <p className="admin-monthly-desc">{item.description}</p>
+                      <div className="admin-monthly-info-list">
                         <div>📍 {item.location}</div>
                         {item.chiefGuest && (
-                          <div className="text-blue-700 font-semibold">🏆 VIP Guest: {item.chiefGuest}</div>
+                          <div className="admin-monthly-vip">🏆 VIP Guest: {item.chiefGuest}</div>
                         )}
                       </div>
                     </div>
-                    <div className="admin-card-footer-corners mt-auto">
-                      <button
-                        type="button"
-                        onClick={() => setEditingMonthlyEvent({ ...item })}
-                        className="admin-corner-btn edit"
-                        title="Edit Monthly Event"
-                      >
-                        <Edit3 size={14} />
-                        <span>Edit</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteMonthlyEvent(item.id)}
-                        className="admin-corner-btn delete"
-                        title="Delete Monthly Event"
-                      >
-                        <Trash2 size={14} />
-                        <span>Delete</span>
-                      </button>
+                    <div className="admin-monthly-footer">
+                      <div className="admin-card-footer-corners">
+                        <button
+                          type="button"
+                          onClick={() => setEditingMonthlyEvent({ ...item })}
+                          className="admin-corner-btn edit"
+                          title="Edit Monthly Event"
+                        >
+                          <Edit3 size={14} />
+                          <span>Edit</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteMonthlyEvent(item.id)}
+                          className="admin-corner-btn delete"
+                          title="Delete Monthly Event"
+                        >
+                          <Trash2 size={14} />
+                          <span>Delete</span>
+                        </button>
+                      </div>
                     </div>
                   </div>
                 ))}
